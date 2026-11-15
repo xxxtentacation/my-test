@@ -55,13 +55,12 @@ own:
   put in line-buffered mode, so the same holds when the output is redirected to a
   file.
 
-The run is written to the results file, and a copy is filed away under the date
-and the group, so that running the script again never overwrites the results of
-an earlier run::
+Everything the run produces is written into the folder of the dynamic program,
+each file named with the date and the groups of the run, so that running the
+script again never overwrites the results of an earlier run::
 
-    论文/F2/代码/记录/结果_dp_最新.txt                  <- the run that just finished
-    论文/F2/代码/记录/结果存档/<date>_dp.txt             <- one file per run, kept
-    论文/F2/代码/记录/实例记录_dp_<date>.txt             <- one line per instance, live
+    论文/F2/代码/记录/DP/结果_<groups>_<date>.txt           <- the results of the run
+    论文/F2/代码/记录/DP/实例记录_<groups>_<date>.txt       <- one line per instance, live
     论文/F2/代码/run_dp.py                            <- this script
     论文/F2/代码/dp.py                                <- the method it runs
 
@@ -83,16 +82,12 @@ from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-#: everything the runs produce is written here, and nowhere else: the results of
-#: the run that has just finished, the kept copy of every earlier run, and the
-#: per-instance records
+#: the folder this script keeps to itself: the results of a run and its
+#: per-instance record both go here, each named with the date of the run, so
+#: that no run overwrites the files of another and no script writes into the
+#: folder of another
 RECORD_DIR = HERE / "记录"
-#: default results file: holds the run that has just finished, and is overwritten
-#: by the next one -- the kept copies are the archive below
-DEFAULT_OUT = RECORD_DIR / "结果_dp_最新.txt"
-#: every run is also filed here under its date and group, so that no run
-#: overwrites the results of an earlier one
-ARCHIVE_DIR = RECORD_DIR / "结果存档"
+OUT_DIR = RECORD_DIR / "DP"
 
 #: The two groups of the dynamic program, and the only place where their weight
 #: values and instance sizes are written down.  The weights of a group are the
@@ -636,9 +631,9 @@ def parse_args(argv=None):
                    help="methods whose rows are computed again rather than read"
                         " back from the resumed file (any of: %s)"
                         % ", ".join(METHODS))
-    p.add_argument("--out", default=str(DEFAULT_OUT),
-                   help="results file (default: %s; a .csv suffix writes CSV)"
-                        % DEFAULT_OUT)
+    p.add_argument("--out", default=None,
+                   help="results file (default: 记录/DP/结果_<scales>_<date>.txt;"
+                        " a .csv suffix writes CSV)")
     p.add_argument("--list", action="store_true",
                    help="list the available methods and scales, then exit")
     return p.parse_args(argv)
@@ -698,15 +693,16 @@ def main(argv=None):
     # there; with one, the same list is run at every scale.
     methods_by_scale = {s: (list(methods) if methods
                             else list(SCALES[s]["methods"])) for s in scales}
-    out_path = Path(args.out)
-
     # The per-instance records of the whole run go into one file, whose name
     # carries the scales and the time the run started.  Every method appends to
     # it as each of its instances finishes, so a run that is interrupted here
-    # leaves behind everything it has already solved.
+    # leaves behind everything it has already solved.  The results file is named
+    # the same way, and both are kept: nothing of a run overwrites an earlier one.
     started = datetime.now()
     stamp = started.strftime("%Y-%m-%d_%H-%M-%S")
-    RECORD_DIR.mkdir(parents=True, exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = (Path(args.out) if args.out
+                else OUT_DIR / ("结果_%s_%s.txt" % ("-".join(scales), stamp)))
     # A run that resumes an earlier one writes its instances into the record of
     # that run: the record of a group, interrupted and continued, is then one
     # document rather than one file per attempt.
@@ -714,8 +710,8 @@ def main(argv=None):
         first = Path(args.resume[0])
         args.record_path = first if first.is_absolute() else HERE / first
     else:
-        args.record_path = RECORD_DIR / ("实例记录_%s_%s.txt"
-                                         % ("-".join(scales), stamp))
+        args.record_path = OUT_DIR / ("实例记录_%s_%s.txt"
+                                      % ("-".join(scales), stamp))
 
     print("F2 || WCmax -- computational study (paper Section 6)")
     print("  scales    : %s" % ", ".join(scales))
@@ -725,7 +721,6 @@ def main(argv=None):
     print("  instances : %d per configuration" % (args.instances or 20))
     print("  time limit: %s s" % args.time_limit)
     print("  output    : %s" % out_path)
-    print("  archive   : %s" % ARCHIVE_DIR)
     print("  records   : %s" % args.record_path)
     print(flush=True)
 
@@ -741,20 +736,13 @@ def main(argv=None):
     if not by_scale:
         raise SystemExit("no results produced")
 
-    # Every run is kept: the file named by --out holds this run, and a copy that
-    # carries the date and the scales is filed away so that no run overwrites an
-    # earlier one.
+    # Every run is kept under its own date: the file named by --out holds this
+    # run, and nothing of an earlier run is overwritten.
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
-    # named date first, so that a listing of the folder reads chronologically
-    archive_path = ARCHIVE_DIR / ("%s_%s%s"
-                                  % (stamp, "-".join(by_scale),
-                                     out_path.suffix or ".txt"))
-    for path in (out_path, archive_path):
-        if path.suffix.lower() == ".csv":
-            write_csv(path, by_scale, methods, args)
-        else:
-            write_text(path, by_scale, methods, args)
+    if out_path.suffix.lower() == ".csv":
+        write_csv(out_path, by_scale, methods, args)
+    else:
+        write_text(out_path, by_scale, methods, args)
 
     for scale, (_, summary) in by_scale.items():
         print()
@@ -766,7 +754,6 @@ def main(argv=None):
                   % (s["label"], s["configurations"], s["opt"], 1000.0 * s["mean_time"]))
     print()
     print("results written to %s" % out_path)
-    print("archived as        %s" % archive_path)
 
 
 if __name__ == "__main__":

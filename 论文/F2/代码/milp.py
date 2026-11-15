@@ -146,7 +146,8 @@ PROC_LO, PROC_HI = 1, 10       # processing times ~ uniform on {1, ..., 10}
 #: name of this module, used to tag the per-instance records
 LABEL = Path(__file__).stem.upper()
 
-#: where the per-instance records go when the caller names no file
+#: where the per-instance records go when the caller names no file: the
+#: folder of the scale the benchmark belongs to
 RECORD_DIR = Path(__file__).resolve().parent / "记录"
 
 #: how a weight setting is written in the records, and in the tables of the
@@ -382,8 +383,9 @@ def benchmark(n=8, K=2, instances=INSTANCES_PER_CONFIG, seed=42, first=1,
     # Records go to the file the caller names, or to one of our own tagged with
     # the time this benchmark started.
     if log_path is None:
-        log_path = (RECORD_DIR / ("%s_%s.txt"
-                                  % (LABEL, datetime.now().strftime("%Y%m%d-%H%M%S"))))
+        folder = RECORD_DIR / ("small" if n < 100 else "large")
+        log_path = (folder / ("%s_%s.txt"
+                              % (LABEL, datetime.now().strftime("%Y%m%d-%H%M%S"))))
     rng = random.Random(seed)
     # The instances before `first` are drawn and dropped, so that the stream
     # reaches instance `first` where it would have, had the run never stopped.

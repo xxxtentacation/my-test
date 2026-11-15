@@ -7,9 +7,9 @@ sizes 100, 120, ..., 400 crossed with the two processing-time ranges, twenty
 instances per configuration.  Everything else -- the methods, the parameters,
 the records, the report -- is the driver's, so the two cannot drift apart.
 
-Every command-line argument except ``--scale`` is passed through; ``--out``
-defaults to a file of this group's own, so that the two groups can be run side
-by side without overwriting each other's latest results.
+Every command-line argument except ``--scale`` is passed through, ``--out``
+included: with none named, the driver writes the results of this run into its
+own folder under the date and the scales of the run, so nothing is overwritten.
 
 Usage:
     python run_large_k100.py                 # the K=100 group
@@ -27,15 +27,11 @@ from run_large import main
 
 HERE = Path(__file__).resolve().parent
 GROUP = "large100"
-DEFAULT_OUT = HERE / "记录" / "结果_large_k100_最新.txt"
 
 
 def _argv():
-    """The driver's command line, fixed to this group and its output file."""
-    argv = sys.argv[1:]
-    if "--out" not in argv and not any(a.startswith("--out=") for a in argv):
-        argv = ["--out", str(DEFAULT_OUT)] + argv
-    return ["--scale", GROUP] + argv
+    """The driver's command line, fixed to this group."""
+    return ["--scale", GROUP] + sys.argv[1:]
 
 
 if __name__ == "__main__":

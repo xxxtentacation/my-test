@@ -67,13 +67,12 @@ The script follows the design of paper Section 6 rather than inventing its own:
   configuration once its methods have all run.  stdout is put in line-buffered
   mode, so the same holds when the output is redirected to a file.
 
-The run is written to the large-scale results file, and a copy is filed away
-under the date, so that running the script again never overwrites the results of
-an earlier run::
+Everything the run produces is written into the folder of this scale, each file
+named with the date and the scales of the run, so that running the script again
+never overwrites the results of an earlier run::
 
-    论文/F2/代码/记录/结果_large_最新.txt             <- the run that just finished
-    论文/F2/代码/记录/结果存档/<date>_large.txt       <- one file per run, kept
-    论文/F2/代码/记录/实例记录_large_<date>.txt       <- one line per instance, live
+    论文/F2/代码/记录/large/结果_<scales>_<date>.txt         <- the results of the run
+    论文/F2/代码/记录/large/实例记录_<scales>_<date>.txt     <- one line per instance, live
     论文/F2/代码/run_large.py                        <- this script
     论文/F2/代码/approx2.py                          <- the 2-approximation
     论文/F2/代码/{NEH,GA}.py                          <- the two heuristics
@@ -107,16 +106,12 @@ from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-#: everything the run produces is written here, and nowhere else: the results of
-#: the run that has just finished, the kept copy of every earlier run, and the
-#: per-instance records
+#: the folder this script keeps to itself: the results of a run and its
+#: per-instance record both go here, each named with the date of the run, so
+#: that no run overwrites the files of another and no script writes into the
+#: folder of another
 RECORD_DIR = HERE / "记录"
-#: default results file of this scale: holds the run that has just finished, and
-#: is overwritten by the next one -- the kept copies are the archive below
-DEFAULT_OUT = RECORD_DIR / "结果_large_最新.txt"
-#: every run is also filed here under its date, so that no run overwrites the
-#: results of an earlier one
-ARCHIVE_DIR = RECORD_DIR / "结果存档"
+OUT_DIR = RECORD_DIR / "large"
 
 #: weight settings of paper Table 1.  A setting named K<k> is the narrow regime,
 #: which draws the weights normally on {1, ..., k}, so that an instance takes
@@ -813,9 +808,9 @@ def parse_args(argv=None):
                    help="GA: crossover probability")
     p.add_argument("--ga-pm", type=float, default=None,
                    help="GA: mutation probability")
-    p.add_argument("--out", default=str(DEFAULT_OUT),
-                   help="results file (default: %s; a .csv suffix writes CSV)"
-                        % DEFAULT_OUT)
+    p.add_argument("--out", default=None,
+                   help="results file (default: 记录/large/结果_<scales>_<date>.txt;"
+                        " a .csv suffix writes CSV)")
     p.add_argument("--list", action="store_true",
                    help="list the available methods and configurations, then exit")
     return p.parse_args(argv)
@@ -868,17 +863,19 @@ def main(argv=None):
 
     methods = resolve_methods(args.algos) or list(METHODS_OF_SCALE)
     scales = args.scale or list(DEFAULT_SCALES)
-    out_path = Path(args.out)
 
     # The per-instance records of the run go into one file, whose name carries
     # the scales and the time the run started.  Every method appends to it as
     # each of its instances finishes, so a run that is interrupted here leaves
-    # behind everything it has already solved.
+    # behind everything it has already solved.  The results file is named the
+    # same way, and both are kept: nothing of a run overwrites an earlier one.
     started = datetime.now()
     stamp = started.strftime("%Y-%m-%d_%H-%M-%S")
-    RECORD_DIR.mkdir(parents=True, exist_ok=True)
-    args.record_path = RECORD_DIR / ("实例记录_%s_%s.txt"
-                                     % ("-".join(scales), stamp))
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = (Path(args.out) if args.out
+                else OUT_DIR / ("结果_%s_%s.txt" % ("-".join(scales), stamp)))
+    args.record_path = OUT_DIR / ("实例记录_%s_%s.txt"
+                                  % ("-".join(scales), stamp))
 
     print("F2 || WCmax -- computational study (paper Section 6)")
     print("  scales    : %s" % ", ".join(scales))
@@ -888,7 +885,6 @@ def main(argv=None):
     print("  metaheur.: GA %s"
           % ", ".join("%s=%s" % kv for kv in sorted(GA_SETTINGS.items())))
     print("  output    : %s" % out_path)
-    print("  archive   : %s" % ARCHIVE_DIR)
     print("  records   : %s" % args.record_path)
     print(flush=True)
 
@@ -903,20 +899,13 @@ def main(argv=None):
     if not by_scale:
         raise SystemExit("no results produced")
 
-    # Every run is kept: the file named by --out holds this run, and a copy that
-    # carries the date and the scale is filed away so that no run overwrites an
-    # earlier one.
+    # Every run is kept under its own date: the file named by --out holds this
+    # run, and nothing of an earlier run is overwritten.
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
-    # named date first, so that a listing of the folder reads chronologically
-    archive_path = ARCHIVE_DIR / ("%s_%s%s"
-                                  % (stamp, "-".join(by_scale),
-                                     out_path.suffix or ".txt"))
-    for path in (out_path, archive_path):
-        if path.suffix.lower() == ".csv":
-            write_csv(path, by_scale, methods, args)
-        else:
-            write_text(path, by_scale, methods, args)
+    if out_path.suffix.lower() == ".csv":
+        write_csv(out_path, by_scale, methods, args)
+    else:
+        write_text(out_path, by_scale, methods, args)
 
     for scale, (_, summary) in by_scale.items():
         print()
@@ -929,7 +918,6 @@ def main(argv=None):
                      1000.0 * s["mean_time"]))
     print()
     print("results written to %s" % out_path)
-    print("archived as        %s" % archive_path)
 
 
 if __name__ == "__main__":

@@ -88,13 +88,15 @@
         \maketitle
         
         \begin{abstract}
-            Motivated by the scheduling of perishable lots in process industries, this paper studies the two-machine flow shop problem with the maximum weighted completion time objective, also known as the weighted makespan.
-            We establish binary NP-hardness even with two distinct weights and strong NP-hardness when the number of distinct weights is arbitrary. 
-            We further prove that an optimal schedule has a block structure, with one block per distinct weight, blocks arranged in non-increasing order of weight, and jobs within each block sequenced according to Johnson's rule. 
-            Exploiting this structure, we develop an exact dynamic programming algorithm that is pseudo-polynomial for a fixed number of distinct weights, a fully polynomial-time approximation scheme for a fixed number of distinct weights, and a polynomial-time approximation scheme when the ratio of the largest to the smallest weight is bounded. 
-            We also propose a near-linear-time two-approximation algorithm and adapt the NEH heuristic and a weight-block genetic algorithm (WBGA) for larger instances. 
-            Computational experiments on 440 small-scale and 640 large-scale instances are conducted using a mixed-integer programming model and a lower bound as benchmarks. 
-            The results show that the two-approximation algorithm is the fastest method and remains closest to the lower bound on large instances. NEH offers the best quality-cost trade-off on small instances, whereas WBGA achieves the best solution quality on large instances at a substantially higher computational cost.
+
+        We study the two-machine flow shop scheduling problem of minimizing the maximum weighted completion time, also known as the weighted makespan.
+        We formulate the problem as a mixed-integer linear program and establish binary $\mathcal{NP}$-hardness even with only two distinct weights, as well as strong $\mathcal{NP}$-hardness when the number of distinct weights is unrestricted.
+        We further prove that an optimal schedule has a block structure, with one block for each distinct weight, the blocks ordered by non-increasing weight, and jobs within each block sequenced according to Johnson's rule.
+        Exploiting this structure, we develop an exact dynamic programming algorithm that is pseudo-polynomial for a fixed number of distinct weights, an FPTAS for a fixed number of distinct weights, and a PTAS when the ratio of the largest to the smallest weight is bounded.
+        We also prove that the $LW$ rule is a tight 2-approximation and adapt the $NEH$ heuristic and a weight-block genetic algorithm (WBGA) for larger instances.
+        Computational experiments on small- and large-scale instances show that the number of distinct weights strongly influences algorithm performance. The $DP$ becomes prohibitive as that number grows, $LW$ is the fastest method, $NEH$ performs best on small instances, and $WBGA$ achieves the best solution quality on large instances with few distinct weights.
+        Overall, our framework combines exact guarantees with practical heuristics for weighted bottleneck scheduling in flow shops and provides a basis for further research on weighted objectives in multi-stage settings.
+
         \end{abstract}
         
         \noindent \textbf{Keywords:} Scheduling; Two-machine flow shop; Weighted makespan; Dynamic programming; Heuristic algorithm
@@ -153,7 +155,7 @@
         \Cref{sec:preliminaries} fixes the notation, states the completion-time recurrence and gives the mixed integer programming formulation.
         \Cref{sec:complexity} establishes the complexity of the problem.
         \Cref{sec:dp_algorithm} proves the structural properties, develops the exact dynamic program, and presents the approximation schemes.
-        \Cref{sec:heuristics} describes the 2-approximation and the two heuristics.
+        \Cref{sec:heuristics} describes the LW algorithm and the two heuristics.
         \Cref{sec:experiments} reports the computational study, and \Cref{sec:conclusion} concludes.
         
          Studying $F2||WC_{\max}$ is worthwhile for three reasons. First, it isolates the
