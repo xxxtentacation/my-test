@@ -1271,14 +1271,14 @@
         
         Group 1 concerns only the exact DP algorithm in \Cref{sec:dp} and evaluates its running time in seconds (s), with $p_{\max} \in \{40, 80\}$ and $a_j, b_j \sim UD[1, p_{\max}]$. With two distinct weight values, $w_j \in \{1,10\}$, the instance sizes are $n \in \{20,40,50,60,120,140\}$; with three values, $w_j \in \{1,10,100\}$, they are $n \in \{10,20,30,40\}$. These values only capture differences among jobs and do not affect the running time. 
         
-        Groups 2 and 3 evaluate the four heuristic algorithms JS (Johnson's rule), LW, NEH, and WNEH in \Cref{sec:heuristics}  using running time in milliseconds (ms) and the relative percentage gap in \Cref{eq:gap}. Group 2 uses small-scale instances ($n \in \{10,15,\ldots,55\}$), and Group 3 use large-scale instances ($n \in \{100,120,\ldots,400\}$), it is computed relative to a prescribed lower bound. In both groups, $a_j, b_j \sim UD[1, p_{\max}]$ and $w_j \sim UD[1, w_{\max}]$, where $p_{\max} \in \{40, 80\}$ and $w_{\max} \in \{30, 100\}$.
+        Groups 2 and 3 evaluate the four heuristic algorithms WSPT (Smith's rule), LW, NEH, and WNEH in \Cref{sec:heuristics}  using running time in milliseconds (ms) and the relative percentage gap in \Cref{eq:gap}. Group 2 uses small-scale instances ($n \in \{10,15,\ldots,55\}$), and Group 3 use large-scale instances ($n \in \{100,120,\ldots,400\}$), it is computed relative to a prescribed lower bound. In both groups, $a_j, b_j \sim UD[1, p_{\max}]$ and $w_j \sim UD[1, w_{\max}]$, where $p_{\max} \in \{40, 80\}$ and $w_{\max} \in \{30, 100\}$.
         
         The relative percentage gap is
         \begin{equation}\label{eq:gap}
             \text{gap}_A =
             \frac{z_A-z_{\text{base}}}{z_{\text{base}}}\times 100\%,
         \end{equation}
-        where $z_A$ is the objective value returned by heuristic $A$, with $A \in\{\text{JS}, LW, NEH, WNEH\}$, and $z_{\text{base}}$ is the reference value. For small-scale instances, $z_{\text{base}}$ is the optimal objective value of the MILP model; for large-scale instances, it is the lower bound LB given in \Cref{Eq-LB}.
+        where $z_A$ is the objective value returned by heuristic $A$, with $A \in\{\text{WSPT}, LW, NEH, WNEH\}$, and $z_{\text{base}}$ is the reference value. For small-scale instances, $z_{\text{base}}$ is the optimal objective value of the MILP model; for large-scale instances, it is the lower bound LB given in \Cref{Eq-LB}.
         
         \subsection{Computational results} \label{sec:results}
         
@@ -1290,24 +1290,19 @@
         At 40 jobs, all instances exceed the time limit, and none is solved to optimality; accordingly, the corresponding row is left blank in \Cref{tab:results-dp-k3}.
 
         The $MILP$ model certifies optimality for almost all small instances, although its mean running time increases from $70$ ms at 10 jobs to $110\,000$ ms at 55 jobs (\Crefrange{tab:results-small-40}{tab:results-small100-80}).
-        On small instances, the three heuristics differ primarily in solution quality.
-        With $w_{\max}=30$, $NEH$ achieves the smallest mean gap in most configurations, ranging from 0.8\% to 5.0\%, compared with 4.5\% to 8.1\% for $LW$.
-        $WNEH$ is the least accurate on small instances, although its mean gap decreases from 12.6\% and 14.3\% at 10 jobs to 4.2\% and 3.5\% at 55 jobs under the two processing-time ranges (\Cref{tab:results-small-40} and \Cref{fig:gap-small}).
-        With $w_{\max}=100$, $NEH$ remains the most accurate, with mean gaps ranging from 1.1\% to 5.2\%, while $LW$ ranges from 3.8\% to 9.1\%. 
-        In contrast, $WNEH$ maintains mean gaps between 14.7\% and 26.8\%, with no substantial improvement as the number of jobs increases (\Cref{tab:results-small100-40} and \Cref{fig:gap-small-k100}).
-        In terms of computational cost, $LW$ is the fastest, followed closely by $NEH$, whereas $WNEH$ is considerably slower, with its mean running time increasing from $0.64$ ms at 10 jobs to $1\,000$ ms at 55 jobs.
+        On small instances, the four heuristics differ primarily in solution quality.
+        With $w_{\max}=30$, $WNEH$ achieves the smallest mean gap in every configuration, ranging from 0.1\% to 1.4\%, compared with 0.8\% to 5.0\% for $NEH$, 4.5\% to 8.1\% for $LW$, and 24.8\% to 47.0\% for $WSPT$ (\Cref{tab:results-small-40} and \Cref{fig:gap-small}).
+        With $w_{\max}=100$, the ranking is unchanged: the mean gaps range from 0.1\% to 1.0\% for $WNEH$, from 1.1\% to 5.2\% for $NEH$, from 3.8\% to 9.1\% for $LW$, and from 32.2\% to 46.4\% for $WSPT$ (\Cref{tab:results-small100-40} and \Cref{fig:gap-small-k100}).
+        In terms of computational cost, $WSPT$ and $LW$ are the fastest, both remaining below 0.05 ms in every configuration, followed by $NEH$, whereas $WNEH$ is the slowest, with its mean running time increasing from 0.07 ms at 10 jobs to 6.2 ms at 55 jobs.
 
-        On large instances, the three heuristics differ primarily in how their solution quality is affected by the number of weight values.
-        With $w_{\max}=30$, $LW$ achieves the smallest mean gap in most configurations, ranging from 1.4\% to 4.4\%, while the gap of $NEH$ ranges from 3.9\% to 6.0\%. 
-        By contrast, $WNEH$ performs worst at 100 jobs, with mean gaps of 18.3\% and 16.0\% under $[1,40]$ and $[1,80]$, respectively.
-        Its mean gap nevertheless decreases to 0.6\% and 0.8\% at 400 jobs, allowing $WNEH$ to outperform $LW$ in solution quality from 220 jobs under $[1,40]$ and from 240 jobs under $[1,80]$ (\Cref{tab:results-large-40} and \Cref{fig:gap-large}).
-        With $w_{\max}=100$, $LW$ remains the most accurate, with mean gaps ranging from 1.6\% to 4.4\%, while those of $NEH$ range from 5.0\% to 7.6\%. 
-        In contrast, $WNEH$ maintains mean gaps between 17.5\% and 50.7\%, and no longer achieves the accuracy advantage observed with 30 weight values (\Cref{tab:results-large100-40} and \Cref{fig:gap-large-k100}).
-        This improvement in solution quality comes at a substantial computational cost: under $[1,40]$, $WNEH$ requires 128\,000 ms at 400 jobs, compared with 0.146 ms for $LW$ and 2\,180 ms for $NEH$.
+        On large instances, the four heuristics differ primarily in how their solution quality is affected by the number of weight values.
+        With $w_{\max}=30$, $WNEH$ again achieves the smallest mean gap, ranging from 0.1\% to 0.7\%, while the gaps of $LW$, $NEH$, and $WSPT$ range from 1.4\% to 4.4\%, from 3.9\% to 6.0\%, and from 39.0\% to 50.3\%, respectively (\Cref{tab:results-large-40} and \Cref{fig:gap-large}).
+        With $w_{\max}=100$, the same ranking holds, with mean gaps from 0.1\% to 0.9\% for $WNEH$, from 1.6\% to 4.4\% for $LW$, from 5.0\% to 7.6\% for $NEH$, and from 44.0\% to 53.6\% for $WSPT$ (\Cref{tab:results-large100-40} and \Cref{fig:gap-large-k100}).
+        The accuracy of $WNEH$ comes at a substantial computational cost: under $[1,40]$ at 400 jobs, it requires 2\,259 ms, compared with 0.15 ms for $LW$, 0.09 ms for $WSPT$, and 2\,185 ms for $NEH$.
 
         Overall, the $DP$ certifies optimality for all instances with up to 60 jobs and two weight values, but fails to solve all instances at 40 jobs with three weight values.
-        Among the heuristics, $LW$ is the fastest and maintains a mean gap below 9.1\% across all configurations, while $NEH$ achieves the smallest mean gaps on most small instances.
-        $WNEH$ is most competitive on large instances with few weight values, where its mean gap decreases from 18.3\% at 100 jobs to 0.6\% at 400 jobs, at the cost of a running time approximately six orders of magnitude longer than that of $LW$.
+        Among the heuristics, $WSPT$ and $LW$ are the fastest, running in about 0.1 ms on the largest instances, while $NEH$ and $WNEH$ require seconds.
+        $WNEH$ achieves the smallest mean gap in every configuration on both scales, at a running time about four orders of magnitude longer than that of $LW$.
 
 
         \begin{table}[H]
@@ -1342,39 +1337,39 @@
 
                 \begin{table}[H]
             \resultstable
-            \setlength{\tabcolsep}{3.99pt}
+            \setlength{\tabcolsep}{3.18pt}
             \caption{Small scale, weights $\in\{1,\ldots,30\}$}
             \label{tab:results-small-40}
             \label{tab:results-small-80}
             \scriptsize
-            \begin{tabular}{@{}l l r r @{\hspace{9pt}} r r r r @{\hspace{9pt}} r r r r @{\hspace{9pt}} r r r r @{\hspace{9pt}} r r r r@{}}
+            \begin{tabular}{@{}l @{\hspace{9.2pt}} c @{\hspace{11pt}} r @{\hspace{5pt}} r @{\hspace{17pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r@{}}
                 \toprule
-                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{2}{c}{MILP} & \multicolumn{4}{c}{JS} & \multicolumn{4}{c}{LW} & \multicolumn{4}{c}{NEH} & \multicolumn{4}{c}{WNEH} \\
-                \cmidrule(lr){3-4}\cmidrule(lr){5-8}\cmidrule(lr){9-12}\cmidrule(lr){13-16}\cmidrule(lr){17-20}
-                & & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} \\
-                \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}\cmidrule(lr){15-16}\cmidrule(lr){17-18}\cmidrule(lr){19-20}
+                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{2}{c}{\hspace*{-15pt}MILP} & \multicolumn{4}{c}{\hspace*{-15pt}WSPT} & \multicolumn{4}{c}{\hspace*{-15pt}LW} & \multicolumn{4}{c}{\hspace*{-15pt}NEH} & \multicolumn{4}{c}{WNEH} \\
+                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{17pt}){5-8}\cmidrule(l{2pt}r{17pt}){9-12}\cmidrule(l{2pt}r{17pt}){13-16}\cmidrule(l{2pt}r{2pt}){17-20}
+                & & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
+                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{2pt}){5-6}\cmidrule(l{2pt}r{17pt}){7-8}\cmidrule(l{2pt}r{2pt}){9-10}\cmidrule(l{2pt}r{17pt}){11-12}\cmidrule(l{2pt}r{2pt}){13-14}\cmidrule(l{2pt}r{17pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}\cmidrule(l{2pt}r{2pt}){19-20}
                 & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
-                \multirow{10}{*}{$40$} & $10$ & $7.0\mathrm{e}1$ & $1.2\mathrm{e}2$ & $69.0$ & $129.2$ & $0.01$ & $0.03$ & $7.3$ & $17.2$ & $0.01$ & $0.02$ & $3.4$ & $24.9$ & $0.07$ & $0.08$ & $\mathbf{1.4}$ & $5.4$ & $0.07$ & $0.08$ \\
-                 & $15$ & $1.9\mathrm{e}2$ & $4.7\mathrm{e}2$ & $89.2$ & $156.6$ & $0.01$ & $0.04$ & $6.8$ & $16.9$ & $0.01$ & $0.02$ & $2.1$ & $8.5$ & $0.19$ & $0.20$ & $\mathbf{1.0}$ & $4.7$ & $0.18$ & $0.22$ \\
-                 & $20$ & $5.6\mathrm{e}2$ & $1.9\mathrm{e}3$ & $83.7$ & $140.7$ & $0.01$ & $0.03$ & $6.2$ & $19.9$ & $0.01$ & $0.02$ & $2.7$ & $11.7$ & $0.38$ & $0.41$ & $\mathbf{0.3}$ & $2.4$ & $0.39$ & $0.41$ \\
-                 & $25$ & $1.5\mathrm{e}3$ & $5.7\mathrm{e}3$ & $107.9$ & $177.3$ & $0.01$ & $0.04$ & $5.6$ & $21.5$ & $0.01$ & $0.02$ & $3.7$ & $17.5$ & $0.70$ & $0.74$ & $\mathbf{0.1}$ & $0.8$ & $0.69$ & $0.75$ \\
-                 & $30$ & $2.8\mathrm{e}3$ & $1.0\mathrm{e}4$ & $99.9$ & $155.3$ & $0.01$ & $0.02$ & $5.6$ & $14.9$ & $0.01$ & $0.03$ & $3.9$ & $10.8$ & $1.13$ & $1.21$ & $\mathbf{0.5}$ & $3.4$ & $1.13$ & $1.18$ \\
-                 & $35$ & $8.4\mathrm{e}3$ & $3.6\mathrm{e}4$ & $120.0$ & $186.4$ & $0.02$ & $0.03$ & $5.7$ & $12.2$ & $0.01$ & $0.02$ & $3.2$ & $13.8$ & $1.76$ & $1.83$ & $\mathbf{0.6}$ & $4.9$ & $1.75$ & $1.89$ \\
-                 & $40$ & $2.1\mathrm{e}4$ & $1.2\mathrm{e}5$ & $120.4$ & $173.5$ & $0.02$ & $0.03$ & $4.9$ & $10.6$ & $0.02$ & $0.03$ & $2.4$ & $6.2$ & $2.53$ & $2.61$ & $\mathbf{0.3}$ & $1.4$ & $2.53$ & $2.60$ \\
-                 & $45$ & $3.1\mathrm{e}4$ & $2.5\mathrm{e}5$ & $128.5$ & $225.4$ & $0.02$ & $0.04$ & $6.0$ & $19.0$ & $0.02$ & $0.04$ & $3.7$ & $10.3$ & $3.54$ & $3.69$ & $\mathbf{0.3}$ & $1.6$ & $3.56$ & $3.91$ \\
-                 & $50$ & $8.4\mathrm{e}4$ & $5.1\mathrm{e}5$ & $126.9$ & $191.3$ & $0.02$ & $0.10$ & $4.5$ & $13.0$ & $0.02$ & $0.03$ & $3.6$ & $8.4$ & $4.77$ & $4.94$ & $\mathbf{0.4}$ & $1.8$ & $4.79$ & $4.99$ \\
-                 & $55$ & $1.1\mathrm{e}5$ & $5.2\mathrm{e}5$ & $127.8$ & $238.0$ & $0.02$ & $0.03$ & $4.7$ & $10.9$ & $0.03$ & $0.05$ & $3.1$ & $11.9$ & $6.24$ & $6.37$ & $\mathbf{0.1}$ & $0.9$ & $6.24$ & $6.55$ \\
+                \multirow{10}{*}{$40$} & $10$ & $7.0\mathrm{e}1$ & $1.2\mathrm{e}2$ & $35.1$ & $71.2$ & $0.01$ & $0.04$ & $7.3$ & $17.2$ & $0.01$ & $0.02$ & $3.4$ & $24.9$ & $0.07$ & $0.08$ & $\mathbf{1.4}$ & $5.4$ & $0.07$ & $0.08$ \\
+                  & $15$ & $1.9\mathrm{e}2$ & $4.7\mathrm{e}2$ & $24.8$ & $48.1$ & $0.01$ & $0.02$ & $6.8$ & $16.9$ & $0.01$ & $0.02$ & $2.1$ & $8.5$ & $0.19$ & $0.20$ & $\mathbf{1.0}$ & $4.7$ & $0.18$ & $0.22$ \\
+                  & $20$ & $5.6\mathrm{e}2$ & $1.9\mathrm{e}3$ & $33.5$ & $58.3$ & $0.01$ & $0.03$ & $6.2$ & $19.9$ & $0.01$ & $0.02$ & $2.7$ & $11.7$ & $0.38$ & $0.41$ & $\mathbf{0.3}$ & $2.4$ & $0.39$ & $0.41$ \\
+                  & $25$ & $1.5\mathrm{e}3$ & $5.7\mathrm{e}3$ & $35.0$ & $76.4$ & $0.01$ & $0.02$ & $5.6$ & $21.5$ & $0.01$ & $0.02$ & $3.7$ & $17.5$ & $0.70$ & $0.74$ & $\mathbf{0.1}$ & $0.8$ & $0.69$ & $0.75$ \\
+                  & $30$ & $2.8\mathrm{e}3$ & $1.0\mathrm{e}4$ & $35.5$ & $78.2$ & $0.01$ & $0.03$ & $5.6$ & $14.9$ & $0.01$ & $0.03$ & $3.9$ & $10.8$ & $1.13$ & $1.21$ & $\mathbf{0.5}$ & $3.4$ & $1.13$ & $1.18$ \\
+                  & $35$ & $8.4\mathrm{e}3$ & $3.6\mathrm{e}4$ & $43.1$ & $68.8$ & $0.01$ & $0.02$ & $5.7$ & $12.2$ & $0.01$ & $0.02$ & $3.2$ & $13.8$ & $1.76$ & $1.83$ & $\mathbf{0.6}$ & $4.9$ & $1.75$ & $1.89$ \\
+                  & $40$ & $2.1\mathrm{e}4$ & $1.2\mathrm{e}5$ & $40.1$ & $62.7$ & $0.01$ & $0.02$ & $4.9$ & $10.6$ & $0.02$ & $0.03$ & $2.4$ & $6.2$ & $2.53$ & $2.61$ & $\mathbf{0.3}$ & $1.4$ & $2.53$ & $2.60$ \\
+                  & $45$ & $3.1\mathrm{e}4$ & $2.5\mathrm{e}5$ & $47.0$ & $80.4$ & $0.02$ & $0.03$ & $6.0$ & $19.0$ & $0.02$ & $0.04$ & $3.7$ & $10.3$ & $3.54$ & $3.69$ & $\mathbf{0.3}$ & $1.6$ & $3.56$ & $3.91$ \\
+                  & $50$ & $8.4\mathrm{e}4$ & $5.1\mathrm{e}5$ & $43.4$ & $65.7$ & $0.02$ & $0.02$ & $4.5$ & $13.0$ & $0.02$ & $0.03$ & $3.6$ & $8.4$ & $4.77$ & $4.94$ & $\mathbf{0.4}$ & $1.8$ & $4.79$ & $4.99$ \\
+                  & $55$ & $1.1\mathrm{e}5$ & $5.2\mathrm{e}5$ & $43.3$ & $68.9$ & $0.02$ & $0.03$ & $4.7$ & $10.9$ & $0.03$ & $0.05$ & $3.1$ & $11.9$ & $6.24$ & $6.37$ & $\mathbf{0.1}$ & $0.9$ & $6.24$ & $6.55$ \\
                 \midrule
-                \multirow{10}{*}{$80$} & $10$ & $5.1\mathrm{e}1$ & $1.0\mathrm{e}2$ & $49.1$ & $107.0$ & $0.02$ & $0.04$ & $8.1$ & $17.5$ & $0.01$ & $0.02$ & $0.8$ & $5.7$ & $0.07$ & $0.08$ & $\mathbf{0.6}$ & $5.0$ & $0.07$ & $0.17$ \\
-                 & $15$ & $2.9\mathrm{e}2$ & $1.8\mathrm{e}3$ & $87.8$ & $165.5$ & $0.01$ & $0.04$ & $7.7$ & $19.7$ & $0.01$ & $0.02$ & $2.4$ & $14.5$ & $0.19$ & $0.21$ & $\mathbf{1.0}$ & $5.4$ & $0.18$ & $0.22$ \\
-                 & $20$ & $4.5\mathrm{e}2$ & $1.8\mathrm{e}3$ & $102.0$ & $173.9$ & $0.01$ & $0.04$ & $4.5$ & $11.8$ & $0.01$ & $0.03$ & $2.6$ & $9.6$ & $0.38$ & $0.41$ & $\mathbf{0.2}$ & $1.9$ & $0.39$ & $0.42$ \\
-                 & $25$ & $1.6\mathrm{e}3$ & $4.6\mathrm{e}3$ & $109.0$ & $193.9$ & $0.01$ & $0.03$ & $4.7$ & $16.2$ & $0.01$ & $0.02$ & $2.1$ & $7.9$ & $0.70$ & $0.74$ & $\mathbf{0.5}$ & $3.5$ & $0.73$ & $0.96$ \\
-                 & $30$ & $3.2\mathrm{e}3$ & $9.5\mathrm{e}3$ & $114.7$ & $205.9$ & $0.02$ & $0.03$ & $5.6$ & $11.7$ & $0.02$ & $0.03$ & $2.6$ & $13.6$ & $1.15$ & $1.21$ & $\mathbf{0.7}$ & $3.5$ & $1.13$ & $1.19$ \\
-                 & $35$ & $8.7\mathrm{e}3$ & $4.1\mathrm{e}4$ & $108.7$ & $187.1$ & $0.02$ & $0.11$ & $7.0$ & $18.1$ & $0.02$ & $0.03$ & $4.3$ & $7.9$ & $1.75$ & $1.84$ & $\mathbf{0.5}$ & $2.9$ & $1.75$ & $1.97$ \\
-                 & $40$ & $2.4\mathrm{e}4$ & $1.5\mathrm{e}5$ & $118.5$ & $188.7$ & $0.01$ & $0.03$ & $6.3$ & $20.8$ & $0.02$ & $0.03$ & $2.4$ & $7.6$ & $2.53$ & $2.62$ & $\mathbf{0.2}$ & $1.4$ & $2.54$ & $2.68$ \\
-                 & $45$ & $6.8\mathrm{e}4$ & $3.8\mathrm{e}5$ & $111.9$ & $164.7$ & $0.02$ & $0.06$ & $4.8$ & $12.3$ & $0.02$ & $0.02$ & $2.8$ & $11.9$ & $3.51$ & $3.70$ & $\mathbf{0.3}$ & $2.6$ & $3.57$ & $3.81$ \\
-                 & $50$ & $7.7\mathrm{e}4$ & $4.8\mathrm{e}5$ & $128.8$ & $224.4$ & $0.02$ & $0.08$ & $6.2$ & $12.4$ & $0.02$ & $0.03$ & $3.8$ & $11.1$ & $4.73$ & $4.84$ & $\mathbf{0.3}$ & $2.0$ & $4.89$ & $6.17$ \\
-                 & $55$ & $1.4\mathrm{e}5$ & $4.7\mathrm{e}5$ & $135.7$ & $188.4$ & $0.02$ & $0.03$ & $5.0$ & $11.4$ & $0.02$ & $0.04$ & $5.0$ & $16.2$ & $6.22$ & $6.55$ & $\mathbf{0.1}$ & $1.2$ & $6.20$ & $6.53$ \\
+                \multirow{10}{*}{$80$} & $10$ & $5.1\mathrm{e}1$ & $1.0\mathrm{e}2$ & $25.3$ & $75.7$ & $0.01$ & $0.02$ & $8.1$ & $17.5$ & $0.01$ & $0.02$ & $0.8$ & $5.7$ & $0.07$ & $0.08$ & $\mathbf{0.6}$ & $5.0$ & $0.07$ & $0.17$ \\
+                  & $15$ & $2.9\mathrm{e}2$ & $1.8\mathrm{e}3$ & $35.9$ & $68.6$ & $0.01$ & $0.09$ & $7.7$ & $19.7$ & $0.01$ & $0.02$ & $2.4$ & $14.5$ & $0.19$ & $0.21$ & $\mathbf{1.0}$ & $5.4$ & $0.18$ & $0.22$ \\
+                  & $20$ & $4.5\mathrm{e}2$ & $1.8\mathrm{e}3$ & $33.9$ & $55.8$ & $0.01$ & $0.01$ & $4.5$ & $11.8$ & $0.01$ & $0.03$ & $2.6$ & $9.6$ & $0.38$ & $0.41$ & $\mathbf{0.2}$ & $1.9$ & $0.39$ & $0.42$ \\
+                  & $25$ & $1.6\mathrm{e}3$ & $4.6\mathrm{e}3$ & $31.4$ & $64.8$ & $0.01$ & $0.04$ & $4.7$ & $16.2$ & $0.01$ & $0.02$ & $2.1$ & $7.9$ & $0.70$ & $0.74$ & $\mathbf{0.5}$ & $3.5$ & $0.73$ & $0.96$ \\
+                  & $30$ & $3.2\mathrm{e}3$ & $9.5\mathrm{e}3$ & $41.6$ & $69.1$ & $0.01$ & $0.02$ & $5.6$ & $11.7$ & $0.02$ & $0.03$ & $2.6$ & $13.6$ & $1.15$ & $1.21$ & $\mathbf{0.7}$ & $3.5$ & $1.13$ & $1.19$ \\
+                  & $35$ & $8.7\mathrm{e}3$ & $4.1\mathrm{e}4$ & $38.9$ & $64.8$ & $0.01$ & $0.02$ & $7.0$ & $18.1$ & $0.02$ & $0.03$ & $4.3$ & $7.9$ & $1.75$ & $1.84$ & $\mathbf{0.5}$ & $2.9$ & $1.75$ & $1.97$ \\
+                  & $40$ & $2.4\mathrm{e}4$ & $1.5\mathrm{e}5$ & $39.2$ & $69.1$ & $0.01$ & $0.02$ & $6.3$ & $20.8$ & $0.02$ & $0.03$ & $2.4$ & $7.6$ & $2.53$ & $2.62$ & $\mathbf{0.2}$ & $1.4$ & $2.54$ & $2.68$ \\
+                  & $45$ & $6.8\mathrm{e}4$ & $3.8\mathrm{e}5$ & $40.7$ & $64.6$ & $0.02$ & $0.03$ & $4.8$ & $12.3$ & $0.02$ & $0.02$ & $2.8$ & $11.9$ & $3.51$ & $3.70$ & $\mathbf{0.3}$ & $2.6$ & $3.57$ & $3.81$ \\
+                  & $50$ & $7.7\mathrm{e}4$ & $4.8\mathrm{e}5$ & $42.5$ & $70.4$ & $0.02$ & $0.04$ & $6.2$ & $12.4$ & $0.02$ & $0.03$ & $3.8$ & $11.1$ & $4.73$ & $4.84$ & $\mathbf{0.3}$ & $2.0$ & $4.89$ & $6.17$ \\
+                  & $55$ & $1.4\mathrm{e}5$ & $4.7\mathrm{e}5$ & $42.4$ & $62.1$ & $0.02$ & $0.02$ & $5.0$ & $11.4$ & $0.02$ & $0.04$ & $5.0$ & $16.2$ & $6.22$ & $6.55$ & $\mathbf{0.1}$ & $1.2$ & $6.20$ & $6.53$ \\
                 \bottomrule
             \end{tabular}
             \par\vspace{2pt}
@@ -1404,7 +1399,7 @@
                     \addplot[gagreen] coordinates {(10,1.39) (15,0.96) (20,0.30) (25,0.12) (30,0.48) (35,0.58) (40,0.28) (45,0.28) (50,0.36) (55,0.08)};
                     \addlegendentry{WNEH $[1{,}40]$}
                     \addlegendimage{johnviolet}
-                    \addlegendentry{JS $[1{,}40]$}
+                    \addlegendentry{WSPT $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(10,8.06) (15,7.66) (20,4.54) (25,4.72) (30,5.58) (35,7.02) (40,6.33) (45,4.81) (50,6.21) (55,5.00)};
                     \addlegendentry{LW $[1{,}80]$}
                     \addplot[nehred, dashed] coordinates {(10,0.84) (15,2.36) (20,2.59) (25,2.13) (30,2.60) (35,4.29) (40,2.40) (45,2.76) (50,3.78) (55,4.99)};
@@ -1412,7 +1407,7 @@
                     \addplot[gagreen, dashed] coordinates {(10,0.63) (15,1.04) (20,0.17) (25,0.51) (30,0.68) (35,0.45) (40,0.17) (45,0.27) (50,0.31) (55,0.15)};
                     \addlegendentry{WNEH $[1{,}80]$}
                     \addlegendimage{johnviolet, dashed}
-                    \addlegendentry{JS $[1{,}80]$}
+                    \addlegendentry{WSPT $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
             \caption{Small scale, weights $\in\{1,\ldots,30\}$.}
@@ -1421,39 +1416,39 @@
 
                 \begin{table}[H]
             \resultstable
-            \setlength{\tabcolsep}{3.99pt}
+            \setlength{\tabcolsep}{3.18pt}
             \caption{Small scale, weights $\in\{1,\ldots,100\}$}
             \label{tab:results-small100-40}
             \label{tab:results-small100-80}
             \scriptsize
-            \begin{tabular}{@{}l l r r @{\hspace{9pt}} r r r r @{\hspace{9pt}} r r r r @{\hspace{9pt}} r r r r @{\hspace{9pt}} r r r r@{}}
+            \begin{tabular}{@{}l @{\hspace{9.2pt}} c @{\hspace{11pt}} r @{\hspace{5pt}} r @{\hspace{17pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r@{}}
                 \toprule
-                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{2}{c}{MILP} & \multicolumn{4}{c}{JS} & \multicolumn{4}{c}{LW} & \multicolumn{4}{c}{NEH} & \multicolumn{4}{c}{WNEH} \\
-                \cmidrule(lr){3-4}\cmidrule(lr){5-8}\cmidrule(lr){9-12}\cmidrule(lr){13-16}\cmidrule(lr){17-20}
-                & & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} \\
-                \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}\cmidrule(lr){15-16}\cmidrule(lr){17-18}\cmidrule(lr){19-20}
+                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{2}{c}{\hspace*{-15pt}MILP} & \multicolumn{4}{c}{\hspace*{-15pt}WSPT} & \multicolumn{4}{c}{\hspace*{-15pt}LW} & \multicolumn{4}{c}{\hspace*{-15pt}NEH} & \multicolumn{4}{c}{WNEH} \\
+                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{17pt}){5-8}\cmidrule(l{2pt}r{17pt}){9-12}\cmidrule(l{2pt}r{17pt}){13-16}\cmidrule(l{2pt}r{2pt}){17-20}
+                & & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
+                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{2pt}){5-6}\cmidrule(l{2pt}r{17pt}){7-8}\cmidrule(l{2pt}r{2pt}){9-10}\cmidrule(l{2pt}r{17pt}){11-12}\cmidrule(l{2pt}r{2pt}){13-14}\cmidrule(l{2pt}r{17pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}\cmidrule(l{2pt}r{2pt}){19-20}
                 & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
-                \multirow{10}{*}{$40$} & $10$ & $7.0\mathrm{e}1$ & $1.4\mathrm{e}2$ & $65.1$ & $129.5$ & $0.01$ & $0.02$ & $6.5$ & $23.9$ & $0.01$ & $0.02$ & $1.1$ & $9.0$ & $0.07$ & $0.08$ & $\mathbf{1.0}$ & $6.5$ & $0.07$ & $0.08$ \\
-                 & $15$ & $2.0\mathrm{e}2$ & $4.4\mathrm{e}2$ & $98.2$ & $188.9$ & $0.01$ & $0.03$ & $6.8$ & $29.3$ & $0.01$ & $0.02$ & $2.7$ & $22.9$ & $0.19$ & $0.22$ & $\mathbf{0.8}$ & $5.8$ & $0.18$ & $0.22$ \\
-                 & $20$ & $3.8\mathrm{e}2$ & $6.2\mathrm{e}2$ & $94.6$ & $184.4$ & $0.01$ & $0.01$ & $4.7$ & $19.8$ & $0.01$ & $0.02$ & $2.6$ & $11.0$ & $0.39$ & $0.49$ & $\mathbf{0.3}$ & $2.5$ & $0.38$ & $0.44$ \\
-                 & $25$ & $1.3\mathrm{e}3$ & $2.9\mathrm{e}3$ & $102.7$ & $164.1$ & $0.01$ & $0.01$ & $6.6$ & $16.7$ & $0.01$ & $0.02$ & $2.4$ & $9.2$ & $0.71$ & $0.75$ & $\mathbf{0.3}$ & $1.7$ & $0.70$ & $0.83$ \\
-                 & $30$ & $4.6\mathrm{e}3$ & $1.9\mathrm{e}4$ & $115.9$ & $169.9$ & $0.01$ & $0.04$ & $6.7$ & $13.0$ & $0.01$ & $0.02$ & $2.4$ & $7.5$ & $1.15$ & $1.21$ & $\mathbf{0.1}$ & $1.0$ & $1.15$ & $1.23$ \\
-                 & $35$ & $1.1\mathrm{e}4$ & $5.4\mathrm{e}4$ & $127.7$ & $207.5$ & $0.01$ & $0.01$ & $5.4$ & $14.5$ & $0.02$ & $0.03$ & $3.0$ & $10.9$ & $1.74$ & $1.81$ & $\mathbf{0.2}$ & $1.2$ & $1.74$ & $1.79$ \\
-                 & $40$ & $2.2\mathrm{e}4$ & $1.1\mathrm{e}5$ & $126.2$ & $218.8$ & $0.01$ & $0.02$ & $5.4$ & $15.8$ & $0.02$ & $0.03$ & $3.4$ & $10.4$ & $2.57$ & $2.75$ & $\mathbf{0.8}$ & $4.7$ & $2.52$ & $2.66$ \\
-                 & $45$ & $3.5\mathrm{e}4$ & $2.1\mathrm{e}5$ & $136.3$ & $223.1$ & $0.02$ & $0.08$ & $4.9$ & $12.9$ & $0.02$ & $0.04$ & $3.5$ & $11.9$ & $3.55$ & $3.81$ & $\mathbf{0.4}$ & $2.2$ & $3.50$ & $3.67$ \\
-                 & $50$ & $8.2\mathrm{e}4$ & $3.9\mathrm{e}5$ & $144.0$ & $196.1$ & $0.02$ & $0.03$ & $4.8$ & $14.9$ & $0.02$ & $0.03$ & $4.1$ & $10.0$ & $4.75$ & $4.90$ & $\mathbf{0.3}$ & $1.9$ & $4.83$ & $5.17$ \\
-                 & $55$ & $1.1\mathrm{e}5$ & $4.1\mathrm{e}5$ & $136.1$ & $191.7$ & $0.02$ & $0.03$ & $4.5$ & $14.9$ & $0.02$ & $0.03$ & $3.1$ & $6.9$ & $6.26$ & $6.44$ & $\mathbf{0.3}$ & $2.0$ & $6.21$ & $6.42$ \\
+                \multirow{10}{*}{$40$} & $10$ & $7.0\mathrm{e}1$ & $1.4\mathrm{e}2$ & $37.0$ & $94.0$ & $0.01$ & $0.01$ & $6.5$ & $23.9$ & $0.01$ & $0.02$ & $1.1$ & $9.0$ & $0.07$ & $0.08$ & $\mathbf{1.0}$ & $6.5$ & $0.07$ & $0.08$ \\
+                  & $15$ & $2.0\mathrm{e}2$ & $4.4\mathrm{e}2$ & $36.7$ & $69.6$ & $0.01$ & $0.02$ & $6.8$ & $29.3$ & $0.01$ & $0.02$ & $2.7$ & $22.9$ & $0.19$ & $0.22$ & $\mathbf{0.8}$ & $5.8$ & $0.18$ & $0.22$ \\
+                  & $20$ & $3.8\mathrm{e}2$ & $6.2\mathrm{e}2$ & $32.2$ & $62.7$ & $0.01$ & $0.03$ & $4.7$ & $19.8$ & $0.01$ & $0.02$ & $2.6$ & $11.0$ & $0.39$ & $0.49$ & $\mathbf{0.3}$ & $2.5$ & $0.38$ & $0.44$ \\
+                  & $25$ & $1.3\mathrm{e}3$ & $2.9\mathrm{e}3$ & $37.7$ & $64.8$ & $0.01$ & $0.03$ & $6.6$ & $16.7$ & $0.01$ & $0.02$ & $2.4$ & $9.2$ & $0.71$ & $0.75$ & $\mathbf{0.3}$ & $1.7$ & $0.70$ & $0.83$ \\
+                  & $30$ & $4.6\mathrm{e}3$ & $1.9\mathrm{e}4$ & $39.3$ & $53.9$ & $0.01$ & $0.03$ & $6.7$ & $13.0$ & $0.01$ & $0.02$ & $2.4$ & $7.5$ & $1.15$ & $1.21$ & $\mathbf{0.1}$ & $1.0$ & $1.15$ & $1.23$ \\
+                  & $35$ & $1.1\mathrm{e}4$ & $5.4\mathrm{e}4$ & $40.6$ & $77.3$ & $0.02$ & $0.03$ & $5.4$ & $14.5$ & $0.02$ & $0.03$ & $3.0$ & $10.9$ & $1.74$ & $1.81$ & $\mathbf{0.2}$ & $1.2$ & $1.74$ & $1.79$ \\
+                  & $40$ & $2.2\mathrm{e}4$ & $1.1\mathrm{e}5$ & $43.6$ & $72.4$ & $0.01$ & $0.01$ & $5.4$ & $15.8$ & $0.02$ & $0.03$ & $3.4$ & $10.4$ & $2.57$ & $2.75$ & $\mathbf{0.8}$ & $4.7$ & $2.52$ & $2.66$ \\
+                  & $45$ & $3.5\mathrm{e}4$ & $2.1\mathrm{e}5$ & $41.5$ & $56.1$ & $0.01$ & $0.02$ & $4.9$ & $12.9$ & $0.02$ & $0.04$ & $3.5$ & $11.9$ & $3.55$ & $3.81$ & $\mathbf{0.4}$ & $2.2$ & $3.50$ & $3.67$ \\
+                  & $50$ & $8.2\mathrm{e}4$ & $3.9\mathrm{e}5$ & $46.4$ & $61.4$ & $0.02$ & $0.03$ & $4.8$ & $14.9$ & $0.02$ & $0.03$ & $4.1$ & $10.0$ & $4.75$ & $4.90$ & $\mathbf{0.3}$ & $1.9$ & $4.83$ & $5.17$ \\
+                  & $55$ & $1.1\mathrm{e}5$ & $4.1\mathrm{e}5$ & $46.4$ & $64.6$ & $0.02$ & $0.04$ & $4.5$ & $14.9$ & $0.02$ & $0.03$ & $3.1$ & $6.9$ & $6.26$ & $6.44$ & $\mathbf{0.3}$ & $2.0$ & $6.21$ & $6.42$ \\
                 \midrule
-                \multirow{10}{*}{$80$} & $10$ & $7.9\mathrm{e}1$ & $1.4\mathrm{e}2$ & $57.5$ & $103.4$ & $0.01$ & $0.03$ & $9.1$ & $25.1$ & $0.01$ & $0.02$ & $2.2$ & $10.2$ & $0.07$ & $0.09$ & $\mathbf{0.6}$ & $2.8$ & $0.07$ & $0.08$ \\
-                 & $15$ & $2.5\mathrm{e}2$ & $6.4\mathrm{e}2$ & $80.2$ & $167.8$ & $0.01$ & $0.03$ & $7.1$ & $15.5$ & $0.01$ & $0.02$ & $1.8$ & $13.7$ & $0.20$ & $0.25$ & $\mathbf{0.5}$ & $5.6$ & $0.18$ & $0.22$ \\
-                 & $20$ & $4.9\mathrm{e}2$ & $8.1\mathrm{e}2$ & $90.1$ & $151.0$ & $0.01$ & $0.03$ & $4.9$ & $19.6$ & $0.01$ & $0.02$ & $1.6$ & $11.4$ & $0.39$ & $0.43$ & $\mathbf{0.1}$ & $1.1$ & $0.38$ & $0.41$ \\
-                 & $25$ & $2.3\mathrm{e}3$ & $9.6\mathrm{e}3$ & $108.4$ & $178.3$ & $0.01$ & $0.03$ & $7.2$ & $18.6$ & $0.01$ & $0.03$ & $3.1$ & $10.3$ & $0.70$ & $0.75$ & $\mathbf{0.4}$ & $3.8$ & $0.70$ & $0.82$ \\
-                 & $30$ & $3.2\mathrm{e}3$ & $1.0\mathrm{e}4$ & $113.5$ & $189.8$ & $0.01$ & $0.02$ & $6.1$ & $23.5$ & $0.01$ & $0.03$ & $2.6$ & $11.6$ & $1.14$ & $1.19$ & $\mathbf{0.8}$ & $4.1$ & $1.13$ & $1.21$ \\
-                 & $35$ & $8.1\mathrm{e}3$ & $3.0\mathrm{e}4$ & $123.9$ & $179.4$ & $0.01$ & $0.02$ & $5.0$ & $11.0$ & $0.02$ & $0.03$ & $2.7$ & $6.5$ & $1.76$ & $1.80$ & $\mathbf{0.4}$ & $2.3$ & $1.75$ & $1.86$ \\
-                 & $40$ & $4.0\mathrm{e}4$ & $6.0\mathrm{e}5$ & $135.9$ & $211.7$ & $0.02$ & $0.09$ & $4.9$ & $14.6$ & $0.02$ & $0.03$ & $4.3$ & $10.4$ & $2.53$ & $2.62$ & $\mathbf{0.3}$ & $1.2$ & $2.52$ & $2.73$ \\
-                 & $45$ & $3.7\mathrm{e}4$ & $2.4\mathrm{e}5$ & $123.7$ & $177.2$ & $0.01$ & $0.02$ & $5.3$ & $13.7$ & $0.02$ & $0.04$ & $4.2$ & $12.2$ & $3.53$ & $3.64$ & $\mathbf{0.3}$ & $1.4$ & $3.51$ & $3.63$ \\
-                 & $50$ & $5.0\mathrm{e}4$ & $1.8\mathrm{e}5$ & $140.2$ & $276.5$ & $0.01$ & $0.03$ & $5.7$ & $25.7$ & $0.02$ & $0.04$ & $5.2$ & $11.8$ & $4.78$ & $5.01$ & $\mathbf{0.2}$ & $0.9$ & $4.80$ & $5.04$ \\
-                 & $55$ & $1.1\mathrm{e}5$ & $4.8\mathrm{e}5$ & $140.2$ & $210.3$ & $0.02$ & $0.03$ & $3.8$ & $9.6$ & $0.02$ & $0.03$ & $3.4$ & $6.6$ & $6.26$ & $6.49$ & $\mathbf{0.2}$ & $1.2$ & $6.20$ & $6.38$ \\
+                \multirow{10}{*}{$80$} & $10$ & $7.9\mathrm{e}1$ & $1.4\mathrm{e}2$ & $36.7$ & $61.7$ & $0.01$ & $0.01$ & $9.1$ & $25.1$ & $0.01$ & $0.02$ & $2.2$ & $10.2$ & $0.07$ & $0.09$ & $\mathbf{0.6}$ & $2.8$ & $0.07$ & $0.08$ \\
+                  & $15$ & $2.5\mathrm{e}2$ & $6.4\mathrm{e}2$ & $37.0$ & $83.4$ & $0.01$ & $0.04$ & $7.1$ & $15.5$ & $0.01$ & $0.02$ & $1.8$ & $13.7$ & $0.20$ & $0.25$ & $\mathbf{0.5}$ & $5.6$ & $0.18$ & $0.22$ \\
+                  & $20$ & $4.9\mathrm{e}2$ & $8.1\mathrm{e}2$ & $35.3$ & $63.7$ & $0.01$ & $0.03$ & $4.9$ & $19.6$ & $0.01$ & $0.02$ & $1.6$ & $11.4$ & $0.39$ & $0.43$ & $\mathbf{0.1}$ & $1.1$ & $0.38$ & $0.41$ \\
+                  & $25$ & $2.3\mathrm{e}3$ & $9.6\mathrm{e}3$ & $45.1$ & $81.4$ & $0.01$ & $0.02$ & $7.2$ & $18.6$ & $0.01$ & $0.03$ & $3.1$ & $10.3$ & $0.70$ & $0.75$ & $\mathbf{0.4}$ & $3.8$ & $0.70$ & $0.82$ \\
+                  & $30$ & $3.2\mathrm{e}3$ & $1.0\mathrm{e}4$ & $33.8$ & $66.1$ & $0.01$ & $0.02$ & $6.1$ & $23.5$ & $0.01$ & $0.03$ & $2.6$ & $11.6$ & $1.14$ & $1.19$ & $\mathbf{0.8}$ & $4.1$ & $1.13$ & $1.21$ \\
+                  & $35$ & $8.1\mathrm{e}3$ & $3.0\mathrm{e}4$ & $42.0$ & $81.4$ & $0.01$ & $0.02$ & $5.0$ & $11.0$ & $0.02$ & $0.03$ & $2.7$ & $6.5$ & $1.76$ & $1.80$ & $\mathbf{0.4}$ & $2.3$ & $1.75$ & $1.86$ \\
+                  & $40$ & $4.0\mathrm{e}4$ & $6.0\mathrm{e}5$ & $45.3$ & $74.3$ & $0.01$ & $0.03$ & $4.9$ & $14.6$ & $0.02$ & $0.03$ & $4.3$ & $10.4$ & $2.53$ & $2.62$ & $\mathbf{0.3}$ & $1.2$ & $2.52$ & $2.73$ \\
+                  & $45$ & $3.7\mathrm{e}4$ & $2.4\mathrm{e}5$ & $40.5$ & $58.8$ & $0.01$ & $0.02$ & $5.3$ & $13.7$ & $0.02$ & $0.04$ & $4.2$ & $12.2$ & $3.53$ & $3.64$ & $\mathbf{0.3}$ & $1.4$ & $3.51$ & $3.63$ \\
+                  & $50$ & $5.0\mathrm{e}4$ & $1.8\mathrm{e}5$ & $42.9$ & $79.4$ & $0.02$ & $0.02$ & $5.7$ & $25.7$ & $0.02$ & $0.04$ & $5.2$ & $11.8$ & $4.78$ & $5.01$ & $\mathbf{0.2}$ & $0.9$ & $4.80$ & $5.04$ \\
+                  & $55$ & $1.1\mathrm{e}5$ & $4.8\mathrm{e}5$ & $41.9$ & $66.4$ & $0.02$ & $0.03$ & $3.8$ & $9.6$ & $0.02$ & $0.03$ & $3.4$ & $6.6$ & $6.26$ & $6.49$ & $\mathbf{0.2}$ & $1.2$ & $6.20$ & $6.38$ \\
                 \bottomrule
             \end{tabular}
             \par\vspace{2pt}
@@ -1483,7 +1478,7 @@
                     \addplot[gagreen] coordinates {(10,0.95) (15,0.76) (20,0.34) (25,0.33) (30,0.11) (35,0.24) (40,0.76) (45,0.40) (50,0.33) (55,0.27)};
                     \addlegendentry{WNEH $[1{,}40]$}
                     \addlegendimage{johnviolet}
-                    \addlegendentry{JS $[1{,}40]$}
+                    \addlegendentry{WSPT $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(10,9.10) (15,7.10) (20,4.94) (25,7.22) (30,6.07) (35,4.99) (40,4.92) (45,5.34) (50,5.73) (55,3.79)};
                     \addlegendentry{LW $[1{,}80]$}
                     \addplot[nehred, dashed] coordinates {(10,2.21) (15,1.80) (20,1.55) (25,3.08) (30,2.56) (35,2.72) (40,4.27) (45,4.15) (50,5.20) (55,3.39)};
@@ -1491,7 +1486,7 @@
                     \addplot[gagreen, dashed] coordinates {(10,0.57) (15,0.49) (20,0.08) (25,0.43) (30,0.75) (35,0.39) (40,0.30) (45,0.33) (50,0.15) (55,0.22)};
                     \addlegendentry{WNEH $[1{,}80]$}
                     \addlegendimage{johnviolet, dashed}
-                    \addlegendentry{JS $[1{,}80]$}
+                    \addlegendentry{WSPT $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
             \caption{Small scale, weights $\in\{1,\ldots,100\}$.}
@@ -1500,51 +1495,51 @@
 
                 \begin{table}[H]
             \resultstable
-            \setlength{\tabcolsep}{3.52pt}
+            \setlength{\tabcolsep}{2.75pt}
             \caption{Large scale, weights $\in\{1,\ldots,30\}$}
             \label{tab:results-large-40}
             \label{tab:results-large-80}
             \scriptsize
-            \begin{tabular}{@{}l l r r r r @{\hspace{14pt}} r r r r @{\hspace{14pt}} r r r r @{\hspace{14pt}} r r r r@{}}
+            \begin{tabular}{@{}l @{\hspace{8.3pt}} c @{\hspace{10pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{20.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r@{}}
                 \toprule
-                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{4}{c}{JS} & \multicolumn{4}{c}{LW} & \multicolumn{4}{c}{NEH} & \multicolumn{4}{c}{WNEH} \\
-                \cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-14}\cmidrule(lr){15-18}
-                & & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} \\
-                \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}\cmidrule(lr){15-16}\cmidrule(lr){17-18}
+                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{4}{c}{\hspace*{-16pt}WSPT} & \multicolumn{4}{c}{\hspace*{-16pt}LW} & \multicolumn{4}{c}{\hspace*{-16pt}NEH} & \multicolumn{4}{c}{WNEH} \\
+                \cmidrule(l{2pt}r{18pt}){3-6}\cmidrule(l{2pt}r{18pt}){7-10}\cmidrule(l{2pt}r{18pt}){11-14}\cmidrule(l{2pt}r{2pt}){15-18}
+                & & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
+                \cmidrule(l{2pt}r{2pt}){3-4}\cmidrule(l{2pt}r{18pt}){5-6}\cmidrule(l{2pt}r{2pt}){7-8}\cmidrule(l{2pt}r{18pt}){9-10}\cmidrule(l{2pt}r{2pt}){11-12}\cmidrule(l{2pt}r{18pt}){13-14}\cmidrule(l{2pt}r{2pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}
                 & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
-                \multirow{16}{*}{$40$} & $100$ & $156.5$ & $208.1$ & $0.02$ & $0.02$ & $4.4$ & $10.0$ & $0.03$ & $0.06$ & $5.2$ & $9.7$ & $37.33$ & $62.98$ & $\mathbf{0.4}$ & $1.4$ & $35.53$ & $44.46$ \\
-                 & $120$ & $153.6$ & $202.8$ & $0.02$ & $0.04$ & $3.5$ & $6.5$ & $0.05$ & $0.11$ & $4.8$ & $10.0$ & $60.84$ & $63.22$ & $\mathbf{0.4}$ & $1.6$ & $62.74$ & $106.68$ \\
-                 & $140$ & $156.8$ & $201.4$ & $0.03$ & $0.04$ & $3.0$ & $6.6$ & $0.06$ & $0.12$ & $5.3$ & $8.5$ & $96.58$ & $103.16$ & $\mathbf{0.5}$ & $2.9$ & $93.48$ & $102.56$ \\
-                 & $160$ & $160.4$ & $217.4$ & $0.03$ & $0.03$ & $3.4$ & $7.5$ & $0.07$ & $0.13$ & $4.2$ & $7.4$ & $141.63$ & $147.32$ & $\mathbf{0.3}$ & $1.2$ & $141.41$ & $159.73$ \\
-                 & $180$ & $157.2$ & $211.5$ & $0.03$ & $0.04$ & $2.6$ & $7.8$ & $0.07$ & $0.10$ & $4.9$ & $7.6$ & $203.63$ & $215.09$ & $\mathbf{0.3}$ & $1.5$ & $198.12$ & $215.75$ \\
-                 & $200$ & $156.1$ & $195.8$ & $0.04$ & $0.07$ & $2.6$ & $5.6$ & $0.08$ & $0.12$ & $4.4$ & $7.6$ & $274.33$ & $288.69$ & $\mathbf{0.2}$ & $1.8$ & $274.24$ & $304.32$ \\
-                 & $220$ & $171.7$ & $218.6$ & $0.04$ & $0.04$ & $3.4$ & $8.6$ & $0.09$ & $0.11$ & $5.0$ & $8.2$ & $363.56$ & $376.30$ & $\mathbf{0.2}$ & $1.5$ & $356.53$ & $371.28$ \\
-                 & $240$ & $168.6$ & $206.9$ & $0.04$ & $0.06$ & $2.8$ & $5.9$ & $0.09$ & $0.11$ & $4.7$ & $7.3$ & $486.16$ & $507.59$ & $\mathbf{0.2}$ & $1.6$ & $459.60$ & $483.89$ \\
-                 & $260$ & $162.5$ & $217.7$ & $0.05$ & $0.06$ & $2.6$ & $6.0$ & $0.10$ & $0.15$ & $5.4$ & $8.7$ & $569.33$ & $583.78$ & $\mathbf{0.2}$ & $0.7$ & $591.59$ & $641.84$ \\
-                 & $280$ & $174.9$ & $228.3$ & $0.05$ & $0.06$ & $2.5$ & $7.8$ & $0.10$ & $0.12$ & $5.1$ & $7.7$ & $722.46$ & $738.61$ & $\mathbf{0.2}$ & $0.9$ & $770.44$ & $959.26$ \\
-                 & $300$ & $164.9$ & $202.8$ & $0.06$ & $0.16$ & $2.0$ & $4.9$ & $0.11$ & $0.18$ & $4.9$ & $8.6$ & $898.56$ & $912.26$ & $\mathbf{0.2}$ & $1.1$ & $953.19$ & $1123.45$ \\
-                 & $320$ & $178.9$ & $224.4$ & $0.07$ & $0.08$ & $3.0$ & $7.6$ & $0.11$ & $0.12$ & $4.4$ & $7.4$ & $1098.14$ & $1119.87$ & $\mathbf{0.1}$ & $0.9$ & $1130.96$ & $1169.49$ \\
-                 & $340$ & $172.7$ & $207.3$ & $0.06$ & $0.07$ & $1.5$ & $3.7$ & $0.13$ & $0.24$ & $4.7$ & $7.1$ & $1324.50$ & $1347.64$ & $\mathbf{0.2}$ & $0.6$ & $1386.47$ & $1471.90$ \\
-                 & $360$ & $174.3$ & $209.3$ & $0.07$ & $0.19$ & $2.2$ & $5.5$ & $0.13$ & $0.16$ & $4.7$ & $7.0$ & $1583.29$ & $1626.57$ & $\mathbf{0.2}$ & $1.8$ & $1632.41$ & $1652.88$ \\
-                 & $380$ & $167.4$ & $196.6$ & $0.07$ & $0.07$ & $2.3$ & $6.2$ & $0.14$ & $0.15$ & $4.5$ & $8.7$ & $1866.04$ & $1915.33$ & $\mathbf{0.1}$ & $0.7$ & $1935.69$ & $1986.96$ \\
-                 & $400$ & $168.5$ & $205.8$ & $0.07$ & $0.08$ & $2.0$ & $5.9$ & $0.15$ & $0.17$ & $3.9$ & $8.0$ & $2184.63$ & $2219.56$ & $\mathbf{0.2}$ & $1.3$ & $2259.43$ & $2292.71$ \\
+                \multirow{16}{*}{$40$} & $100$ & $43.9$ & $63.7$ & $0.02$ & $0.03$ & $4.4$ & $10.0$ & $0.03$ & $0.06$ & $5.2$ & $9.7$ & $37.33$ & $62.98$ & $\mathbf{0.4}$ & $1.4$ & $35.53$ & $44.46$ \\
+                  & $120$ & $42.0$ & $56.0$ & $0.03$ & $0.03$ & $3.5$ & $6.5$ & $0.05$ & $0.11$ & $4.8$ & $10.0$ & $60.84$ & $63.22$ & $\mathbf{0.4}$ & $1.6$ & $62.74$ & $106.68$ \\
+                  & $140$ & $45.5$ & $59.5$ & $0.03$ & $0.04$ & $3.0$ & $6.6$ & $0.06$ & $0.12$ & $5.3$ & $8.5$ & $96.58$ & $103.16$ & $\mathbf{0.5}$ & $2.9$ & $93.48$ & $102.56$ \\
+                  & $160$ & $43.8$ & $61.5$ & $0.04$ & $0.07$ & $3.4$ & $7.5$ & $0.07$ & $0.13$ & $4.2$ & $7.4$ & $141.63$ & $147.32$ & $\mathbf{0.3}$ & $1.2$ & $141.41$ & $159.73$ \\
+                  & $180$ & $48.0$ & $65.0$ & $0.04$ & $0.05$ & $2.6$ & $7.8$ & $0.07$ & $0.10$ & $4.9$ & $7.6$ & $203.63$ & $215.09$ & $\mathbf{0.3}$ & $1.5$ & $198.12$ & $215.75$ \\
+                  & $200$ & $45.9$ & $62.0$ & $0.06$ & $0.10$ & $2.6$ & $5.6$ & $0.08$ & $0.12$ & $4.4$ & $7.6$ & $274.33$ & $288.69$ & $\mathbf{0.2}$ & $1.8$ & $274.24$ & $304.32$ \\
+                  & $220$ & $48.1$ & $68.8$ & $0.05$ & $0.06$ & $3.4$ & $8.6$ & $0.09$ & $0.11$ & $5.0$ & $8.2$ & $363.56$ & $376.30$ & $\mathbf{0.2}$ & $1.5$ & $356.53$ & $371.28$ \\
+                  & $240$ & $46.2$ & $63.4$ & $0.06$ & $0.11$ & $2.8$ & $5.9$ & $0.09$ & $0.11$ & $4.7$ & $7.3$ & $486.16$ & $507.59$ & $\mathbf{0.2}$ & $1.6$ & $459.60$ & $483.89$ \\
+                  & $260$ & $45.2$ & $58.4$ & $0.06$ & $0.13$ & $2.6$ & $6.0$ & $0.10$ & $0.15$ & $5.4$ & $8.7$ & $569.33$ & $583.78$ & $\mathbf{0.2}$ & $0.7$ & $591.59$ & $641.84$ \\
+                  & $280$ & $50.3$ & $64.2$ & $0.06$ & $0.09$ & $2.5$ & $7.8$ & $0.10$ & $0.12$ & $5.1$ & $7.7$ & $722.46$ & $738.61$ & $\mathbf{0.2}$ & $0.9$ & $770.44$ & $959.26$ \\
+                  & $300$ & $45.0$ & $68.4$ & $0.07$ & $0.09$ & $2.0$ & $4.9$ & $0.11$ & $0.18$ & $4.9$ & $8.6$ & $898.56$ & $912.26$ & $\mathbf{0.2}$ & $1.1$ & $953.19$ & $1123.45$ \\
+                  & $320$ & $45.7$ & $52.8$ & $0.07$ & $0.08$ & $3.0$ & $7.6$ & $0.11$ & $0.12$ & $4.4$ & $7.4$ & $1098.14$ & $1119.87$ & $\mathbf{0.1}$ & $0.9$ & $1130.96$ & $1169.49$ \\
+                  & $340$ & $46.1$ & $52.8$ & $0.08$ & $0.12$ & $1.5$ & $3.7$ & $0.13$ & $0.24$ & $4.7$ & $7.1$ & $1324.50$ & $1347.64$ & $\mathbf{0.2}$ & $0.6$ & $1386.47$ & $1471.90$ \\
+                  & $360$ & $46.1$ & $59.4$ & $0.08$ & $0.10$ & $2.2$ & $5.5$ & $0.13$ & $0.16$ & $4.7$ & $7.0$ & $1583.29$ & $1626.57$ & $\mathbf{0.2}$ & $1.8$ & $1632.41$ & $1652.88$ \\
+                  & $380$ & $45.9$ & $57.5$ & $0.09$ & $0.11$ & $2.3$ & $6.2$ & $0.14$ & $0.15$ & $4.5$ & $8.7$ & $1866.04$ & $1915.33$ & $\mathbf{0.1}$ & $0.7$ & $1935.69$ & $1986.96$ \\
+                  & $400$ & $46.3$ & $55.7$ & $0.09$ & $0.10$ & $2.0$ & $5.9$ & $0.15$ & $0.17$ & $3.9$ & $8.0$ & $2184.63$ & $2219.56$ & $\mathbf{0.2}$ & $1.3$ & $2259.43$ & $2292.71$ \\
                 \midrule
-                \multirow{16}{*}{$80$} & $100$ & $141.8$ & $182.8$ & $0.02$ & $0.02$ & $3.6$ & $8.9$ & $0.04$ & $0.13$ & $4.6$ & $10.8$ & $36.30$ & $41.24$ & $\mathbf{0.4}$ & $1.8$ & $35.07$ & $35.91$ \\
-                 & $120$ & $148.2$ & $187.9$ & $0.02$ & $0.04$ & $4.4$ & $12.9$ & $0.04$ & $0.07$ & $5.4$ & $9.3$ & $60.92$ & $62.12$ & $\mathbf{0.7}$ & $3.7$ & $59.48$ & $60.10$ \\
-                 & $140$ & $151.5$ & $193.1$ & $0.03$ & $0.05$ & $3.5$ & $10.7$ & $0.05$ & $0.09$ & $4.4$ & $7.7$ & $96.07$ & $99.49$ & $\mathbf{0.4}$ & $2.0$ & $94.91$ & $114.54$ \\
-                 & $160$ & $146.3$ & $218.0$ & $0.03$ & $0.05$ & $3.2$ & $11.4$ & $0.07$ & $0.11$ & $5.8$ & $9.9$ & $142.14$ & $150.90$ & $\mathbf{0.3}$ & $1.3$ & $140.19$ & $166.02$ \\
-                 & $180$ & $157.6$ & $209.2$ & $0.03$ & $0.04$ & $3.0$ & $7.3$ & $0.07$ & $0.10$ & $5.3$ & $9.0$ & $208.45$ & $249.85$ & $\mathbf{0.3}$ & $1.2$ & $196.45$ & $234.67$ \\
-                 & $200$ & $162.3$ & $209.7$ & $0.04$ & $0.06$ & $2.7$ & $8.6$ & $0.09$ & $0.25$ & $4.7$ & $7.2$ & $275.06$ & $288.19$ & $\mathbf{0.2}$ & $1.4$ & $273.64$ & $303.52$ \\
-                 & $220$ & $156.9$ & $195.1$ & $0.04$ & $0.06$ & $2.9$ & $8.0$ & $0.08$ & $0.11$ & $4.8$ & $8.7$ & $375.47$ & $396.86$ & $\mathbf{0.3}$ & $1.7$ & $358.54$ & $391.33$ \\
-                 & $240$ & $177.6$ & $219.3$ & $0.04$ & $0.07$ & $2.9$ & $6.4$ & $0.09$ & $0.12$ & $6.0$ & $8.9$ & $454.65$ & $479.76$ & $\mathbf{0.2}$ & $1.2$ & $458.24$ & $478.97$ \\
-                 & $260$ & $168.6$ & $222.8$ & $0.05$ & $0.08$ & $1.8$ & $5.3$ & $0.09$ & $0.11$ & $5.2$ & $9.3$ & $570.83$ & $581.84$ & $\mathbf{0.2}$ & $0.8$ & $590.28$ & $743.65$ \\
-                 & $280$ & $177.1$ & $221.7$ & $0.05$ & $0.06$ & $2.3$ & $4.8$ & $0.10$ & $0.13$ & $5.5$ & $9.2$ & $721.61$ & $730.91$ & $\mathbf{0.1}$ & $0.6$ & $762.31$ & $825.95$ \\
-                 & $300$ & $177.0$ & $233.5$ & $0.06$ & $0.07$ & $2.8$ & $6.3$ & $0.10$ & $0.12$ & $5.4$ & $7.5$ & $898.43$ & $912.53$ & $\mathbf{0.2}$ & $1.4$ & $922.22$ & $939.90$ \\
-                 & $320$ & $171.1$ & $223.7$ & $0.06$ & $0.08$ & $1.9$ & $4.7$ & $0.12$ & $0.23$ & $5.7$ & $8.5$ & $1096.74$ & $1121.29$ & $\mathbf{0.1}$ & $0.3$ & $1137.85$ & $1225.32$ \\
-                 & $340$ & $170.8$ & $230.5$ & $0.06$ & $0.10$ & $1.4$ & $3.0$ & $0.12$ & $0.13$ & $5.6$ & $8.6$ & $1325.63$ & $1356.45$ & $\mathbf{0.2}$ & $1.1$ & $1381.62$ & $1465.03$ \\
-                 & $360$ & $173.4$ & $216.4$ & $0.07$ & $0.07$ & $1.7$ & $3.2$ & $0.13$ & $0.15$ & $5.8$ & $8.2$ & $1584.52$ & $1630.25$ & $\mathbf{0.1}$ & $1.0$ & $1641.02$ & $1673.77$ \\
-                 & $380$ & $169.6$ & $212.1$ & $0.07$ & $0.12$ & $1.8$ & $4.0$ & $0.14$ & $0.16$ & $5.9$ & $9.1$ & $1870.61$ & $1942.85$ & $\mathbf{0.1}$ & $0.6$ & $1927.77$ & $1963.76$ \\
-                 & $400$ & $178.1$ & $216.2$ & $0.07$ & $0.10$ & $1.7$ & $4.6$ & $0.15$ & $0.21$ & $5.8$ & $9.1$ & $2192.45$ & $2259.13$ & $\mathbf{0.2}$ & $1.2$ & $2275.49$ & $2307.69$ \\
+                \multirow{16}{*}{$80$} & $100$ & $39.0$ & $52.8$ & $0.02$ & $0.02$ & $3.6$ & $8.9$ & $0.04$ & $0.13$ & $4.6$ & $10.8$ & $36.30$ & $41.24$ & $\mathbf{0.4}$ & $1.8$ & $35.07$ & $35.91$ \\
+                  & $120$ & $44.7$ & $66.7$ & $0.03$ & $0.03$ & $4.4$ & $12.9$ & $0.04$ & $0.07$ & $5.4$ & $9.3$ & $60.92$ & $62.12$ & $\mathbf{0.7}$ & $3.7$ & $59.48$ & $60.10$ \\
+                  & $140$ & $43.9$ & $57.4$ & $0.03$ & $0.05$ & $3.5$ & $10.7$ & $0.05$ & $0.09$ & $4.4$ & $7.7$ & $96.07$ & $99.49$ & $\mathbf{0.4}$ & $2.0$ & $94.91$ & $114.54$ \\
+                  & $160$ & $46.1$ & $62.7$ & $0.04$ & $0.04$ & $3.2$ & $11.4$ & $0.07$ & $0.11$ & $5.8$ & $9.9$ & $142.14$ & $150.90$ & $\mathbf{0.3}$ & $1.3$ & $140.19$ & $166.02$ \\
+                  & $180$ & $48.9$ & $65.3$ & $0.05$ & $0.07$ & $3.0$ & $7.3$ & $0.07$ & $0.10$ & $5.3$ & $9.0$ & $208.45$ & $249.85$ & $\mathbf{0.3}$ & $1.2$ & $196.45$ & $234.67$ \\
+                  & $200$ & $45.3$ & $59.9$ & $0.05$ & $0.09$ & $2.7$ & $8.6$ & $0.09$ & $0.25$ & $4.7$ & $7.2$ & $275.06$ & $288.19$ & $\mathbf{0.2}$ & $1.4$ & $273.64$ & $303.52$ \\
+                  & $220$ & $45.9$ & $56.4$ & $0.06$ & $0.09$ & $2.9$ & $8.0$ & $0.08$ & $0.11$ & $4.8$ & $8.7$ & $375.47$ & $396.86$ & $\mathbf{0.3}$ & $1.7$ & $358.54$ & $391.33$ \\
+                  & $240$ & $47.5$ & $58.2$ & $0.06$ & $0.10$ & $2.9$ & $6.4$ & $0.09$ & $0.12$ & $6.0$ & $8.9$ & $454.65$ & $479.76$ & $\mathbf{0.2}$ & $1.2$ & $458.24$ & $478.97$ \\
+                  & $260$ & $44.7$ & $56.4$ & $0.06$ & $0.07$ & $1.8$ & $5.3$ & $0.09$ & $0.11$ & $5.2$ & $9.3$ & $570.83$ & $581.84$ & $\mathbf{0.2}$ & $0.8$ & $590.28$ & $743.65$ \\
+                  & $280$ & $46.9$ & $54.1$ & $0.06$ & $0.08$ & $2.3$ & $4.8$ & $0.10$ & $0.13$ & $5.5$ & $9.2$ & $721.61$ & $730.91$ & $\mathbf{0.1}$ & $0.6$ & $762.31$ & $825.95$ \\
+                  & $300$ & $49.2$ & $60.0$ & $0.07$ & $0.08$ & $2.8$ & $6.3$ & $0.10$ & $0.12$ & $5.4$ & $7.5$ & $898.43$ & $912.53$ & $\mathbf{0.2}$ & $1.4$ & $922.22$ & $939.90$ \\
+                  & $320$ & $46.7$ & $59.7$ & $0.07$ & $0.09$ & $1.9$ & $4.7$ & $0.12$ & $0.23$ & $5.7$ & $8.5$ & $1096.74$ & $1121.29$ & $\mathbf{0.1}$ & $0.3$ & $1137.85$ & $1225.32$ \\
+                  & $340$ & $45.7$ & $53.2$ & $0.08$ & $0.14$ & $1.4$ & $3.0$ & $0.12$ & $0.13$ & $5.6$ & $8.6$ & $1325.63$ & $1356.45$ & $\mathbf{0.2}$ & $1.1$ & $1381.62$ & $1465.03$ \\
+                  & $360$ & $46.8$ & $57.7$ & $0.08$ & $0.10$ & $1.7$ & $3.2$ & $0.13$ & $0.15$ & $5.8$ & $8.2$ & $1584.52$ & $1630.25$ & $\mathbf{0.1}$ & $1.0$ & $1641.02$ & $1673.77$ \\
+                  & $380$ & $48.2$ & $60.8$ & $0.09$ & $0.10$ & $1.8$ & $4.0$ & $0.14$ & $0.16$ & $5.9$ & $9.1$ & $1870.61$ & $1942.85$ & $\mathbf{0.1}$ & $0.6$ & $1927.77$ & $1963.76$ \\
+                  & $400$ & $47.4$ & $59.9$ & $0.09$ & $0.12$ & $1.7$ & $4.6$ & $0.15$ & $0.21$ & $5.8$ & $9.1$ & $2192.45$ & $2259.13$ & $\mathbf{0.2}$ & $1.2$ & $2275.49$ & $2307.69$ \\
                 \bottomrule
             \end{tabular}
             \par\vspace{2pt}
@@ -1574,7 +1569,7 @@
                     \addplot[gagreen] coordinates {(100,0.35) (120,0.40) (140,0.49) (160,0.30) (180,0.29) (200,0.25) (220,0.22) (240,0.21) (260,0.22) (280,0.19) (300,0.19) (320,0.11) (340,0.18) (360,0.18) (380,0.07) (400,0.24)};
                     \addlegendentry{WNEH $[1{,}40]$}
                     \addlegendimage{johnviolet}
-                    \addlegendentry{JS $[1{,}40]$}
+                    \addlegendentry{WSPT $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(100,3.58) (120,4.39) (140,3.46) (160,3.18) (180,3.00) (200,2.68) (220,2.89) (240,2.94) (260,1.79) (280,2.31) (300,2.79) (320,1.86) (340,1.41) (360,1.74) (380,1.78) (400,1.67)};
                     \addlegendentry{LW $[1{,}80]$}
                     \addplot[nehred, dashed] coordinates {(100,4.63) (120,5.37) (140,4.36) (160,5.83) (180,5.33) (200,4.67) (220,4.76) (240,6.00) (260,5.20) (280,5.53) (300,5.41) (320,5.72) (340,5.57) (360,5.78) (380,5.85) (400,5.79)};
@@ -1582,7 +1577,7 @@
                     \addplot[gagreen, dashed] coordinates {(100,0.42) (120,0.69) (140,0.35) (160,0.35) (180,0.25) (200,0.20) (220,0.35) (240,0.22) (260,0.21) (280,0.07) (300,0.21) (320,0.08) (340,0.16) (360,0.15) (380,0.12) (400,0.20)};
                     \addlegendentry{WNEH $[1{,}80]$}
                     \addlegendimage{johnviolet, dashed}
-                    \addlegendentry{JS $[1{,}80]$}
+                    \addlegendentry{WSPT $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
             \caption{Large scale, weights $\in\{1,\ldots,30\}$.}
@@ -1591,51 +1586,51 @@
 
                 \begin{table}[H]
             \resultstable
-            \setlength{\tabcolsep}{3.52pt}
+            \setlength{\tabcolsep}{2.75pt}
             \caption{Large scale, weights $\in\{1,\ldots,100\}$}
             \label{tab:results-large100-40}
             \label{tab:results-large100-80}
             \scriptsize
-            \begin{tabular}{@{}l l r r r r @{\hspace{14pt}} r r r r @{\hspace{14pt}} r r r r @{\hspace{14pt}} r r r r@{}}
+            \begin{tabular}{@{}l @{\hspace{8.3pt}} c @{\hspace{10pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{20.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r@{}}
                 \toprule
-                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{4}{c}{JS} & \multicolumn{4}{c}{LW} & \multicolumn{4}{c}{NEH} & \multicolumn{4}{c}{WNEH} \\
-                \cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-14}\cmidrule(lr){15-18}
-                & & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time (ms)} \\
-                \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}\cmidrule(lr){15-16}\cmidrule(lr){17-18}
+                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{4}{c}{\hspace*{-16pt}WSPT} & \multicolumn{4}{c}{\hspace*{-16pt}LW} & \multicolumn{4}{c}{\hspace*{-16pt}NEH} & \multicolumn{4}{c}{WNEH} \\
+                \cmidrule(l{2pt}r{18pt}){3-6}\cmidrule(l{2pt}r{18pt}){7-10}\cmidrule(l{2pt}r{18pt}){11-14}\cmidrule(l{2pt}r{2pt}){15-18}
+                & & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
+                \cmidrule(l{2pt}r{2pt}){3-4}\cmidrule(l{2pt}r{18pt}){5-6}\cmidrule(l{2pt}r{2pt}){7-8}\cmidrule(l{2pt}r{18pt}){9-10}\cmidrule(l{2pt}r{2pt}){11-12}\cmidrule(l{2pt}r{18pt}){13-14}\cmidrule(l{2pt}r{2pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}
                 & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
-                \multirow{16}{*}{$40$} & $100$ & $162.7$ & $240.1$ & $0.02$ & $0.02$ & $4.0$ & $10.6$ & $0.04$ & $0.10$ & $5.9$ & $9.6$ & $88.02$ & $137.79$ & $\mathbf{0.9}$ & $2.8$ & $35.84$ & $40.41$ \\
-                 & $120$ & $161.0$ & $212.2$ & $0.02$ & $0.04$ & $3.3$ & $11.6$ & $0.07$ & $0.18$ & $5.6$ & $9.6$ & $136.04$ & $168.44$ & $\mathbf{0.5}$ & $2.0$ & $60.69$ & $66.43$ \\
-                 & $140$ & $158.6$ & $192.6$ & $0.03$ & $0.04$ & $2.9$ & $8.8$ & $0.07$ & $0.30$ & $5.2$ & $9.1$ & $225.58$ & $287.27$ & $\mathbf{0.3}$ & $2.1$ & $94.95$ & $102.14$ \\
-                 & $160$ & $172.7$ & $211.8$ & $0.03$ & $0.04$ & $3.1$ & $5.7$ & $0.09$ & $0.23$ & $5.6$ & $8.0$ & $301.86$ & $425.50$ & $\mathbf{0.4}$ & $1.7$ & $142.00$ & $155.84$ \\
-                 & $180$ & $179.7$ & $234.0$ & $0.03$ & $0.04$ & $3.5$ & $7.6$ & $0.07$ & $0.19$ & $5.7$ & $9.4$ & $426.29$ & $609.24$ & $\mathbf{0.6}$ & $2.0$ & $199.21$ & $207.19$ \\
-                 & $200$ & $185.7$ & $231.3$ & $0.04$ & $0.10$ & $3.2$ & $8.7$ & $0.08$ & $0.14$ & $6.1$ & $10.6$ & $625.28$ & $839.26$ & $\mathbf{0.4}$ & $2.0$ & $271.37$ & $275.86$ \\
-                 & $220$ & $174.8$ & $219.4$ & $0.04$ & $0.06$ & $2.5$ & $6.2$ & $0.10$ & $0.15$ & $5.8$ & $9.0$ & $821.31$ & $961.05$ & $\mathbf{0.3}$ & $1.0$ & $359.15$ & $368.61$ \\
-                 & $240$ & $179.7$ & $224.1$ & $0.05$ & $0.17$ & $2.6$ & $7.5$ & $0.12$ & $0.20$ & $5.9$ & $8.8$ & $1016.96$ & $1259.41$ & $\mathbf{0.3}$ & $1.1$ & $464.09$ & $476.28$ \\
-                 & $260$ & $183.0$ & $213.6$ & $0.05$ & $0.07$ & $2.8$ & $5.0$ & $0.16$ & $0.31$ & $5.7$ & $7.9$ & $1288.40$ & $1559.81$ & $\mathbf{0.4}$ & $1.0$ & $591.17$ & $597.19$ \\
-                 & $280$ & $180.2$ & $214.7$ & $0.06$ & $0.15$ & $2.2$ & $4.2$ & $0.15$ & $0.35$ & $6.1$ & $8.9$ & $1878.63$ & $2648.13$ & $\mathbf{0.3}$ & $0.9$ & $746.37$ & $793.67$ \\
-                 & $300$ & $186.4$ & $238.4$ & $0.06$ & $0.09$ & $2.2$ & $4.9$ & $0.13$ & $0.26$ & $5.7$ & $8.6$ & $1766.21$ & $1827.78$ & $\mathbf{0.3}$ & $1.1$ & $927.52$ & $1003.91$ \\
-                 & $320$ & $178.7$ & $215.5$ & $0.06$ & $0.07$ & $1.9$ & $4.5$ & $0.17$ & $0.42$ & $5.1$ & $8.3$ & $2212.60$ & $2307.06$ & $\mathbf{0.3}$ & $1.2$ & $1164.09$ & $1221.47$ \\
-                 & $340$ & $190.9$ & $238.7$ & $0.07$ & $0.11$ & $1.6$ & $3.2$ & $0.16$ & $0.28$ & $5.8$ & $8.0$ & $2718.57$ & $2774.61$ & $\mathbf{0.1}$ & $0.3$ & $1342.44$ & $1373.60$ \\
-                 & $360$ & $186.1$ & $222.4$ & $0.08$ & $0.29$ & $1.9$ & $4.5$ & $0.16$ & $0.26$ & $5.7$ & $8.5$ & $3188.84$ & $3276.29$ & $\mathbf{0.2}$ & $0.6$ & $1676.73$ & $1912.52$ \\
-                 & $380$ & $189.2$ & $234.7$ & $0.07$ & $0.10$ & $1.7$ & $5.6$ & $0.17$ & $0.26$ & $5.5$ & $8.9$ & $3734.27$ & $3879.93$ & $\mathbf{0.1}$ & $0.6$ & $1918.42$ & $1988.23$ \\
-                 & $400$ & $186.7$ & $216.5$ & $0.08$ & $0.16$ & $1.6$ & $5.8$ & $0.17$ & $0.32$ & $5.3$ & $7.8$ & $4267.92$ & $4423.39$ & $\mathbf{0.1}$ & $0.5$ & $2226.77$ & $2363.69$ \\
+                \multirow{16}{*}{$40$} & $100$ & $51.8$ & $70.6$ & $0.03$ & $0.07$ & $4.0$ & $10.6$ & $0.04$ & $0.10$ & $5.9$ & $9.6$ & $88.02$ & $137.79$ & $\mathbf{0.9}$ & $2.8$ & $35.84$ & $40.41$ \\
+                  & $120$ & $47.4$ & $74.3$ & $0.03$ & $0.03$ & $3.3$ & $11.6$ & $0.07$ & $0.18$ & $5.6$ & $9.6$ & $136.04$ & $168.44$ & $\mathbf{0.5}$ & $2.0$ & $60.69$ & $66.43$ \\
+                  & $140$ & $44.0$ & $67.9$ & $0.03$ & $0.04$ & $2.9$ & $8.8$ & $0.07$ & $0.30$ & $5.2$ & $9.1$ & $225.58$ & $287.27$ & $\mathbf{0.3}$ & $2.1$ & $94.95$ & $102.14$ \\
+                  & $160$ & $47.6$ & $60.5$ & $0.04$ & $0.05$ & $3.1$ & $5.7$ & $0.09$ & $0.23$ & $5.6$ & $8.0$ & $301.86$ & $425.50$ & $\mathbf{0.4}$ & $1.7$ & $142.00$ & $155.84$ \\
+                  & $180$ & $47.2$ & $65.9$ & $0.04$ & $0.05$ & $3.5$ & $7.6$ & $0.07$ & $0.19$ & $5.7$ & $9.4$ & $426.29$ & $609.24$ & $\mathbf{0.6}$ & $2.0$ & $199.21$ & $207.19$ \\
+                  & $200$ & $51.2$ & $69.6$ & $0.04$ & $0.07$ & $3.2$ & $8.7$ & $0.08$ & $0.14$ & $6.1$ & $10.6$ & $625.28$ & $839.26$ & $\mathbf{0.4}$ & $2.0$ & $271.37$ & $275.86$ \\
+                  & $220$ & $48.6$ & $61.2$ & $0.05$ & $0.07$ & $2.5$ & $6.2$ & $0.10$ & $0.15$ & $5.8$ & $9.0$ & $821.31$ & $961.05$ & $\mathbf{0.3}$ & $1.0$ & $359.15$ & $368.61$ \\
+                  & $240$ & $52.2$ & $69.1$ & $0.05$ & $0.07$ & $2.6$ & $7.5$ & $0.12$ & $0.20$ & $5.9$ & $8.8$ & $1016.96$ & $1259.41$ & $\mathbf{0.3}$ & $1.1$ & $464.09$ & $476.28$ \\
+                  & $260$ & $50.6$ & $64.7$ & $0.06$ & $0.08$ & $2.8$ & $5.0$ & $0.16$ & $0.31$ & $5.7$ & $7.9$ & $1288.40$ & $1559.81$ & $\mathbf{0.4}$ & $1.0$ & $591.17$ & $597.19$ \\
+                  & $280$ & $50.1$ & $61.2$ & $0.06$ & $0.08$ & $2.2$ & $4.2$ & $0.15$ & $0.35$ & $6.1$ & $8.9$ & $1878.63$ & $2648.13$ & $\mathbf{0.3}$ & $0.9$ & $746.37$ & $793.67$ \\
+                  & $300$ & $50.1$ & $58.3$ & $0.07$ & $0.08$ & $2.2$ & $4.9$ & $0.13$ & $0.26$ & $5.7$ & $8.6$ & $1766.21$ & $1827.78$ & $\mathbf{0.3}$ & $1.1$ & $927.52$ & $1003.91$ \\
+                  & $320$ & $49.6$ & $61.3$ & $0.07$ & $0.08$ & $1.9$ & $4.5$ & $0.17$ & $0.42$ & $5.1$ & $8.3$ & $2212.60$ & $2307.06$ & $\mathbf{0.3}$ & $1.2$ & $1164.09$ & $1221.47$ \\
+                  & $340$ & $49.7$ & $60.3$ & $0.08$ & $0.10$ & $1.6$ & $3.2$ & $0.16$ & $0.28$ & $5.8$ & $8.0$ & $2718.57$ & $2774.61$ & $\mathbf{0.1}$ & $0.3$ & $1342.44$ & $1373.60$ \\
+                  & $360$ & $48.5$ & $59.8$ & $0.08$ & $0.10$ & $1.9$ & $4.5$ & $0.16$ & $0.26$ & $5.7$ & $8.5$ & $3188.84$ & $3276.29$ & $\mathbf{0.2}$ & $0.6$ & $1676.73$ & $1912.52$ \\
+                  & $380$ & $52.2$ & $61.6$ & $0.09$ & $0.11$ & $1.7$ & $5.6$ & $0.17$ & $0.26$ & $5.5$ & $8.9$ & $3734.27$ & $3879.93$ & $\mathbf{0.1}$ & $0.6$ & $1918.42$ & $1988.23$ \\
+                  & $400$ & $47.5$ & $60.0$ & $0.10$ & $0.12$ & $1.6$ & $5.8$ & $0.17$ & $0.32$ & $5.3$ & $7.8$ & $4267.92$ & $4423.39$ & $\mathbf{0.1}$ & $0.5$ & $2226.77$ & $2363.69$ \\
                 \midrule
-                \multirow{16}{*}{$80$} & $100$ & $165.7$ & $247.1$ & $0.02$ & $0.04$ & $4.3$ & $10.9$ & $0.04$ & $0.07$ & $5.3$ & $10.0$ & $81.13$ & $109.85$ & $\mathbf{0.9}$ & $2.1$ & $35.49$ & $38.57$ \\
-                 & $120$ & $157.6$ & $231.1$ & $0.02$ & $0.03$ & $4.4$ & $13.1$ & $0.06$ & $0.10$ & $5.7$ & $11.8$ & $136.00$ & $178.34$ & $\mathbf{0.9}$ & $2.2$ & $60.33$ & $61.41$ \\
-                 & $140$ & $161.2$ & $198.6$ & $0.03$ & $0.03$ & $3.1$ & $8.3$ & $0.08$ & $0.24$ & $6.2$ & $10.2$ & $221.78$ & $339.32$ & $\mathbf{0.5}$ & $3.0$ & $94.99$ & $102.00$ \\
-                 & $160$ & $157.6$ & $206.8$ & $0.03$ & $0.04$ & $3.0$ & $8.0$ & $0.08$ & $0.14$ & $5.0$ & $7.7$ & $304.34$ & $352.26$ & $\mathbf{0.5}$ & $1.7$ & $141.12$ & $145.51$ \\
-                 & $180$ & $187.9$ & $228.9$ & $0.03$ & $0.04$ & $3.2$ & $7.0$ & $0.08$ & $0.23$ & $5.9$ & $11.1$ & $427.01$ & $775.58$ & $\mathbf{0.4}$ & $2.2$ & $200.38$ & $220.28$ \\
-                 & $200$ & $179.9$ & $212.3$ & $0.04$ & $0.06$ & $3.4$ & $7.2$ & $0.11$ & $0.33$ & $6.7$ & $9.9$ & $631.06$ & $1067.40$ & $\mathbf{0.6}$ & $2.5$ & $270.25$ & $273.32$ \\
-                 & $220$ & $181.4$ & $228.8$ & $0.05$ & $0.09$ & $3.0$ & $7.0$ & $0.12$ & $0.24$ & $6.5$ & $9.5$ & $824.33$ & $1036.95$ & $\mathbf{0.2}$ & $1.0$ & $357.43$ & $362.31$ \\
-                 & $240$ & $176.7$ & $225.9$ & $0.05$ & $0.08$ & $2.4$ & $5.5$ & $0.11$ & $0.20$ & $7.3$ & $10.1$ & $992.27$ & $1089.82$ & $\mathbf{0.2}$ & $1.1$ & $464.33$ & $478.96$ \\
-                 & $260$ & $181.6$ & $216.6$ & $0.06$ & $0.22$ & $2.3$ & $5.6$ & $0.13$ & $0.30$ & $6.3$ & $9.7$ & $1434.82$ & $2334.77$ & $\mathbf{0.3}$ & $1.2$ & $591.10$ & $618.70$ \\
-                 & $280$ & $184.2$ & $219.7$ & $0.07$ & $0.17$ & $1.7$ & $5.0$ & $0.14$ & $0.22$ & $6.6$ & $9.5$ & $1827.21$ & $2572.39$ & $\mathbf{0.2}$ & $0.9$ & $725.11$ & $736.20$ \\
-                 & $300$ & $189.3$ & $233.6$ & $0.09$ & $0.35$ & $2.7$ & $6.1$ & $0.14$ & $0.21$ & $6.8$ & $9.9$ & $1751.97$ & $1779.51$ & $\mathbf{0.3}$ & $1.4$ & $961.85$ & $1034.46$ \\
-                 & $320$ & $194.7$ & $234.6$ & $0.09$ & $0.42$ & $2.4$ & $6.0$ & $0.14$ & $0.25$ & $6.7$ & $10.4$ & $2273.39$ & $2341.29$ & $\mathbf{0.2}$ & $1.6$ & $1132.51$ & $1194.21$ \\
-                 & $340$ & $185.5$ & $219.5$ & $0.08$ & $0.25$ & $2.1$ & $4.1$ & $0.22$ & $1.54$ & $6.5$ & $9.3$ & $2705.29$ & $2764.62$ & $\mathbf{0.4}$ & $1.6$ & $1371.36$ & $1471.18$ \\
-                 & $360$ & $191.6$ & $234.2$ & $0.18$ & $2.15$ & $2.4$ & $5.6$ & $0.19$ & $0.35$ & $7.6$ & $10.0$ & $3193.28$ & $3383.06$ & $\mathbf{0.1}$ & $0.8$ & $1633.33$ & $1777.27$ \\
-                 & $380$ & $188.6$ & $227.0$ & $0.07$ & $0.08$ & $1.7$ & $5.3$ & $0.18$ & $0.27$ & $5.5$ & $8.5$ & $3726.48$ & $3822.47$ & $\mathbf{0.2}$ & $0.7$ & $1864.42$ & $1892.96$ \\
-                 & $400$ & $188.8$ & $227.9$ & $0.08$ & $0.09$ & $2.0$ & $4.5$ & $0.20$ & $0.36$ & $6.6$ & $9.0$ & $4248.11$ & $4381.40$ & $\mathbf{0.2}$ & $1.0$ & $2169.00$ & $2294.89$ \\
+                \multirow{16}{*}{$80$} & $100$ & $44.5$ & $60.8$ & $0.02$ & $0.03$ & $4.3$ & $10.9$ & $0.04$ & $0.07$ & $5.3$ & $10.0$ & $81.13$ & $109.85$ & $\mathbf{0.9}$ & $2.1$ & $35.49$ & $38.57$ \\
+                  & $120$ & $48.5$ & $74.6$ & $0.03$ & $0.04$ & $4.4$ & $13.1$ & $0.06$ & $0.10$ & $5.7$ & $11.8$ & $136.00$ & $178.34$ & $\mathbf{0.9}$ & $2.2$ & $60.33$ & $61.41$ \\
+                  & $140$ & $50.0$ & $72.8$ & $0.03$ & $0.04$ & $3.1$ & $8.3$ & $0.08$ & $0.24$ & $6.2$ & $10.2$ & $221.78$ & $339.32$ & $\mathbf{0.5}$ & $3.0$ & $94.99$ & $102.00$ \\
+                  & $160$ & $49.3$ & $64.4$ & $0.03$ & $0.04$ & $3.0$ & $8.0$ & $0.08$ & $0.14$ & $5.0$ & $7.7$ & $304.34$ & $352.26$ & $\mathbf{0.5}$ & $1.7$ & $141.12$ & $145.51$ \\
+                  & $180$ & $48.3$ & $64.0$ & $0.04$ & $0.05$ & $3.2$ & $7.0$ & $0.08$ & $0.23$ & $5.9$ & $11.1$ & $427.01$ & $775.58$ & $\mathbf{0.4}$ & $2.2$ & $200.38$ & $220.28$ \\
+                  & $200$ & $51.5$ & $69.9$ & $0.05$ & $0.06$ & $3.4$ & $7.2$ & $0.11$ & $0.33$ & $6.7$ & $9.9$ & $631.06$ & $1067.40$ & $\mathbf{0.6}$ & $2.5$ & $270.25$ & $273.32$ \\
+                  & $220$ & $51.2$ & $64.9$ & $0.05$ & $0.06$ & $3.0$ & $7.0$ & $0.12$ & $0.24$ & $6.5$ & $9.5$ & $824.33$ & $1036.95$ & $\mathbf{0.2}$ & $1.0$ & $357.43$ & $362.31$ \\
+                  & $240$ & $51.4$ & $61.9$ & $0.06$ & $0.11$ & $2.4$ & $5.5$ & $0.11$ & $0.20$ & $7.3$ & $10.1$ & $992.27$ & $1089.82$ & $\mathbf{0.2}$ & $1.1$ & $464.33$ & $478.96$ \\
+                  & $260$ & $50.8$ & $64.9$ & $0.06$ & $0.07$ & $2.3$ & $5.6$ & $0.13$ & $0.30$ & $6.3$ & $9.7$ & $1434.82$ & $2334.77$ & $\mathbf{0.3}$ & $1.2$ & $591.10$ & $618.70$ \\
+                  & $280$ & $49.0$ & $61.7$ & $0.06$ & $0.08$ & $1.7$ & $5.0$ & $0.14$ & $0.22$ & $6.6$ & $9.5$ & $1827.21$ & $2572.39$ & $\mathbf{0.2}$ & $0.9$ & $725.11$ & $736.20$ \\
+                  & $300$ & $53.6$ & $65.5$ & $0.07$ & $0.13$ & $2.7$ & $6.1$ & $0.14$ & $0.21$ & $6.8$ & $9.9$ & $1751.97$ & $1779.51$ & $\mathbf{0.3}$ & $1.4$ & $961.85$ & $1034.46$ \\
+                  & $320$ & $50.8$ & $63.0$ & $0.08$ & $0.12$ & $2.4$ & $6.0$ & $0.14$ & $0.25$ & $6.7$ & $10.4$ & $2273.39$ & $2341.29$ & $\mathbf{0.2}$ & $1.6$ & $1132.51$ & $1194.21$ \\
+                  & $340$ & $50.1$ & $61.6$ & $0.07$ & $0.08$ & $2.1$ & $4.1$ & $0.22$ & $1.54$ & $6.5$ & $9.3$ & $2705.29$ & $2764.62$ & $\mathbf{0.4}$ & $1.6$ & $1371.36$ & $1471.18$ \\
+                  & $360$ & $51.4$ & $59.8$ & $0.09$ & $0.18$ & $2.4$ & $5.6$ & $0.19$ & $0.35$ & $7.6$ & $10.0$ & $3193.28$ & $3383.06$ & $\mathbf{0.1}$ & $0.8$ & $1633.33$ & $1777.27$ \\
+                  & $380$ & $49.7$ & $63.4$ & $0.09$ & $0.10$ & $1.7$ & $5.3$ & $0.18$ & $0.27$ & $5.5$ & $8.5$ & $3726.48$ & $3822.47$ & $\mathbf{0.2}$ & $0.7$ & $1864.42$ & $1892.96$ \\
+                  & $400$ & $52.3$ & $59.1$ & $0.09$ & $0.12$ & $2.0$ & $4.5$ & $0.20$ & $0.36$ & $6.6$ & $9.0$ & $4248.11$ & $4381.40$ & $\mathbf{0.2}$ & $1.0$ & $2169.00$ & $2294.89$ \\
                 \bottomrule
             \end{tabular}
             \par\vspace{2pt}
@@ -1665,7 +1660,7 @@
                     \addplot[gagreen] coordinates {(100,0.91) (120,0.55) (140,0.32) (160,0.37) (180,0.57) (200,0.39) (220,0.25) (240,0.32) (260,0.37) (280,0.28) (300,0.29) (320,0.30) (340,0.09) (360,0.16) (380,0.14) (400,0.11)};
                     \addlegendentry{WNEH $[1{,}40]$}
                     \addlegendimage{johnviolet}
-                    \addlegendentry{JS $[1{,}40]$}
+                    \addlegendentry{WSPT $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(100,4.34) (120,4.39) (140,3.11) (160,3.02) (180,3.21) (200,3.40) (220,2.98) (240,2.41) (260,2.28) (280,1.73) (300,2.65) (320,2.35) (340,2.10) (360,2.44) (380,1.72) (400,1.99)};
                     \addlegendentry{LW $[1{,}80]$}
                     \addplot[nehred, dashed] coordinates {(100,5.28) (120,5.68) (140,6.25) (160,5.05) (180,5.88) (200,6.65) (220,6.55) (240,7.32) (260,6.34) (280,6.62) (300,6.84) (320,6.68) (340,6.54) (360,7.63) (380,5.52) (400,6.57)};
@@ -1673,7 +1668,7 @@
                     \addplot[gagreen, dashed] coordinates {(100,0.87) (120,0.89) (140,0.53) (160,0.47) (180,0.41) (200,0.56) (220,0.25) (240,0.24) (260,0.27) (280,0.18) (300,0.34) (320,0.16) (340,0.37) (360,0.13) (380,0.20) (400,0.19)};
                     \addlegendentry{WNEH $[1{,}80]$}
                     \addlegendimage{johnviolet, dashed}
-                    \addlegendentry{JS $[1{,}80]$}
+                    \addlegendentry{WSPT $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
             \caption{Large scale, weights $\in\{1,\ldots,100\}$.}
