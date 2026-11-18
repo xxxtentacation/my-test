@@ -13,8 +13,10 @@
 \usepackage{color}
 \usepackage{xcolor}
 \usepackage{array}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \usepackage{booktabs}
 \usepackage{multirow}
+\definecolor{johnviolet}{RGB}{204,121,167}
 \usepackage{colortbl}
 \usepackage[ruled, linesnumbered]{algorithm2e}
 \usepackage{enumerate}
@@ -29,7 +31,6 @@
 \definecolor{apxblue}{RGB}{0,114,178}
 \definecolor{nehred}{RGB}{213,94,0}
 \definecolor{gagreen}{RGB}{0,158,115}
-\definecolor{johnviolet}{RGB}{204,121,167}
 
 \allowdisplaybreaks
 
@@ -49,14 +50,11 @@
 
 \newlength{\resultstabwidth}
 \setlength{\resultstabwidth}{16.2cm}
-\setlength{\floatsep}{6pt plus 1pt minus 1pt}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\intextsep}{6pt plus 1pt minus 1pt}
 \newcommand{\resultstable}{%
     \centering
     \footnotesize
     \setlength{\tabcolsep}{4pt}%
-    \renewcommand{\arraystretch}{1.05}}
+    \renewcommand{\arraystretch}{1.15}}
 
 \setcounter{topnumber}{4}
 \setcounter{bottomnumber}{3}
@@ -89,15 +87,13 @@
         \maketitle
         
         \begin{abstract}
-
-        We study the two-machine flow shop scheduling problem of minimizing the maximum weighted completion time, also known as the weighted makespan.
-        We formulate the problem as a mixed-integer linear program and establish binary $\mathcal{NP}$-hardness even with only two distinct weights, as well as strong $\mathcal{NP}$-hardness when the number of distinct weights is unrestricted.
-        We further prove that an optimal schedule has a block structure, with one block for each distinct weight, the blocks ordered by non-increasing weight, and jobs within each block sequenced according to Johnson's rule.
-        Exploiting this structure, we develop an exact dynamic programming algorithm that is pseudo-polynomial for a fixed number of distinct weights, an FPTAS for a fixed number of distinct weights, and a PTAS when the ratio of the largest to the smallest weight is bounded.
-        We also prove that the $LW$ rule is a tight 2-approximation and adapt the $NEH$ heuristic and a weight-block genetic algorithm (WBGA) for larger instances.
-        Computational experiments on small- and large-scale instances show that the number of distinct weights strongly influences algorithm performance. The $DP$ becomes prohibitive as that number grows, $LW$ is the fastest method, $NEH$ performs best on small instances, and $WBGA$ achieves the best solution quality on large instances with few distinct weights.
-        Overall, our framework combines exact guarantees with practical heuristics for weighted bottleneck scheduling in flow shops and provides a basis for further research on weighted objectives in multi-stage settings.
-
+            Motivated by the scheduling of perishable lots in process industries, this paper studies the two-machine flow shop problem with the maximum weighted completion time objective, also known as the weighted makespan.
+            We establish binary NP-hardness even with two distinct weights and strong NP-hardness when the number of distinct weights is arbitrary. 
+            We further prove that an optimal schedule has a block structure, with one block per distinct weight, blocks arranged in non-increasing order of weight, and jobs within each block sequenced according to Johnson's rule. 
+            Exploiting this structure, we develop an exact dynamic programming algorithm that is pseudo-polynomial for a fixed number of distinct weights, a fully polynomial-time approximation scheme for a fixed number of distinct weights, and a polynomial-time approximation scheme when the ratio of the largest to the smallest weight is bounded. 
+            We also propose a near-linear-time two-approximation algorithm, the LW rule, and compare it with three further heuristics: the WSPT rule, an adapted NEH heuristic, and LW-NEH, a weight-prioritised insertion heuristic that attains the same worst-case ratio of two.
+            Computational experiments on small- and large-scale instances, with a mixed-integer programming model and a lower bound as references, show that the dynamic program certifies optimality only while the number of weight values remains small.
+            Among the heuristics, WSPT and LW are the fastest, LW-NEH yields the best solution quality at a substantially higher computational cost, and NEH lies between them.
         \end{abstract}
         
         \noindent \textbf{Keywords:} Scheduling; Two-machine flow shop; Weighted makespan; Dynamic programming; Heuristic algorithm
@@ -107,91 +103,32 @@
         Scheduling decisions affect delivery performance, resource utilization, and a firm's capacity to meet heterogeneous customer requirements. The two-machine flow shop is a standard multi-stage scheduling model. Each job is processed on both machines in the same order. Examples include cells in which a bottleneck operation feeds finishing, assembly lines followed by testing, and process-industry settings with tightly coupled consecutive operations. Johnson’s rule \citep{Johnson1954NRL} established that the makespan , i.e., the completion time of the last job, can be minimized in polynomial time for this problem. It remains a benchmark for flow-shop scheduling, and the structural insights behind it still guide algorithm design \citep{AgnetisBillautPinedoShabtay2025EJOR}.
         
         Makespan minimization, however, treats jobs as equally important. It captures only the finish time of the last job and therefore cannot distinguish a low-priority order from one whose time in the system is expensive. In         order-driven and customized manufacturing, jobs often differ substantially in commercial priority, and weights can reflect costs per unit of time, customer priority tiers, or the urgency of downstream operations. A makespan-optimal
-        schedule may thus postpone exactly those orders for which time in the system is most costly.
-        
-        Weighting jobs by commercial priority addresses this concern. The weighted completion time $w_jC_j$ assigns each job a completion-time cost: when $w_j$ is a per-unit-time cost, the product gives the job's total delay cost; when $w_j$
+        schedule may thus postpone exactly those orders for which time in the system is most costly. Weighting jobs by commercial priority addresses this concern. The weighted completion time $w_jC_j$ assigns each job a completion-time cost: when $w_j$ is a per-unit-time cost, the product gives the job's total delay cost; when $w_j$
         encodes urgency (the inverse of customer tolerance), the product expresses system time in urgency-adjusted units. Aggregate formulations typically minimize $\sum w_jC_j$, a problem solved optimally on a single machine by Smith's ratio rule \citep{Smith1956NRL}. Summation, however, renders one order's poor outcome interchangeable with another's strong one. Weights reflect differences in commercial priority, and such differences do not cancel, so a badly served
-        high-weight order cannot be offset by well-served low-weight orders. A supplier evaluating performance by its worst-served order therefore focuses on the \emph{maximum weighted completion time}, not on the total. These considerations motivate the criterion $\max w_jC_j$, the maximum weighted completion time (also called the
+        high-weight order cannot be offset by well-served low-weight orders. A supplier evaluating performance by its worst-served order therefore focuses on the \emph{largest weighted completion time}, not on the total. These considerations motivate the criterion $\max w_jC_j$, the maximum weighted completion time (also called the
         \emph{weighted makespan}). Unlike the sum, this criterion identifies the order with the maximum weighted completion time. A job with a large weight can become the bottleneck even when its completion time is not the largest, so the criterion responds to commercial priority rather than to processing time alone. Because it bounds the worst weighted outcome rather than an average, high-priority orders cannot be traded off against low-priority ones.
         
-        On a single machine, the largest-weight (LW) rule minimizes the weighted makespan, and processing times are irrelevant \citep{Pinedo2022scheduling}. In a two-machine flow shop, a job's completion time depends on its position in each stage sequence and on the wait time between machines, so processing times matter again and no simple dominance rule determines the order. Apart from makespan, nearly every criterion is $\mathcal{NP}$-hard in this setting \citep{AgnetisBillautPinedoShabtay2025EJOR}. The weighted makespan, a bottleneck objective, retains the weight-based structure that makes the one-machine case straightforward, yet dependence between stages removes the fixed order on which that structure relies. Its complexity status and practical solvability remain open. Although the weighted makespan has been studied mainly in single-machine settings, its two-machine flow-shop version remains unexplored.
+        On a single machine, the largest-weight (LW) rule minimizes the weighted makespan, and processing times are irrelevant \citep{Pinedo2022scheduling}. In a two-machine flow shop, a job's completion time depends on its position in both stage sequences and on the wait time between machines, so processing times matter again and no simple priority rule determines the order. Nearly every regular criterion is $\mathcal{NP}$-hard in this setting, with makespan as the exception \citep{AgnetisBillautPinedoShabtay2025EJOR}. The weighted makespan is the        bottleneck criterion closest to makespan, and it keeps the weight-based ordering that makes the single-machine case easy; yet coupling between stages destroys the fixed order on which that ordering depends. Although the weighted makespan has been studied mainly in single-machine settings, its two-machine flow-shop version remains unexplored, so both its complexity status and its practical solvability are open.
         
-        In particular, our model is motivated by a precision components shop that
-        produces custom parts for aerospace, medical, and general industrial customers.
-        Every order follows the same route, CNC machining followed by surface treatment.
-        Each operation handles one order at a time, and no order can begin the second
-        operation before it has finished the first, so the shop is a two-machine flow
-        shop. Weights differ sharply across orders: a surgical implant or an aerospace
-        bracket carries a far larger weight than a standard fastener, because a long
-        completion time on such a part can hold up an operating theatre or an assembly
-        line, whereas a comparable completion time on a fastener only postpones a routine
-        shipment. The shop manager gives priority to high-weight orders and tracks when
-        each order leaves the second operation. Rather than minimizing the total weighted
-        completion time, which lets many low-weight fasteners mask a single implant whose
-        weighted completion time is large, or makespan, which barely changes when one
-        small high-weight order is inserted, the manager focuses on the maximum weighted
-        completion time over all orders.
+        In this paper, we study a two-machine flow-shop scheduling problem whose objective is to minimize the weighted makespan. Our model is motivated by the two-stage production of custom parts in precision manufacturing. Consider a precision components plant in which each order is first milled on a CNC machine and then surface-treated on a second machine. Every order follows this route. Each machine processes one order at a time, and no order can begin surface treatment before its milling is completed. Orders differ in priority, which in this plant reflects their specifications and technical requirements. For instance, an order for a surgical instrument or an aerospace bracket may carry a far larger weight than one for a standard screw. A long completion time for such an order can delay a
+        surgical procedure or halt an assembly line, whereas a comparable completion time for a screw order only postpones a routine shipment. The plant manager gives priority to high-weight orders and tracks when each order leaves surface
+        treatment. Minimizing the total weighted completion time would let many low-weight screw orders outweigh a single high-weight surgical instrument order, while inserting one short high-weight order would leave makespan almost unchanged. The manager therefore focuses on the weighted makespan over all orders. 
         
-      
-        
-        \subsection{Literature review}
-        
-        Research on the maximum weighted completion time objective has primarily focused on single-machine and parallel-machine environments.
-        For single-machine scheduling, approximation algorithms and polynomial-time approximation schemes have been developed in two-agent settings \citep{NongChengNg2011EJOR}.
-        Online variants have also received considerable attention, with competitive algorithms established for both preemptive and non-preemptive settings \citep{Li-Wenjie2015APJOR}, followed by online algorithms with best-possible competitive guarantees \citep{ChaiLuLi2018APJOR}.
-        Subsequent studies have extended these settings to incorporate no-delayed-processing constraints \citep{LiLiu2023OptimLett}, unexpected machine breakdowns \citep{GuoChenMao2024APJOR}, and a single restart of the jobs \citep{LiangLuSun2024AIMSMath}.
-        Further research has considered release dates, preemption, and multiple objectives in multi-agent scheduling \citep{YuanNgCheng2020EJOR}, as well as lot scheduling with the maximum weighted tardiness objective \citep{MosheiovSarig2023JOCO} and identical parallel machines \citep{Sun2024JOCO}.
-        More recent contributions have addressed order acceptance and rejection decisions \citep{LuZuoZhangOu20254OR}, lot scheduling under the same objective \citep{ZhengLiLiu2025JOCO}, online scheduling on an unbounded parallel-batch machine \citep{ZhangLuYuan2025JOCO}, online settings under (dis)agreeability conditions \citep{FanLuShi2026JIMO}, and scheduling with restricted rate- or weight-modifying activities \citep{ZuoZhangShiFan2026DAM,ZuoLuZhang2026IJFCS}.
-        Despite these advances, the maximum weighted completion time objective has received limited attention in flow shop environments, particularly in the two-machine setting.
-        This gap motivates our investigation of the two-machine flow shop scheduling problem with the objective of minimizing the maximum weighted completion time.
-        
-        The two-machine flow shop has been extensively studied since Johnson established his rule for makespan minimization \citep{Johnson1954NRL}.
-        Subsequent research has developed constructive heuristics for various flow shop settings \citep{ShaoShaoPi2021COR}, while the corresponding three-machine problem remains strongly $\mathcal{NP}$-hard \citep{Pinedo2022scheduling}.
-        Other studies have investigated disruptions \citep{HnaienArbaoui2023ANOR}, branch-and-bound algorithms \citep{LiuUrgo2024IJPR}, reentrant production \citep{LiuUrgo2024ANOR}, alternative objective functions \mbox{\citep{ShabtayGerstl2024EJOR}}, and distributed manufacturing environments \citep{BeckerNeufeldBuscher2025EJOR}.
-        Meanwhile, refinements of Johnson's rule continue to attract research interest \citep{DellaCroceSchau2026ORL}.
-        
-        \subsection{Main contributions}
-        
-        The rest of the paper is organized as follows.
-        \Cref{sec:preliminaries} fixes the notation, states the completion-time recurrence and gives the mixed integer programming formulation.
-        \Cref{sec:complexity} establishes the complexity of the problem.
-        \Cref{sec:dp_algorithm} proves the structural properties, develops the exact dynamic program, and presents the approximation schemes.
-        \Cref{sec:heuristics} describes the LW algorithm and the two heuristics.
-        \Cref{sec:experiments} reports the computational study, and \Cref{sec:conclusion} concludes.
-        
-         Studying $F2||WC_{\max}$ is worthwhile for three reasons. First, it isolates the
-        effect of weights on the tractability of a bottleneck criterion in serial
-        production: because the unweighted version collapses into the makespan and is
-        solved by Johnson's rule, any difficulty that appears can be attributed to the
-        interaction between weights and two-stage coupling, yielding a clean statement
-        about where the boundary of tractability lies. Second, it tests the transfer of
-        single-machine min--max techniques to flow shops, since the backward greedy
-        construction, the notion of a dominance index, and the role of the last position
-        all must be re-examined once completion times are determined by two sequences
-        instead of one. Third, the criterion is directly usable: industrial scheduling
-        systems are built around makespan and weighted sums, and the sequences they
-        generate carry no guarantee for weighted bottleneck performance; structural
-        properties, bounds, and solution procedures for the weighted makespan supply the
-        missing module and a yardstick against which the loss incurred by
-        makespan-oriented heuristics can be measured.
-        \section{Problem description} \label{sec:preliminaries}
+        \subsection{Problem description} \label{sec:description}
         
         Consider a set $\mathcal{J} = \{J_1, J_2, \dots, J_n\}$ of $n$ independent and non-preemptive jobs to be scheduled in a two-machine flow shop with machines $M_1$ and $M_2$.
         All jobs are released at time zero and follow the same route, $M_1 \to M_2$.
         For $j=1, 2, \ldots, n$, job $J_j$ is represented by a triple $\Phi_j=(a_j, b_j, w_j)$, where $a_j$ and $b_j$ are its nonnegative integer processing times on $M_1$ and $M_2$, respectively, and $w_j$ is a positive weight reflecting its importance.
         Let $K$ be the number of distinct weights.
         For a feasible schedule $\pi$, let $C_j^1(\pi)$ and $C_j^2(\pi)$ denote the completion times of $J_j$ on $M_1$ and $M_2$, respectively; thus $C_j(\pi)=C_j^2(\pi)$ is its completion time.
-        The makespan and the weighted makespan (i.e., the maximum weighted completion time) in $\pi$ are given by
+        The makespan and the weighted makespan in $\pi$ are given by
         \begin{equation*}
             C_{\max}(\pi)=\max_{1 \leq j \leq n} \{C_j(\pi)\} ~~ \mathrm{and} ~~ C_{\max}^w(\pi)=\max_{1 \leq j \leq n} \{w_j C_j(\pi)\},
         \end{equation*}
         respectively.
-        The objective is to minimize the weighted makespan $C_{\max}^w$.
-        Using the standard 3-field scheduling notation \citep{Pinedo2022scheduling}, this problem is denoted by $F2 \mid \mid C_{\max}^w$.
+        The objective is to minimize the weighted makespan $C_{\max}^w$. Using the standard 3-field scheduling notation, this problem is denoted by $F2 \mid \mid C_{\max}^w$.
         
-        In a two-machine flow shop, a schedule is called a \textit{permutation} schedule if the jobs are processed in the same order on both machines.
-        \cite{Johnson1954NRL} showed that an optimal permutation schedule exists for $F2 \mid \mid C_{\max}$.
-        By a similar argument, an optimal permutation schedule also exists for $F2 \mid \mid C_{\max}^w$.
+        In a two-machine flow shop, a schedule is called a \emph{permutation} schedule if the jobs are processed in the same order on both machines. \citet{Johnson1954NRL} showed that an optimal permutation schedule exists for $F2 \mid \mid C_{\max}$. By a similar argument, an optimal permutation schedule also exists for $F2 \mid \mid C_{\max}^w$.
         Hence, we restrict  attention to permutation schedules.
         Let $\pi = (\pi(1), \pi(2), \ldots, \pi(n))$ denote a feasible permutation schedule for $F2 \mid \mid C_{\max}^w$, where $J_{\pi(j)}$ is the $j$-th job in $\pi$.
         By simple calculation, it follows that
@@ -203,43 +140,55 @@
             C_{\max}^w(\pi)=\max_{1 \leq j \leq n}\{ w_{\pi(j)} C_{\pi(j)}\}.
         \end{equation}
         
-        To formulate the problem as a mixed integer linear program (MILP), we introduce the following decision variables:
-        \begin{itemize}
-            \item $x_{jk} = 1$ if job $J_j$ is the $k$-th job, and $0$ otherwise;
-            
-            \item $C_{[k]}^1$ is the completion time of the $k$-th job on $M_1$;
-            
-            \item $C_{[k]}^2$ is the completion time of the $k$-th job on $M_2$;
-            
-            \item $C_j$ is the completion time of job $J_j$;
-            
-            \item $M$ is a sufficiently large constant (e.g., $M=\sum_{j=1}^{n}(a_j + b_j)$).
-        \end{itemize}
-        
-        The MILP model can be formulated as follows:
+        To formulate the problem as a mixed integer linear programming (MILP), we introduce the following decision variables:
+        $x_{j,k} = 1$ if job $J_j$ is the $k$-th job, and $0$ otherwise; $C_{i,k}$ is the completion time of the $k$-th job on $M_i$, $i=1, 2$; $C_j$ is the completion time of job $J_j$; and $M$ is a sufficiently large constant (e.g., $M=\sum_{j=1}^{n}(a_j + b_j)$). Based on these variables, the MILP model is given as follows:
         \begin{align}
             \min \quad & C_{\max}^w \label{milp:obj} \\
             \text{s.t.} \quad & \sum_{k=1}^{n} x_{jk} = 1, \quad \, j = 1, 2,\dots, n \label{milp:assign1} \\
-            & \sum_{j=1}^{n} x_{jk} = 1, \quad \, k = 1, 2, \ldots,n \label{milp:assign2} \\
-            & C_{[1]}^1 = \sum_{j=1}^{n} a_j x_{j1} \label{milp:m1_start} \\
-            & C_{[k]}^1 = C_{[k-1]}^1 + \sum_{j=1}^{n} a_j x_{jk}, \quad \, k = 2, 3, \ldots, n \label{milp:m1_rec} \\
-            & C_{[1]}^2 = C_{[1]}^1 + \sum_{j=1}^{n} b_j x_{j1} \label{milp:m2_start} \\
-            & C_{[k]}^2 \geq C_{[k]}^1 + \sum_{j=1}^{n} b_j x_{jk}, \quad \, k = 2, 3, \ldots, n \label{milp:m2_a} \\
-            & C_{[k]}^2 \geq C_{[k-1]}^2 + \sum_{j=1}^{n} b_j x_{jk}, \quad \, k = 2, 3, \ldots, n \label{milp:m2_b} \\
-            & C_j \geq C_{[k]}^2 - M(1 - x_{jk}), \quad \, j = 1, 2, \ldots, n; ~~ k = 1, 2, \ldots, n \label{milp:link} \\
+            & \sum_{j=1}^{n} x_{j,k} = 1, \quad \, k = 1, 2, \ldots,n \label{milp:assign2} \\
+            & C_{1,1} = \sum_{j=1}^{n} a_j x_{j,1} \label{milp:m1_start} \\
+            & C_{1,k} = C_{1,k-1} + \sum_{j=1}^{n} a_j x_{j,k}, \quad \, k = 2, 3, \ldots, n \label{milp:m1_rec} \\
+            & C_{2,1} = C_{1,1} + \sum_{j=1}^{n} b_j x_{j,1} \label{milp:m2_start} \\
+            & C_{2,k} \geq C_{1,k} + \sum_{j=1}^{n} b_j x_{j,k}, \quad \, k = 2, 3, \ldots, n \label{milp:m2_a} \\
+            & C_{2,k} \geq C_{2,k-1} + \sum_{j=1}^{n} b_j x_{j,k}, \quad \, k = 2, 3, \ldots, n \label{milp:m2_b} \\
+            & C_j \geq C_{2,k} - M(1 - x_{j,k}), \quad \, j = 1, 2, \ldots, n; ~~ k = 1, 2, \ldots, n \label{milp:link} \\
             & C_{\max}^w \geq w_j C_j, \quad \, j = 1, 2, \ldots,n \label{milp:wcmax} \\
-            & x_{jk} \in \{0, 1\},\quad j=1, 2, \ldots, n; ~~ k=1, 2, \ldots, n \label{milp:x}\\
-            & C_j, C_{[k]}^1, C_{[k]}^2 \geq 0 \quad j=1, 2, \ldots, n; ~~ k=1, 2, \ldots, n \label{milp:dom}
+            & x_{j,k} \in \{0, 1\},\quad j=1, 2, \ldots, n; ~~ k=1, 2, \ldots, n \label{milp:x}\\
+            & C_j \geq 0 \quad j=1, 2, \ldots, n \label{milp:dom}
         \end{align}
         
         The objective is to minimize $C_{\max}^w$, as expressed in \cref{milp:obj}.
-        Constraints \cref{milp:assign1} and \cref{milp:assign2} assign each job to exactly one position and each position to exactly one job.
-        Constraints \cref{milp:m1_start} and \cref{milp:m1_rec} determine the completion times on $M_1$, and \cref{milp:m2_start} through \cref{milp:m2_b} determine those those on $M_2$.
-        In particular, for $k \geq 2$, the job in position $k$ can start on $M_2$ only after it has completed $M_1$ and the preceding job has finished on $M_2$.
-        Constraint \cref{milp:link} relates the position-based completion times to the job-based ones via a big-$M$ formulation.
-        Note that when $x_{jk} = 1$ (i.e., $J_j$ is assigned to the $k$-th position), it requires $C_j \geq C_{[k]}^2$; when $x_{jk} = 0$, it is inactive, since $C_{[k]}^2 - M \leq 0$ and $C_j \geq 0$.
-        Constraint \cref{milp:wcmax} imposes  $W C_{\max} \geq w_j C_j$ for each job, so minimizing $C_{\max}^w$ yields the optimal objective value of \cref{eq:wcmax}.
-        Constraints \cref{milp:x} and \cref{milp:dom} require the decision variables $x_{jk}$ to be binary and the completion times nonnegative.
+        Constraints \cref{milp:assign1} and \cref{milp:assign2} assign each job to exactly one position and each position to exactly one job. Constraints \cref{milp:m1_start} and \cref{milp:m1_rec} determine the completion times on $M_1$, and \cref{milp:m2_start} through \cref{milp:m2_b} determine those those on $M_2$.
+        In particular, for $k \geq 2$, the job in position $k$ can start on $M_2$ only after it has completed $M_1$ and the preceding job has finished on $M_2$. Constraint \cref{milp:link} relates the position-based completion times to the job-based ones via a big-$M$ formulation. Note that when $x_{j,k} = 1$ (i.e., $J_j$ is assigned to the $k$-th position), it requires $C_j \geq C_{2,k}$; when $x_{j,k} = 0$, it is inactive, since $C_{2,k} - M \leq 0$ and $C_j \geq 0$. Constraint \cref{milp:wcmax} imposes  $C_{\max}^w  \geq w_j C_j$ for each job, so minimizing $C_{\max}^w$ yields the optimal objective value of \cref{eq:wcmax}. Constraints \cref{milp:x} and \cref{milp:dom} require the decision variables $x_{jk}$ to be binary and the completion times nonnegative.
+        
+        \subsection{Literature review}
+        
+        Most research on the weighted makespan criterion has traditionally focused on single-machine and parallel-machine environments. Early work by \citet{FengYuan2007ORT} addressed a two-agent single-machine problem, establishing the strong $\mathcal{NP}$-hardness of $1 \mid \mid C_{\max}^w(\mathcal{J}_A)+\sum_{J_j \in \mathcal{J}_B} w_j C_j$. For this problem, \citet{NongChengNg2011EJOR} subsequently proposed a linear-programming-based 2-approximation algorithm. Beyond this, they proved that the problem is $\mathcal{NP}$-hard even when restricted to exactly two $A$-jobs, and further provided a polynomial-time approximation scheme (PTAS) for a fixed number of $A$-jobs. For the parallel-machine problem $Pm \mid \mid C_{\max}^w$, a deterministic approximation algorithm with a worst-case ratio of $2 - 1/m$ was devised by \citet{Sun2024JOCO}. Their work further yielded a randomized efficient polynomial time approximation scheme (EPTAS) for arbitrary $m$, as well as a randomized fully polynomial time approximation scheme (FPTAS) when $m$ is fixed. 
+        
+        For the online weighted makespan minimization with over-time arrivals, \citet{Li2015APJOR} examined the $m$ identical machines scenario. They established a lower bound of 2 for this setting and designed a 3-competitive algorithm for the single-machine variant. Furthermore, a best-possible $(1+\sqrt{5})/2$-competitive algorithm was developed for cases with identical processing times. More recent literature extended the single-machine online models to address practical complexities, such as non-delayed processing \citep{LiLiu2023OptimLett}, unexpected machine breakdowns \citep{GuoChenMao2024APJOR}, and job restart mechanisms \citep{LiangLuSun2024AIMSMath}. Additionally, \citet{FanLuShi2026JIMO} examined online single-machine scheduling under specific (dis)agreeability constraints to minimize the weighted makespan.
+        
+        Beyond traditional models, recent literature introduced specific operational constraints into the weighted makespan problem. For instance, \citet{LuZuoZhangOu20254OR} introduced an order acceptance framework into single-machine scheduling to balance job processing and rejection penalties. After classifying the computational complexity of various model variants, they developed exact polynomial-time algorithms for the tractable cases and approximation algorithms for the $\mathcal{NP}$-hard cases. Similarly, \citet{ZhengLiLiu2025JOCO} examined lot scheduling with splitting orders, formulating MILP models and designing an online algorithm to address scenarios with unpredictable over-time order arrivals. In addition, \citet{ZuoLuZhang2026IJFCS} and \citet{ZuoZhangShiFan2026DAM} studied settings involving a restricted modifying activity. This activity alters either processing rates or job weights and must occur within a specified time window. To solve these $\mathcal{NP}$-hard variants, they proposed exact pseudo-polynomial-time dynamic programming (DP) algorithms and FPTASs.
+        
+        Compared with the single-machine and parallel-machine models discussed above, the two-machine flow shop is more constrained: each job must be processed on both machines in a fixed machine order. Johnson’s rule solves the classical makespan problem $F2 \mid \mid C_{\max}$ in $O(n \log n)$ time \citep{Johnson1954NRL}, but this tractability does not extend to other objectives. In particular, $F2 \mid \mid \sum C_j$ and $F2 \mid \mid L_{\max}$ are already strongly $\mathcal{NP}$-hard \citep{GareyJohnsonSethi1976MOR, LenstraRinnooyBrucker1977ADM}. For comprehensive reviews and surveys of flow-shop scheduling, see \citet{NeufeldSchulzBuscher2023EJOR}, \citet{MraihiDriss2024ESA}, \citet{UtamaAl2024ORF}, \citet{deAthaydeAbreu2025COR}, and \citet{Fernandez-Viagas2025EJOR}. Recent flow-shop studies with makespan minimization have considered various constraints and problem features, including time-of-use tariffs \citep{HoHnaienDugardin2022COR}, convex resource consumption \citep{ChoiPark2023OPTL}, job rejection \citep{ShabtayGerstl2024EJOR}, inter-stage flexibility and blocking \citep{NicosiaPacificiRRS2025COR}, batch processing and variable sublot sizes \cite{MaWangLiMengZhang2026SEC}, and rework under overlapping queue-time limits \citep{KimLee2026EJOR}.
+        
+        
+        \subsection{Main contributions and paper organization}
+        
+        To our knowledge, this is the first work to study the weighted makespan minimization problem in a two-machine flow shop. The main contributions are as follows.
+        \begin{enumerate}
+            \item We establish the complexity status of the problem: it is binary $\mathcal{NP}$-hard even when only two distinct weights are involved, and strongly $\mathcal{NP}$-hard when the number of distinct weights is arbitrary.
+            
+            \item We derive structural properties of optimal schedules. When the number of distinct weights is fixed, we develop a pseudo-polynomial-time DP algorithm and convert it into an FPTAS by geometric rounding.
+            
+            \item For the case where the max-to-min weight ratio is bounded, we develop a PTAS.
+            
+            \item Using WSPT rule, the LW rule, the NEH rule, and the LW-NEH rule, we design four heuristics and analyze their worst-case performance ratios.
+            
+            \item We carry out computational experiments to compare the proposed algorithms in terms of running time and relative percentage gap.
+        \end{enumerate}
+        
+        The rest of the paper is outlined as follows. In \Cref{sec:complexity}, we analyze the computational complexity of the problem. \Cref{sec:dp_algorithm} studies structural properties of optimal schedules and presents the exact and approximation algorithms derived from them. In \Cref{sec:heuristics}, we introduce four heuristic algorithms and analyzes their worst-case performance.  Extensive computational results are reported for the proposed methods in \Cref{sec:experiments}. \Cref{sec:conclusion} summarizes the paper and identifies several promising avenues for further investigation.
+        
         
         \section{Computational complexity} \label{sec:complexity}
         
@@ -259,7 +208,7 @@
             Set the threshold to $Y=r(X+1)(2X+1)$.
             The question is whether there exists a schedule with $C_{\max}^w \leq Y$.
             
-            We demonstrate that $F2 \mid \mid W C_{\max}$ has a feasible schedule $\pi$ with $C_{\max}^w(\pi) \leq Y$ if and only if \textsc{Partition} has a solution.
+            We demonstrate that $F2 \mid \mid C_{\max}^w$ has a feasible schedule $\pi$ with $C_{\max}^w(\pi) \leq Y$ if and only if \textsc{Partition} has a solution.
             
             Suppose that \textsc{Partition} admits a solution $(\mathcal{X}_1, \mathcal{X}_2)$ with $\sum_{j \in \mathcal{X}_1} x_j = \sum_{j \in \mathcal{X}_2} x_j=X$.
             Define $\mathcal{J}_1=\{J_j: j \in \mathcal{X}_1\}$ and $\mathcal{J}_2=\{J_{r+j}: j \in \mathcal{X}_2\}$.
@@ -1161,12 +1110,35 @@
         
         
         
-        \section{Heuristic and metaheuristic algorithms} \label{sec:heuristics}
+        \section{Proposed heuristics} \label{sec:heuristics}
         
-        In this section, we first present two constructive heuristics: the largest-weight-first (LW) greedy algorithm, whose worst-case approximation ratio is proved to be 2, and an adapted NEH heuristic that builds a schedule by inserting jobs sequentially. We then develop a genetic algorithm (GA), a metaheuristic that searches over job permutations.
+        In this section, we present four heuristics for $F2 \mid \mid C_{\max}^w$. The WSPT rule places the jobs in nonincreasing order of the ratio $w_j/(a_j+b_j)$, and the largest-weight-first (LW) greedy algorithm orders them by weight and has a worst-case approximation ratio of $2$. The adapted NEH heuristic inserts the jobs one at a time, and LW-NEH keeps that insertion framework but orders the jobs by weight, with the same worst-case ratio of $2$.
         
+        \subsection{The WSPT heuristic} \label{sec:JS}
+
+        The WSPT rule orders the jobs in nonincreasing order of the ratio $w_j/(a_j+b_j)$, that is, the weight of a job over its total processing time. 
+        As the ratio combines the two quantities that drive the criterion, a job of large weight and short processing is placed early,
+        whereas a job of small weight and long processing is postponed. 
+        The rule runs in $O(n\log n)$ time.
+
+        \begin{algorithm}[H]
+            \small
+            \linespread{1.2}\selectfont
+            \SetAlgoLined
+            \DontPrintSemicolon
+            \caption{WSPT rule for $F2 \mid \mid C_{\max}^w$}\label{Alg-WSPT}
+            \KwIn{Job set $\mathcal{J}$; job parameters $a_j$, $b_j$, and $w_j$ for $j=1, 2, \ldots, n$.}
+            \BlankLine
+            \textbf{Step 1.} [Ratio] Compute the ratio $w_j/(a_j+b_j)$ for each job $j \in \mathcal{J}$. \;
+
+            \textbf{Step 2.} [Renumbering] Renumber the jobs in nonincreasing order of the ratio, and the ties are broken by nonincreasing $w_j$. \;
+
+            \textbf{Step 3.} [Dispatching] Process the jobs in this order on $M_1$ and then on $M_2$, yielding the permutation schedule $\pi_{\mathrm{WSPT}}$. \;
+            \KwOut{The resulting schedule $\pi_{\text{H}_1}$.}
+        \end{algorithm}
+
         
-        \subsection{The LW algorithm} \label{sec:lw}
+        \subsection{The LW heuristic} \label{sec:LW}
         
         \cite{Sun2024JOCO} proved that the LW-based greedy algorithm is a $(2-1/m)$-approximation for $Pm \mid \mid C_{\max}^w$. For $F2 \mid \mid C_{\max}^w$, we describe the analogous LW-based algorithm and show that its worst-case approximation ratio is $2$.
         
@@ -1178,11 +1150,11 @@
             \caption{LW's rule for $F2 \mid \mid C_{\max}^w$} \label{Alg-LW}
             \KwIn{Job set $\mathcal{J}$; job parameters $a_j$, $b_j$, and $w_j$ for $j=1, 2, \ldots, n$.}
             \BlankLine
-            \textbf{Step 1.} Renumber the jobs in nonincreasing order of their weights (i.e., the LW order), so that $w_1 \geq w_2 \geq \cdots \geq w_n$. \;
+            \textbf{Step 1.} Renumber the jobs in nonincreasing order of their weights. \;
             
-            \textbf{Step 2.} Process the jobs in this order on $M_1$ and then on $M_2$, yielding the permutation schedule $\pi_{\mathrm{lw}}$. \;
+            \textbf{Step 2.} Process the jobs in this order on $M_1$ and then on $M_2$, yielding the permutation schedule $\pi_{\mathrm{LW}}$. \;
             
-            \KwOut{The resulting schedule $\pi_{\mathrm{lw}}$.}
+            \KwOut{The resulting schedule $\pi_{\text{H}_2}$.}
         \end{algorithm}
         
         \begin{theorem}\label{Thm-LW}
@@ -1196,24 +1168,24 @@
             \end{equation}
             where the first two terms are machine-based lower bounds and the last is a job-based lower bound.   
             
-            By construction, \Cref{Alg-LW} yields $\pi_{\mathrm{lw}}(j)=j$ for $j=1, 2, \ldots, n$. Combining \cref{eq:completion} with  \cref{eq:wcmax}, the weighted makespan of $\pi_{lw}$ can be written as 
+            By construction, \Cref{Alg-LW} yields $\pi_{\text{H}_2}(j)=j$ for $j=1, 2, \ldots, n$. Combining \cref{eq:completion} with  \cref{eq:wcmax}, the weighted makespan of $\pi_{lw}$ can be written as 
             \begin{equation}\label{Eq-LW-WC-1}
-                C_{\max}^w(\pi_{\mathrm{lw}}) =\max_{1 \leq j \leq n}\Big\{ w_{\pi_{\mathrm{lw}}(j)} C_{\pi_{\mathrm{lw}}(j)}\Big\}=\max_{1 \leq j \leq n} \Big\{w_j \max_{1 \leq i \leq j} \Big (\sum_{h=1}^{i}a_h + \sum_{h=i}^{j}b_h \Big) \Big\}.
+                C_{\max}^w(\pi_{\text{H}_2}) =\max_{1 \leq j \leq n}\Big\{w_{\pi_{\text{H}_2}(j)} C_{\pi_{\text{H}_2}(j)}(\pi_{\text{H}_2})\Big\}=\max_{1 \leq j \leq n} \Big\{w_j \max_{1 \leq i \leq j} \Big (\sum_{h=1}^{i}a_h + \sum_{h=i}^{j}b_h \Big) \Big\}.
             \end{equation}
             
             By \cref{Eq-LB} and \cref{Eq-LW-WC-1}, we have 
             \begin{equation}\label{Eq-LW-WC-2}
                 \begin{aligned}
-                    C_{\max}^w(\pi_{\mathrm{lw}}) & \leq \max_{1 \leq j \leq n} \Big\{w_j \sum_{h=1}^{j}a_h + w_j \sum_{h=1}^{j}b_h \Big\} \\
+                    C_{\max}^w(\pi_{\text{H}_2}) & \leq \max_{1 \leq j \leq n} \Big\{w_j \sum_{h=1}^{j}a_h + w_j \sum_{h=1}^{j}b_h \Big\} \\
                     & \leq \max_{1 \leq j \leq n} \Big\{w_j \sum_{h=1}^{j}a_h \Big\}+\max_{1 \leq j \leq n} \Big\{w_j \sum_{h=1}^{j}b_h \Big\} \\
                     & \leq 2 C_{\max}^w(\pi_{\mathrm{opt}}).
                 \end{aligned}
             \end{equation}
             
-            To show that the bound is tight, consider an instance with two jobs: $J_1$ has  $a_1=1+\epsilon$, $b_1=\epsilon$, and $w_1= 1+\epsilon$, and $J_2$ has $a_2=\epsilon$, $b_2=1+\epsilon$, and $w_2= 1$, where $\epsilon > 0$ is arbitrarily small. \Cref{Alg-LW} yields the schedule $\pi_{\mathrm{lw}}=(1,2)$ with $C_{\max}^w(\pi_{\mathrm{lw}})=2+\epsilon$, while the optimal schedule is $\pi_{\mathrm{opt}}=(2,1)$ with $C_{\max}^w(\pi_{\mathrm{opt}})=(1+\epsilon)(1+2\epsilon)$. Hence, $C_{\max}^w(\pi_{\mathrm{lw}})/C_{\max}^w(\pi_{\mathrm{opt}}) \to 2$ as $\epsilon \to 0$.
+            To show that the bound is tight, consider an instance with two jobs: $J_1$ has  $a_1=1+\epsilon$, $b_1=\epsilon$, and $w_1= 1+\epsilon$, and $J_2$ has $a_2=\epsilon$, $b_2=1+\epsilon$, and $w_2= 1$, where $\epsilon > 0$ is arbitrarily small. \Cref{Alg-LW} yields the schedule $\pi_{\pi_{\text{H}_2}}=(1,2)$ with $C_{\max}^w(\pi_{\text{H}_2})=2+\epsilon$, while the optimal schedule is $\pi_{\mathrm{opt}}=(2,1)$ with $C_{\max}^w(\pi_{\mathrm{opt}})=(1+\epsilon)(1+2\epsilon)$. Hence, $C_{\max}^w(\pi_{\text{H}_2})/C_{\max}^w(\pi_{\mathrm{opt}}) \to 2$ as $\epsilon \to 0$.
         \end{proof}
         
-        \subsection{The NEH algorithm} \label{sec:neh}
+        \subsection{The NEH heuristic} \label{sec:NEH}
         
         The NEH heuristic is a classical insertion-based constructive method for the permutation flow shop scheduling problem. Following \cite{NawazEnscoreHam1983Omega}, jobs are inserted one at a time: at each iteration, the next job is tested in every feasible position of the current partial schedule, and the position yielding the minimum makespan is selected.
         NEH has proven competitive in flow-shop scheduling and remains widely used \citep{ShaoShaoPi2023ESWA, PukaSkalnaIwona2024COR, WangPanSang2024RCIM, WangPanGao2024CIE}. For the $C_{\max}^w$ objective, two observations motivate our adaptation. First, jobs with large $a_j+b_j$ tend to lengthen the schedule and should therefore be placed early to avoid delaying other jobs. Second, earlier positions reduce completion times, and this reduction has a greater impact on the objective for jobs with larger $w_j$. We therefore prioritize jobs by decreasing $a_j+b_j$, breaking ties by decreasing $w_j$, and insert each job into the position that minimizes the objective value. The procedure is detailed in \Cref{Alg-NEH}. At iteration $k$, evaluating all $k$ insertion positions takes $O(k^2)$ time, so the overall running time is $O(n^3)$.
@@ -1234,19 +1206,19 @@
             {
                 $\pi \gets$ insert $J_{k}$ into $\pi$ at a position that minimizes $C_{\max}^w$. \;
             }
-            \KwOut{The resulting schedule $\pi$.}
+            \KwOut{The resulting schedule $\pi_{\text{H}_3}$.}
         \end{algorithm}
         
-        \subsection{The WNEH algorithm} \label{sec:wneh}
-
-        WNEH is the insertion heuristic of \Cref{sec:neh} started from the order of \Cref{sec:lw}. NEH renumbers the jobs by nonincreasing $a_j+b_j$, the order that serves the makespan, so the weights act only through the tie-breaks and the insertion criterion. For the $C_{\max}^w$ objective, the weight of a job decides what its position costs: a heavy job completed late dominates the criterion, and placing it earlier lowers its completion time at the expense of the jobs it passes. WNEH therefore keeps the insertion step of \Cref{Alg-NEH} unchanged and changes only the order in which the jobs enter it, renumbering them by nonincreasing $w_j$, with the ties broken by nonincreasing $a_j+b_j$. The heaviest jobs are placed first, each at the position that minimizes $C_{\max}^w$ on the partial schedule, and among the jobs of equal weight the longest enter before the short ones. The procedure is detailed in \Cref{Alg-WNEH}. The insertion step is the one of NEH, so evaluating all $k$ insertion positions at iteration $k$ takes $O(k^2)$ time and the overall running time is $O(n^3)$.
+        \subsection{The LW-NEH heuristic} \label{sec:LW-NEH}
+        
+        LW-NEH retains the insertion-based construction of NEH but changes the priority rule. NEH orders jobs primarily by decreasing $a_j+b_j$, using $w_j$ to break ties, whereas LW-NEH orders them primarily by decreasing $w_j$, using $a_j+b_j$ to break ties. Both variants insert each job into the position that minimizes the weighted makespan. \Cref{Alg-LW-NEH} details the procedure. This priority prioritizes jobs with larger weights so that they tend to finish earlier, while ties still favor jobs with larger $a_j+b_j$. The running time remains $O(n^3)$.
         
         \begin{algorithm}[H]
             \small
             \linespread{1.2}\selectfont
             \SetAlgoLined
             \DontPrintSemicolon
-            \caption{WNEH heuristic for $F2 \mid \mid C_{\max}^w$}\label{Alg-WNEH}
+            \caption{LW-NEH heuristic for $F2 \mid \mid C_{\max}^w$}\label{Alg-LW-NEH}
             \KwIn{Job set $\mathcal{J}$; job parameters $a_j$, $b_j$, and $w_j$ for $j=1, 2, \ldots, n$.}
             \BlankLine
             \textbf{Step 1.} [Preprocessing] Renumber the jobs in $\mathcal{J}$ by nonincreasing $w_j$, and the ties are broken by nonincreasing $a_j+b_j$. \;
@@ -1257,131 +1229,126 @@
             {
                 $\pi \gets$ insert $J_{k}$ into $\pi$ at a position that minimizes $C_{\max}^w$. \;
             }
-            \KwOut{The resulting schedule $\pi$.}
+            \KwOut{The resulting schedule $\pi_{\text{H}_4}$.}
         \end{algorithm}
         
-
+        \begin{theorem}\label{Thm-LW-NEH}
+            For $F2 \mid \mid C_{\max}^w$, \Cref{Alg-LW} has a worst-case approximation ratio of $2$, which is tight, and runs in $O(n\log n)$ time.
+        \end{theorem}
+        
+        \begin{proof}
+            Let $\pi_{\text{H}_4}[j]$ be the schedule obtained by applying \Cref{Alg-LW-NEH} for the first $j$ jobs. We prove by induction on $j$ that, for all $j=1, 2, \ldots, n$, $C_{\max}^w(\pi_{\text{H}_4}[j]) \leq 2 C_{\max}^w(\pi_{\mathrm{opt}})$.
+            
+            
+            Combining \cref{eq:completion} with  \cref{eq:wcmax}, the weighted makespan of $\pi_{\text{H}_4}$ can be written as 
+            \begin{equation}\label{Eq-LW-NEH-1}
+                C_{\max}^w(\pi_{\text{H}_4}) =\max_{1 \leq j \leq n}\Big\{ w_{\pi_{\text{H}_4}(j)} C_{\pi_{\text{H}_4}(j)}\Big\}.
+            \end{equation}
+            
+            By \cref{Eq-LB} and \cref{Eq-LW-WC-1}, we have 
+            \begin{equation}\label{Eq-LW-NEH-2}
+                \begin{aligned}
+                    C_{\max}^w(\pi_{\mathrm{lw}}) & \leq \max_{1 \leq j \leq n} \Big\{w_j \sum_{h=1}^{j}a_h + w_j \sum_{h=1}^{j}b_h \Big\} \\
+                    & \leq \max_{1 \leq j \leq n} \Big\{w_j \sum_{h=1}^{j}a_h \Big\}+\max_{1 \leq j \leq n} \Big\{w_j \sum_{h=1}^{j}b_h \Big\} \\
+                    & \leq 2 C_{\max}^w(\pi_{\mathrm{opt}}).
+                \end{aligned}
+            \end{equation}
+            
+            To show that the bound is tight, consider an instance with two jobs: $J_1$ has  $a_1=1+\epsilon$, $b_1=\epsilon$, and $w_1= 1+\epsilon$, and $J_2$ has $a_2=\epsilon$, $b_2=1+\epsilon$, and $w_2= 1$, where $\epsilon > 0$ is arbitrarily small. \Cref{Alg-LW} yields the schedule $\pi_{\mathrm{lw}}=(1,2)$ with $C_{\max}^w(\pi_{\mathrm{lw}})=2+\epsilon$, while the optimal schedule is $\pi_{\mathrm{opt}}=(2,1)$ with $C_{\max}^w(\pi_{\mathrm{opt}})=(1+\epsilon)(1+2\epsilon)$. Hence, $C_{\max}^w(\pi_{\mathrm{lw}})/C_{\max}^w(\pi_{\mathrm{opt}}) \to 2$ as $\epsilon \to 0$.
+        \end{proof}
+        
         \section{Numerical experiments} \label{sec:experiments}
         
-        In this section, we carry out a series of computational experiments to examine the performance of the proposed exact and heuristic methods. All algorithms were implemented in Python 3.13 and tested on a computer running Windows 11, equipped with an Intel Core Ultra 5 230F processor and 16 GB of RAM. The MILP model was solved using Gurobi 13.0 with a single thread.
+        In this section, we carry out a series of computational experiments to examine the performance of the proposed exact and heuristic methods. 
+        All algorithms were implemented in Python 3.13 and tested on a computer running Windows 11, equipped with an Intel Core Ultra 5 230F processor and 16 GB of RAM. 
+        The MILP model was solved using Gurobi 13.0 with a single thread.
         
         \subsection{Experimental setup} \label{sec:setup}
         
-        To enable a fair and systematic comparison, we divided the experiments into three groups and controlled the parameter settings within each group. Let $\mathrm{UD}[a, b]$ denote the uniform distribution over the consecutive integers $a, a+1, \ldots, b$. For each group, problem instances were generated randomly from the prescribed uniform distributions. Each configuration comprised 20 independently generated instances, and each instance had a time limit of 600 s.
+        To enable a fair and systematic comparison, we divided the experiments into three groups and controlled the parameter settings within each group. 
+        Let $\mathrm{UD}[a, b]$ denote the uniform distribution over the consecutive integers $a, a+1, \ldots, b$. 
+        For each group, problem instances were generated randomly from the prescribed uniform distributions. 
+        Each configuration comprised 20 independently generated instances, and each instance had a time limit of 600 s.
         
-        Group 1 concerns only the exact DP algorithm in \Cref{sec:dp} and evaluates its running time in seconds (s), with $p_{\max} \in \{40, 80\}$ and $a_j, b_j \sim UD[1, p_{\max}]$. With two distinct weight values, $w_j \in \{1,10\}$, the instance sizes are $n \in \{20,40,50,60,120,140\}$; with three values, $w_j \in \{1,10,100\}$, they are $n \in \{10,20,30,40\}$. These values only capture differences among jobs and do not affect the running time. 
+        Group 1 concerns only the exact DP algorithm in \Cref{sec:dp} and evaluates its running time in seconds (s) for $n \in \{40,60,80,100\}$, $p_{\max} \in \{40, 80\}$, and $a_j, b_j \sim UD[1, p_{\max}]$. 
+        In each setting, the weights take either two or three distinct values, $w_j \in \{1,10\}$ or $ w_j \in \{1,10,100\}$. 
+        These values only capture differences among jobs and do not affect the running time. 
         
-        Groups 2 and 3 evaluate the four heuristic algorithms WSPT (Smith's rule), LW, NEH, and WNEH in \Cref{sec:heuristics}  using running time in milliseconds (ms) and the relative percentage gap in \Cref{eq:gap}. Group 2 uses small-scale instances ($n \in \{10,15,\ldots,55\}$), and Group 3 use large-scale instances ($n \in \{100,120,\ldots,400\}$), it is computed relative to a prescribed lower bound. In both groups, $a_j, b_j \sim UD[1, p_{\max}]$ and $w_j \sim UD[1, w_{\max}]$, where $p_{\max} \in \{40, 80\}$ and $w_{\max} \in \{30, 100\}$.
+        Groups 2 and 3 evaluate the three heuristic algorithms WSPT, LW, NEH, and LW-NEH in \Cref{sec:heuristics}  using running time in milliseconds (ms) and the relative percentage gap in \Cref{eq:gap}. 
+        Group 2 uses small-scale instances ($n \in \{10,15,\ldots,55\}$), and Group 3 uses large-scale instances ($n \in \{100,120,\ldots,400\}$). In both groups, $a_j, b_j \sim UD[1, p_{\max}]$ and $w_j \sim UD[1, w_{\max}]$, where $p_{\max} \in \{40, 80\}$ and $w_{\max} \in \{30, 100\}$.
         
         The relative percentage gap is
         \begin{equation}\label{eq:gap}
             \text{gap}_A =
             \frac{z_A-z_{\text{base}}}{z_{\text{base}}}\times 100\%,
         \end{equation}
-        where $z_A$ is the objective value returned by heuristic $A$, with $A \in\{\text{WSPT}, LW, NEH, WNEH\}$, and $z_{\text{base}}$ is the reference value. For small-scale instances, $z_{\text{base}}$ is the optimal objective value of the MILP model; for large-scale instances, it is the lower bound LB given in \Cref{Eq-LB}.
+        where $z_A$ is the objective value returned by heuristic $A$, with $A \in\{\mathrm{WSPT}, \mathrm{LW}, \mathrm{NEH}, \mathrm{LW-NEH}\}$, and $z_{\text{base}}$ is the reference value. For small-scale instances, $z_{\text{base}}$ is the optimal objective value of the MILP model; for large-scale instances, it is the lower bound LB given in \Cref{Eq-LB}.
         
         \subsection{Computational results} \label{sec:results}
+        In the tables that follow, opt. gives the number of instances, out of the 20 of each configuration, that the method solved to optimality, and a bold entry marks the best value among the heuristics, the MILP model excluded.
         
-        The $DP$ is substantially faster when applicable.
+        
+        
+        The DP is substantially faster when applicable.
         With 2 weight values, it certifies optimality for all 20 instances at each tested size up to 60 jobs, for 19 and 2 of the 20 instances at 120 jobs under $[1,40]$ and $[1,80]$, respectively, and for 16 of the 20 instances at 140 jobs (\Cref{tab:results-dp-k2}).
         With 3 weight values, however, its running time increases much more rapidly.
         All 20 instances are solved within the time limit at 10 and 20 jobs, with mean running times below 0.01 s at 10 jobs and 1.09 s and 1.59 s at 20 jobs under $[1,40]$ and $[1,80]$, respectively.
         At 30 jobs, the mean running time increases to 58.67 s and 91.51 s, approximately fifty times the corresponding 20-job values, and one instance under $[1,80]$ reaches the 600 s time limit.
         At 40 jobs, all instances exceed the time limit, and none is solved to optimality; accordingly, the corresponding row is left blank in \Cref{tab:results-dp-k3}.
-
-        The $MILP$ model certifies optimality for almost all small instances, although its mean running time increases from $70$ ms at 10 jobs to $110\,000$ ms at 55 jobs (\Crefrange{tab:results-small-40}{tab:results-small100-80}).
+        
+        The MILP model certifies optimality for almost all small instances, although its mean running time increases from $70$ ms at 10 jobs to $110\,000$ ms at 55 jobs (\Crefrange{tab:results-small-40}{tab:results-small100-80}).
         On small instances, the four heuristics differ primarily in solution quality.
-        With $w_{\max}=30$, $WNEH$ achieves the smallest mean gap in every configuration, ranging from 0.1\% to 1.4\%, compared with 0.8\% to 5.0\% for $NEH$, 4.5\% to 8.1\% for $LW$, and 24.8\% to 47.0\% for $WSPT$ (\Cref{tab:results-small-40} and \Cref{fig:gap-small}).
-        With $w_{\max}=100$, the ranking is unchanged: the mean gaps range from 0.1\% to 1.0\% for $WNEH$, from 1.1\% to 5.2\% for $NEH$, from 3.8\% to 9.1\% for $LW$, and from 32.2\% to 46.4\% for $WSPT$ (\Cref{tab:results-small100-40} and \Cref{fig:gap-small-k100}).
-        In terms of computational cost, $WSPT$ and $LW$ are the fastest, both remaining below 0.05 ms in every configuration, followed by $NEH$, whereas $WNEH$ is the slowest, with its mean running time increasing from 0.07 ms at 10 jobs to 6.2 ms at 55 jobs.
-
+        With $w_{\max}=30$, the mean gaps range from 24.8\% to 47.0\% for WSPT, from 4.5\% to 8.1\% for LW, and from 0.8\% to 5.0\% for NEH, and LW-NEH achieves the smallest mean gap in every configuration, ranging from 0.1\% to 1.4\% (\Cref{tab:results-small-40} and \Cref{fig:gap-small}).
+        With $w_{\max}=100$, the ranking is unchanged: the mean gaps range from 32.2\% to 46.4\% for WSPT, from 3.8\% to 9.1\% for LW, from 1.1\% to 5.2\% for NEH, and from 0.1\% to 1.0\% for LW-NEH (\Cref{tab:results-small100-40} and \Cref{fig:gap-small-k100}).
+        In terms of computational cost, WSPT and LW are the fastest, both remaining below 0.05 ms in every configuration, followed by NEH, whereas LW-NEH is the slowest, with its mean running time increasing from 0.07 ms at 10 jobs to 6.2 ms at 55 jobs.
+        
         On large instances, the four heuristics differ primarily in how their solution quality is affected by the number of weight values.
-        With $w_{\max}=30$, $WNEH$ again achieves the smallest mean gap, ranging from 0.1\% to 0.7\%, while the gaps of $LW$, $NEH$, and $WSPT$ range from 1.4\% to 4.4\%, from 3.9\% to 6.0\%, and from 39.0\% to 50.3\%, respectively (\Cref{tab:results-large-40} and \Cref{fig:gap-large}).
-        With $w_{\max}=100$, the same ranking holds, with mean gaps from 0.1\% to 0.9\% for $WNEH$, from 1.6\% to 4.4\% for $LW$, from 5.0\% to 7.6\% for $NEH$, and from 44.0\% to 53.6\% for $WSPT$ (\Cref{tab:results-large100-40} and \Cref{fig:gap-large-k100}).
-        The accuracy of $WNEH$ comes at a substantial computational cost: under $[1,40]$ at 400 jobs, it requires 2\,259 ms, compared with 0.15 ms for $LW$, 0.09 ms for $WSPT$, and 2\,185 ms for $NEH$.
-
-        Overall, the $DP$ certifies optimality for all instances with up to 60 jobs and two weight values, but fails to solve all instances at 40 jobs with three weight values.
-        Among the heuristics, $WSPT$ and $LW$ are the fastest, running in about 0.1 ms on the largest instances, while $NEH$ and $WNEH$ require seconds.
-        $WNEH$ achieves the smallest mean gap in every configuration on both scales, at a running time about four orders of magnitude longer than that of $LW$.
-
-
+        With $w_{\max}=30$, the mean gaps of WSPT, LW, and NEH range from 39.0\% to 50.3\%, from 1.4\% to 4.4\%, and from 3.9\% to 6.0\%, respectively, and LW-NEH again achieves the smallest mean gap, ranging from 0.1\% to 0.7\% (\Cref{tab:results-large-40} and \Cref{fig:gap-large}).
+        With $w_{\max}=100$, the same ranking holds, with mean gaps from 44.0\% to 53.6\% for WSPT, from 1.6\% to 4.4\% for LW, from 5.0\% to 7.6\% for NEH, and from 0.1\% to 0.9\% for LW-NEH (\Cref{tab:results-large100-40} and \Cref{fig:gap-large-k100}).
+        The accuracy of LW-NEH comes at a substantial computational cost: under $[1,40]$ at 400 jobs, it requires 2\,259 ms, compared with 0.09 ms for WSPT, 0.15 ms for LW, and 2\,185 ms for NEH.
+        
+        Overall, the DP certifies optimality for all instances with up to 60 jobs and two weight values, but fails to solve all instances at 40 jobs with three weight values.
+        Among the heuristics, WSPT and LW are the fastest, running in 0.1 to 0.2 ms on the largest instances, while NEH and LW-NEH require seconds.
+        LW-NEH achieves the smallest mean gap in every configuration on both scales, at a running time about four orders of magnitude longer than that of LW.
+        
+        
         \begin{table}[H]
             \resultstable
-            \setlength{\tabcolsep}{19.2pt}
-            \caption{DP, weights $\in\{1,10\}$ and $\in\{1,10,100\}$}
+            \renewcommand{\arraystretch}{0.85}
+            \setlength{\tabcolsep}{9.0pt}
+            \caption{DP, $w_j\in\{1,10\}$ and $\in\{1,10,100\}$}
             \label{tab:results-dp-k2}
             \label{tab:results-dp-k3}
-            \begin{tabular}{@{}l l r r r @{\hspace{14pt}} r r r@{}}
+            \begin{tabular}{@{}C{1.75cm} @{\hspace{36.3pt}} C{1.2cm} @{\hspace{36.3pt}} C{1.2cm} C{1.2cm} C{1.2cm} @{\hspace{36.3pt}} C{1.2cm} C{1.2cm} C{1.2cm}@{}}
                 \toprule
-                $w_j$ & \multirow{3}{*}{$n$} & \multicolumn{3}{c}{$a_j,b_j\in[1,40]$} & \multicolumn{3}{c}{$a_j,b_j\in[1,80]$} \\
-                \cmidrule(lr){3-5}\cmidrule(lr){6-8}
-                & & \multicolumn{2}{c}{time (s)} & opt. & \multicolumn{2}{c}{time (s)} & opt. \\
-                \cmidrule(lr){3-4}\cmidrule(lr){6-7}
-                & & avg & max & & avg & max & \\
+                \multirow{3}{*}{$w_j$} & \multirow{3}{*}{$n$} & \multicolumn{3}{c}{$p_{max} = 40$} & \multicolumn{3}{c}{$p_{max} = 80$} \\
+                \cmidrule(l{2pt}r{38.4pt}){3-5}\cmidrule(l{2pt}r{2pt}){6-8}
+                & & opt & \multicolumn{2}{c}{time (s)} & opt & \multicolumn{2}{c}{time (s)} \\
+                \cmidrule(l{2pt}r{38.4pt}){4-5}\cmidrule(l{2pt}r{2pt}){7-8}
+                & & & avg & max & & avg & max \\
                 \midrule
-                \multirow{6}{*}{$\{1,10\}$} & $20$ & $0.01$ & $0.11$ & $20/20$ & $0.01$ & $0.08$ & $20/20$ \\
-                & $40$ & $2.41$ & $7.02$ & $20/20$ & $7.95$ & $32.37$ & $20/20$ \\
-                & $50$ & $11.80$ & $24.25$ & $20/20$ & $28.90$ & $63.55$ & $20/20$ \\
-                & $60$ & $25.05$ & $58.58$ & $20/20$ & $78.55$ & $176.76$ & $20/20$ \\
-                & $120$ & $269.83$ & $600.00$ & $19/20$ & $565.30$ & $600.00$ & $2/20$ \\
-                & $140$ & $405.57$ & $600.00$ & $16/20$ & $--$ & $--$ & $--$ \\
+                \multirow{6}{*}{$\{1,10\}$} & $20$ & $20/20$ & $0.01$ & $0.11$ & $20/20$ & $0.01$ & $0.08$ \\
+                 & $40$ & $20/20$ & $2.41$ & $7.02$ & $20/20$ & $7.95$ & $32.37$ \\
+                 & $50$ & $20/20$ & $11.80$ & $24.25$ & $20/20$ & $28.90$ & $63.55$ \\
+                 & $60$ & $20/20$ & $25.05$ & $58.58$ & $20/20$ & $78.55$ & $176.76$ \\
+                 & $120$ & $19/20$ & $269.83$ & $600.00$ & $2/20$ & $565.30$ & $600.00$ \\
+                 & $140$ & $16/20$ & $405.57$ & $600.00$ & $--$ & $--$ & $--$ \\
                 \midrule
-                \multirow{4}{*}{$\{1,10,100\}$} & $10$ & $0.00$ & $0.01$ & $20/20$ & $0.00$ & $0.00$ & $20/20$ \\
-                & $20$ & $1.09$ & $4.21$ & $20/20$ & $1.59$ & $6.56$ & $20/20$ \\
-                & $30$ & $58.67$ & $417.68$ & $20/20$ & $91.51$ & $600.00$ & $19/20$ \\
-                & $40$ & $--$ & $--$ & $--$ & $--$ & $--$ & $--$ \\
+                \multirow{4}{*}{$\{1,10,100\}$} & $10$ & $20/20$ & $0.00$ & $0.01$ & $20/20$ & $0.00$ & $0.00$ \\
+                 & $20$ & $20/20$ & $1.09$ & $4.21$ & $20/20$ & $1.59$ & $6.56$ \\
+                 & $30$ & $20/20$ & $58.67$ & $417.68$ & $19/20$ & $91.51$ & $600.00$ \\
+                 & $40$ & $--$ & $--$ & $--$ & $--$ & $--$ & $--$ \\
                 \bottomrule
             \end{tabular}
             \par\vspace{2pt}
         \end{table}
-
-                \begin{table}[H]
-            \resultstable
-            \setlength{\tabcolsep}{3.18pt}
-            \caption{Small scale, weights $\in\{1,\ldots,30\}$}
-            \label{tab:results-small-40}
-            \label{tab:results-small-80}
-            \scriptsize
-            \begin{tabular}{@{}l @{\hspace{9.2pt}} c @{\hspace{11pt}} r @{\hspace{5pt}} r @{\hspace{17pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r@{}}
-                \toprule
-                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{2}{c}{\hspace*{-15pt}MILP} & \multicolumn{4}{c}{\hspace*{-15pt}WSPT} & \multicolumn{4}{c}{\hspace*{-15pt}LW} & \multicolumn{4}{c}{\hspace*{-15pt}NEH} & \multicolumn{4}{c}{WNEH} \\
-                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{17pt}){5-8}\cmidrule(l{2pt}r{17pt}){9-12}\cmidrule(l{2pt}r{17pt}){13-16}\cmidrule(l{2pt}r{2pt}){17-20}
-                & & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
-                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{2pt}){5-6}\cmidrule(l{2pt}r{17pt}){7-8}\cmidrule(l{2pt}r{2pt}){9-10}\cmidrule(l{2pt}r{17pt}){11-12}\cmidrule(l{2pt}r{2pt}){13-14}\cmidrule(l{2pt}r{17pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}\cmidrule(l{2pt}r{2pt}){19-20}
-                & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
-                \multirow{10}{*}{$40$} & $10$ & $7.0\mathrm{e}1$ & $1.2\mathrm{e}2$ & $35.1$ & $71.2$ & $0.01$ & $0.04$ & $7.3$ & $17.2$ & $0.01$ & $0.02$ & $3.4$ & $24.9$ & $0.07$ & $0.08$ & $\mathbf{1.4}$ & $5.4$ & $0.07$ & $0.08$ \\
-                  & $15$ & $1.9\mathrm{e}2$ & $4.7\mathrm{e}2$ & $24.8$ & $48.1$ & $0.01$ & $0.02$ & $6.8$ & $16.9$ & $0.01$ & $0.02$ & $2.1$ & $8.5$ & $0.19$ & $0.20$ & $\mathbf{1.0}$ & $4.7$ & $0.18$ & $0.22$ \\
-                  & $20$ & $5.6\mathrm{e}2$ & $1.9\mathrm{e}3$ & $33.5$ & $58.3$ & $0.01$ & $0.03$ & $6.2$ & $19.9$ & $0.01$ & $0.02$ & $2.7$ & $11.7$ & $0.38$ & $0.41$ & $\mathbf{0.3}$ & $2.4$ & $0.39$ & $0.41$ \\
-                  & $25$ & $1.5\mathrm{e}3$ & $5.7\mathrm{e}3$ & $35.0$ & $76.4$ & $0.01$ & $0.02$ & $5.6$ & $21.5$ & $0.01$ & $0.02$ & $3.7$ & $17.5$ & $0.70$ & $0.74$ & $\mathbf{0.1}$ & $0.8$ & $0.69$ & $0.75$ \\
-                  & $30$ & $2.8\mathrm{e}3$ & $1.0\mathrm{e}4$ & $35.5$ & $78.2$ & $0.01$ & $0.03$ & $5.6$ & $14.9$ & $0.01$ & $0.03$ & $3.9$ & $10.8$ & $1.13$ & $1.21$ & $\mathbf{0.5}$ & $3.4$ & $1.13$ & $1.18$ \\
-                  & $35$ & $8.4\mathrm{e}3$ & $3.6\mathrm{e}4$ & $43.1$ & $68.8$ & $0.01$ & $0.02$ & $5.7$ & $12.2$ & $0.01$ & $0.02$ & $3.2$ & $13.8$ & $1.76$ & $1.83$ & $\mathbf{0.6}$ & $4.9$ & $1.75$ & $1.89$ \\
-                  & $40$ & $2.1\mathrm{e}4$ & $1.2\mathrm{e}5$ & $40.1$ & $62.7$ & $0.01$ & $0.02$ & $4.9$ & $10.6$ & $0.02$ & $0.03$ & $2.4$ & $6.2$ & $2.53$ & $2.61$ & $\mathbf{0.3}$ & $1.4$ & $2.53$ & $2.60$ \\
-                  & $45$ & $3.1\mathrm{e}4$ & $2.5\mathrm{e}5$ & $47.0$ & $80.4$ & $0.02$ & $0.03$ & $6.0$ & $19.0$ & $0.02$ & $0.04$ & $3.7$ & $10.3$ & $3.54$ & $3.69$ & $\mathbf{0.3}$ & $1.6$ & $3.56$ & $3.91$ \\
-                  & $50$ & $8.4\mathrm{e}4$ & $5.1\mathrm{e}5$ & $43.4$ & $65.7$ & $0.02$ & $0.02$ & $4.5$ & $13.0$ & $0.02$ & $0.03$ & $3.6$ & $8.4$ & $4.77$ & $4.94$ & $\mathbf{0.4}$ & $1.8$ & $4.79$ & $4.99$ \\
-                  & $55$ & $1.1\mathrm{e}5$ & $5.2\mathrm{e}5$ & $43.3$ & $68.9$ & $0.02$ & $0.03$ & $4.7$ & $10.9$ & $0.03$ & $0.05$ & $3.1$ & $11.9$ & $6.24$ & $6.37$ & $\mathbf{0.1}$ & $0.9$ & $6.24$ & $6.55$ \\
-                \midrule
-                \multirow{10}{*}{$80$} & $10$ & $5.1\mathrm{e}1$ & $1.0\mathrm{e}2$ & $25.3$ & $75.7$ & $0.01$ & $0.02$ & $8.1$ & $17.5$ & $0.01$ & $0.02$ & $0.8$ & $5.7$ & $0.07$ & $0.08$ & $\mathbf{0.6}$ & $5.0$ & $0.07$ & $0.17$ \\
-                  & $15$ & $2.9\mathrm{e}2$ & $1.8\mathrm{e}3$ & $35.9$ & $68.6$ & $0.01$ & $0.09$ & $7.7$ & $19.7$ & $0.01$ & $0.02$ & $2.4$ & $14.5$ & $0.19$ & $0.21$ & $\mathbf{1.0}$ & $5.4$ & $0.18$ & $0.22$ \\
-                  & $20$ & $4.5\mathrm{e}2$ & $1.8\mathrm{e}3$ & $33.9$ & $55.8$ & $0.01$ & $0.01$ & $4.5$ & $11.8$ & $0.01$ & $0.03$ & $2.6$ & $9.6$ & $0.38$ & $0.41$ & $\mathbf{0.2}$ & $1.9$ & $0.39$ & $0.42$ \\
-                  & $25$ & $1.6\mathrm{e}3$ & $4.6\mathrm{e}3$ & $31.4$ & $64.8$ & $0.01$ & $0.04$ & $4.7$ & $16.2$ & $0.01$ & $0.02$ & $2.1$ & $7.9$ & $0.70$ & $0.74$ & $\mathbf{0.5}$ & $3.5$ & $0.73$ & $0.96$ \\
-                  & $30$ & $3.2\mathrm{e}3$ & $9.5\mathrm{e}3$ & $41.6$ & $69.1$ & $0.01$ & $0.02$ & $5.6$ & $11.7$ & $0.02$ & $0.03$ & $2.6$ & $13.6$ & $1.15$ & $1.21$ & $\mathbf{0.7}$ & $3.5$ & $1.13$ & $1.19$ \\
-                  & $35$ & $8.7\mathrm{e}3$ & $4.1\mathrm{e}4$ & $38.9$ & $64.8$ & $0.01$ & $0.02$ & $7.0$ & $18.1$ & $0.02$ & $0.03$ & $4.3$ & $7.9$ & $1.75$ & $1.84$ & $\mathbf{0.5}$ & $2.9$ & $1.75$ & $1.97$ \\
-                  & $40$ & $2.4\mathrm{e}4$ & $1.5\mathrm{e}5$ & $39.2$ & $69.1$ & $0.01$ & $0.02$ & $6.3$ & $20.8$ & $0.02$ & $0.03$ & $2.4$ & $7.6$ & $2.53$ & $2.62$ & $\mathbf{0.2}$ & $1.4$ & $2.54$ & $2.68$ \\
-                  & $45$ & $6.8\mathrm{e}4$ & $3.8\mathrm{e}5$ & $40.7$ & $64.6$ & $0.02$ & $0.03$ & $4.8$ & $12.3$ & $0.02$ & $0.02$ & $2.8$ & $11.9$ & $3.51$ & $3.70$ & $\mathbf{0.3}$ & $2.6$ & $3.57$ & $3.81$ \\
-                  & $50$ & $7.7\mathrm{e}4$ & $4.8\mathrm{e}5$ & $42.5$ & $70.4$ & $0.02$ & $0.04$ & $6.2$ & $12.4$ & $0.02$ & $0.03$ & $3.8$ & $11.1$ & $4.73$ & $4.84$ & $\mathbf{0.3}$ & $2.0$ & $4.89$ & $6.17$ \\
-                  & $55$ & $1.4\mathrm{e}5$ & $4.7\mathrm{e}5$ & $42.4$ & $62.1$ & $0.02$ & $0.02$ & $5.0$ & $11.4$ & $0.02$ & $0.04$ & $5.0$ & $16.2$ & $6.22$ & $6.55$ & $\mathbf{0.1}$ & $1.2$ & $6.20$ & $6.53$ \\
-                \bottomrule
-            \end{tabular}
-            \par\vspace{2pt}
-        \end{table}
-
         
 
         \begin{figure}[H]
             \centering
             \begin{tikzpicture}
                 \begin{axis}[
-                    width=0.92\textwidth, height=5.4cm,
+                    width=0.80\textwidth, height=4.2cm,
                     xlabel={instance size $n$}, ylabel={mean gap (\%)},
                     xtick={10,15,20,25,30,35,40,45,50,55}, xticklabels={10,15,20,25,30,35,40,45,50,55},
                     ymode=log, ymin=0.05, ymax=60,
@@ -1397,7 +1364,7 @@
                     \addplot[nehred] coordinates {(10,3.44) (15,2.15) (20,2.68) (25,3.68) (30,3.85) (35,3.18) (40,2.36) (45,3.71) (50,3.56) (55,3.07)};
                     \addlegendentry{NEH $[1{,}40]$}
                     \addplot[gagreen] coordinates {(10,1.39) (15,0.96) (20,0.30) (25,0.12) (30,0.48) (35,0.58) (40,0.28) (45,0.28) (50,0.36) (55,0.08)};
-                    \addlegendentry{WNEH $[1{,}40]$}
+                    \addlegendentry{LW-NEH $[1{,}40]$}
                     \addplot[johnviolet] coordinates {(10,35.07) (15,24.77) (20,33.50) (25,34.97) (30,35.49) (35,43.12) (40,40.12) (45,47.05) (50,43.37) (55,43.28)};
                     \addlegendentry{WSPT $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(10,8.06) (15,7.66) (20,4.54) (25,4.72) (30,5.58) (35,7.02) (40,6.33) (45,4.81) (50,6.21) (55,5.00)};
@@ -1405,62 +1372,20 @@
                     \addplot[nehred, dashed] coordinates {(10,0.84) (15,2.36) (20,2.59) (25,2.13) (30,2.60) (35,4.29) (40,2.40) (45,2.76) (50,3.78) (55,4.99)};
                     \addlegendentry{NEH $[1{,}80]$}
                     \addplot[gagreen, dashed] coordinates {(10,0.63) (15,1.04) (20,0.17) (25,0.51) (30,0.68) (35,0.45) (40,0.17) (45,0.27) (50,0.31) (55,0.15)};
-                    \addlegendentry{WNEH $[1{,}80]$}
+                    \addlegendentry{LW-NEH $[1{,}80]$}
                     \addplot[johnviolet, dashed] coordinates {(10,25.27) (15,35.94) (20,33.92) (25,31.39) (30,41.59) (35,38.93) (40,39.20) (45,40.68) (50,42.54) (55,42.41)};
                     \addlegendentry{WSPT $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
-            \caption{Small scale, weights $\in\{1,\ldots,30\}$.}
+            \caption{Small-scale, $w_j \sim UD[1, 30]$.}
             \label{fig:gap-small}
         \end{figure}
-
-        \begin{table}[H]
-            \resultstable
-            \setlength{\tabcolsep}{3.18pt}
-            \caption{Small scale, weights $\in\{1,\ldots,100\}$}
-            \label{tab:results-small100-40}
-            \label{tab:results-small100-80}
-            \scriptsize
-            \begin{tabular}{@{}l @{\hspace{9.2pt}} c @{\hspace{11pt}} r @{\hspace{5pt}} r @{\hspace{17pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r@{}}
-                \toprule
-                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{2}{c}{\hspace*{-15pt}MILP} & \multicolumn{4}{c}{\hspace*{-15pt}WSPT} & \multicolumn{4}{c}{\hspace*{-15pt}LW} & \multicolumn{4}{c}{\hspace*{-15pt}NEH} & \multicolumn{4}{c}{WNEH} \\
-                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{17pt}){5-8}\cmidrule(l{2pt}r{17pt}){9-12}\cmidrule(l{2pt}r{17pt}){13-16}\cmidrule(l{2pt}r{2pt}){17-20}
-                & & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
-                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{2pt}){5-6}\cmidrule(l{2pt}r{17pt}){7-8}\cmidrule(l{2pt}r{2pt}){9-10}\cmidrule(l{2pt}r{17pt}){11-12}\cmidrule(l{2pt}r{2pt}){13-14}\cmidrule(l{2pt}r{17pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}\cmidrule(l{2pt}r{2pt}){19-20}
-                & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
-                \multirow{10}{*}{$40$} & $10$ & $7.0\mathrm{e}1$ & $1.4\mathrm{e}2$ & $37.0$ & $94.0$ & $0.01$ & $0.01$ & $6.5$ & $23.9$ & $0.01$ & $0.02$ & $1.1$ & $9.0$ & $0.07$ & $0.08$ & $\mathbf{1.0}$ & $6.5$ & $0.07$ & $0.08$ \\
-                  & $15$ & $2.0\mathrm{e}2$ & $4.4\mathrm{e}2$ & $36.7$ & $69.6$ & $0.01$ & $0.02$ & $6.8$ & $29.3$ & $0.01$ & $0.02$ & $2.7$ & $22.9$ & $0.19$ & $0.22$ & $\mathbf{0.8}$ & $5.8$ & $0.18$ & $0.22$ \\
-                  & $20$ & $3.8\mathrm{e}2$ & $6.2\mathrm{e}2$ & $32.2$ & $62.7$ & $0.01$ & $0.03$ & $4.7$ & $19.8$ & $0.01$ & $0.02$ & $2.6$ & $11.0$ & $0.39$ & $0.49$ & $\mathbf{0.3}$ & $2.5$ & $0.38$ & $0.44$ \\
-                  & $25$ & $1.3\mathrm{e}3$ & $2.9\mathrm{e}3$ & $37.7$ & $64.8$ & $0.01$ & $0.03$ & $6.6$ & $16.7$ & $0.01$ & $0.02$ & $2.4$ & $9.2$ & $0.71$ & $0.75$ & $\mathbf{0.3}$ & $1.7$ & $0.70$ & $0.83$ \\
-                  & $30$ & $4.6\mathrm{e}3$ & $1.9\mathrm{e}4$ & $39.3$ & $53.9$ & $0.01$ & $0.03$ & $6.7$ & $13.0$ & $0.01$ & $0.02$ & $2.4$ & $7.5$ & $1.15$ & $1.21$ & $\mathbf{0.1}$ & $1.0$ & $1.15$ & $1.23$ \\
-                  & $35$ & $1.1\mathrm{e}4$ & $5.4\mathrm{e}4$ & $40.6$ & $77.3$ & $0.02$ & $0.03$ & $5.4$ & $14.5$ & $0.02$ & $0.03$ & $3.0$ & $10.9$ & $1.74$ & $1.81$ & $\mathbf{0.2}$ & $1.2$ & $1.74$ & $1.79$ \\
-                  & $40$ & $2.2\mathrm{e}4$ & $1.1\mathrm{e}5$ & $43.6$ & $72.4$ & $0.01$ & $0.01$ & $5.4$ & $15.8$ & $0.02$ & $0.03$ & $3.4$ & $10.4$ & $2.57$ & $2.75$ & $\mathbf{0.8}$ & $4.7$ & $2.52$ & $2.66$ \\
-                  & $45$ & $3.5\mathrm{e}4$ & $2.1\mathrm{e}5$ & $41.5$ & $56.1$ & $0.01$ & $0.02$ & $4.9$ & $12.9$ & $0.02$ & $0.04$ & $3.5$ & $11.9$ & $3.55$ & $3.81$ & $\mathbf{0.4}$ & $2.2$ & $3.50$ & $3.67$ \\
-                  & $50$ & $8.2\mathrm{e}4$ & $3.9\mathrm{e}5$ & $46.4$ & $61.4$ & $0.02$ & $0.03$ & $4.8$ & $14.9$ & $0.02$ & $0.03$ & $4.1$ & $10.0$ & $4.75$ & $4.90$ & $\mathbf{0.3}$ & $1.9$ & $4.83$ & $5.17$ \\
-                  & $55$ & $1.1\mathrm{e}5$ & $4.1\mathrm{e}5$ & $46.4$ & $64.6$ & $0.02$ & $0.04$ & $4.5$ & $14.9$ & $0.02$ & $0.03$ & $3.1$ & $6.9$ & $6.26$ & $6.44$ & $\mathbf{0.3}$ & $2.0$ & $6.21$ & $6.42$ \\
-                \midrule
-                \multirow{10}{*}{$80$} & $10$ & $7.9\mathrm{e}1$ & $1.4\mathrm{e}2$ & $36.7$ & $61.7$ & $0.01$ & $0.01$ & $9.1$ & $25.1$ & $0.01$ & $0.02$ & $2.2$ & $10.2$ & $0.07$ & $0.09$ & $\mathbf{0.6}$ & $2.8$ & $0.07$ & $0.08$ \\
-                  & $15$ & $2.5\mathrm{e}2$ & $6.4\mathrm{e}2$ & $37.0$ & $83.4$ & $0.01$ & $0.04$ & $7.1$ & $15.5$ & $0.01$ & $0.02$ & $1.8$ & $13.7$ & $0.20$ & $0.25$ & $\mathbf{0.5}$ & $5.6$ & $0.18$ & $0.22$ \\
-                  & $20$ & $4.9\mathrm{e}2$ & $8.1\mathrm{e}2$ & $35.3$ & $63.7$ & $0.01$ & $0.03$ & $4.9$ & $19.6$ & $0.01$ & $0.02$ & $1.6$ & $11.4$ & $0.39$ & $0.43$ & $\mathbf{0.1}$ & $1.1$ & $0.38$ & $0.41$ \\
-                  & $25$ & $2.3\mathrm{e}3$ & $9.6\mathrm{e}3$ & $45.1$ & $81.4$ & $0.01$ & $0.02$ & $7.2$ & $18.6$ & $0.01$ & $0.03$ & $3.1$ & $10.3$ & $0.70$ & $0.75$ & $\mathbf{0.4}$ & $3.8$ & $0.70$ & $0.82$ \\
-                  & $30$ & $3.2\mathrm{e}3$ & $1.0\mathrm{e}4$ & $33.8$ & $66.1$ & $0.01$ & $0.02$ & $6.1$ & $23.5$ & $0.01$ & $0.03$ & $2.6$ & $11.6$ & $1.14$ & $1.19$ & $\mathbf{0.8}$ & $4.1$ & $1.13$ & $1.21$ \\
-                  & $35$ & $8.1\mathrm{e}3$ & $3.0\mathrm{e}4$ & $42.0$ & $81.4$ & $0.01$ & $0.02$ & $5.0$ & $11.0$ & $0.02$ & $0.03$ & $2.7$ & $6.5$ & $1.76$ & $1.80$ & $\mathbf{0.4}$ & $2.3$ & $1.75$ & $1.86$ \\
-                  & $40$ & $4.0\mathrm{e}4$ & $6.0\mathrm{e}5$ & $45.3$ & $74.3$ & $0.01$ & $0.03$ & $4.9$ & $14.6$ & $0.02$ & $0.03$ & $4.3$ & $10.4$ & $2.53$ & $2.62$ & $\mathbf{0.3}$ & $1.2$ & $2.52$ & $2.73$ \\
-                  & $45$ & $3.7\mathrm{e}4$ & $2.4\mathrm{e}5$ & $40.5$ & $58.8$ & $0.01$ & $0.02$ & $5.3$ & $13.7$ & $0.02$ & $0.04$ & $4.2$ & $12.2$ & $3.53$ & $3.64$ & $\mathbf{0.3}$ & $1.4$ & $3.51$ & $3.63$ \\
-                  & $50$ & $5.0\mathrm{e}4$ & $1.8\mathrm{e}5$ & $42.9$ & $79.4$ & $0.02$ & $0.02$ & $5.7$ & $25.7$ & $0.02$ & $0.04$ & $5.2$ & $11.8$ & $4.78$ & $5.01$ & $\mathbf{0.2}$ & $0.9$ & $4.80$ & $5.04$ \\
-                  & $55$ & $1.1\mathrm{e}5$ & $4.8\mathrm{e}5$ & $41.9$ & $66.4$ & $0.02$ & $0.03$ & $3.8$ & $9.6$ & $0.02$ & $0.03$ & $3.4$ & $6.6$ & $6.26$ & $6.49$ & $\mathbf{0.2}$ & $1.2$ & $6.20$ & $6.38$ \\
-                \bottomrule
-            \end{tabular}
-            \par\vspace{2pt}
-        \end{table}
-
         
-
         \begin{figure}[H]
             \centering
             \begin{tikzpicture}
                 \begin{axis}[
-                    width=0.92\textwidth, height=5.4cm,
+                    width=0.80\textwidth, height=4.2cm,
                     xlabel={instance size $n$}, ylabel={mean gap (\%)},
                     xtick={10,15,20,25,30,35,40,45,50,55}, xticklabels={10,15,20,25,30,35,40,45,50,55},
                     ymode=log, ymin=0.05, ymax=60,
@@ -1476,7 +1401,7 @@
                     \addplot[nehred] coordinates {(10,1.11) (15,2.65) (20,2.58) (25,2.37) (30,2.41) (35,3.01) (40,3.37) (45,3.47) (50,4.12) (55,3.06)};
                     \addlegendentry{NEH $[1{,}40]$}
                     \addplot[gagreen] coordinates {(10,0.95) (15,0.76) (20,0.34) (25,0.33) (30,0.11) (35,0.24) (40,0.76) (45,0.40) (50,0.33) (55,0.27)};
-                    \addlegendentry{WNEH $[1{,}40]$}
+                    \addlegendentry{LW-NEH $[1{,}40]$}
                     \addplot[johnviolet] coordinates {(10,37.03) (15,36.74) (20,32.15) (25,37.72) (30,39.28) (35,40.61) (40,43.60) (45,41.46) (50,46.40) (55,46.44)};
                     \addlegendentry{WSPT $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(10,9.10) (15,7.10) (20,4.94) (25,7.22) (30,6.07) (35,4.99) (40,4.92) (45,5.34) (50,5.73) (55,3.79)};
@@ -1484,74 +1409,103 @@
                     \addplot[nehred, dashed] coordinates {(10,2.21) (15,1.80) (20,1.55) (25,3.08) (30,2.56) (35,2.72) (40,4.27) (45,4.15) (50,5.20) (55,3.39)};
                     \addlegendentry{NEH $[1{,}80]$}
                     \addplot[gagreen, dashed] coordinates {(10,0.57) (15,0.49) (20,0.08) (25,0.43) (30,0.75) (35,0.39) (40,0.30) (45,0.33) (50,0.15) (55,0.22)};
-                    \addlegendentry{WNEH $[1{,}80]$}
+                    \addlegendentry{LW-NEH $[1{,}80]$}
                     \addplot[johnviolet, dashed] coordinates {(10,36.66) (15,36.95) (20,35.25) (25,45.08) (30,33.84) (35,41.97) (40,45.34) (45,40.50) (50,42.87) (55,41.89)};
                     \addlegendentry{WSPT $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
-            \caption{Small scale, weights $\in\{1,\ldots,100\}$.}
+            \caption{Small-scale, $w_j \sim UD[1, 100]$.}
             \label{fig:gap-small-k100}
         \end{figure}
 
-                \begin{table}[H]
+        \begin{table}[H]
             \resultstable
-            \setlength{\tabcolsep}{2.75pt}
-            \caption{Large scale, weights $\in\{1,\ldots,30\}$}
-            \label{tab:results-large-40}
-            \label{tab:results-large-80}
+            \setlength{\tabcolsep}{3.18pt}
+            \caption{Small-scale, $w_j \sim UD[1, 30]$}
+            \label{tab:results-small-40}
+            \label{tab:results-small-80}
             \scriptsize
-            \begin{tabular}{@{}l @{\hspace{8.3pt}} c @{\hspace{10pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{20.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r@{}}
+            \begin{tabular}{@{}l @{\hspace{9.2pt}} c @{\hspace{11pt}} r @{\hspace{5pt}} r @{\hspace{17pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r@{}}
                 \toprule
-                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{4}{c}{\hspace*{-16pt}WSPT} & \multicolumn{4}{c}{\hspace*{-16pt}LW} & \multicolumn{4}{c}{\hspace*{-16pt}NEH} & \multicolumn{4}{c}{WNEH} \\
-                \cmidrule(l{2pt}r{18pt}){3-6}\cmidrule(l{2pt}r{18pt}){7-10}\cmidrule(l{2pt}r{18pt}){11-14}\cmidrule(l{2pt}r{2pt}){15-18}
-                & & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
-                \cmidrule(l{2pt}r{2pt}){3-4}\cmidrule(l{2pt}r{18pt}){5-6}\cmidrule(l{2pt}r{2pt}){7-8}\cmidrule(l{2pt}r{18pt}){9-10}\cmidrule(l{2pt}r{2pt}){11-12}\cmidrule(l{2pt}r{18pt}){13-14}\cmidrule(l{2pt}r{2pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}
-                & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
-                \multirow{16}{*}{$40$} & $100$ & $43.9$ & $63.7$ & $0.02$ & $0.03$ & $4.4$ & $10.0$ & $0.03$ & $0.06$ & $5.2$ & $9.7$ & $37.33$ & $62.98$ & $\mathbf{0.4}$ & $1.4$ & $35.53$ & $44.46$ \\
-                  & $120$ & $42.0$ & $56.0$ & $0.03$ & $0.03$ & $3.5$ & $6.5$ & $0.05$ & $0.11$ & $4.8$ & $10.0$ & $60.84$ & $63.22$ & $\mathbf{0.4}$ & $1.6$ & $62.74$ & $106.68$ \\
-                  & $140$ & $45.5$ & $59.5$ & $0.03$ & $0.04$ & $3.0$ & $6.6$ & $0.06$ & $0.12$ & $5.3$ & $8.5$ & $96.58$ & $103.16$ & $\mathbf{0.5}$ & $2.9$ & $93.48$ & $102.56$ \\
-                  & $160$ & $43.8$ & $61.5$ & $0.04$ & $0.07$ & $3.4$ & $7.5$ & $0.07$ & $0.13$ & $4.2$ & $7.4$ & $141.63$ & $147.32$ & $\mathbf{0.3}$ & $1.2$ & $141.41$ & $159.73$ \\
-                  & $180$ & $48.0$ & $65.0$ & $0.04$ & $0.05$ & $2.6$ & $7.8$ & $0.07$ & $0.10$ & $4.9$ & $7.6$ & $203.63$ & $215.09$ & $\mathbf{0.3}$ & $1.5$ & $198.12$ & $215.75$ \\
-                  & $200$ & $45.9$ & $62.0$ & $0.06$ & $0.10$ & $2.6$ & $5.6$ & $0.08$ & $0.12$ & $4.4$ & $7.6$ & $274.33$ & $288.69$ & $\mathbf{0.2}$ & $1.8$ & $274.24$ & $304.32$ \\
-                  & $220$ & $48.1$ & $68.8$ & $0.05$ & $0.06$ & $3.4$ & $8.6$ & $0.09$ & $0.11$ & $5.0$ & $8.2$ & $363.56$ & $376.30$ & $\mathbf{0.2}$ & $1.5$ & $356.53$ & $371.28$ \\
-                  & $240$ & $46.2$ & $63.4$ & $0.06$ & $0.11$ & $2.8$ & $5.9$ & $0.09$ & $0.11$ & $4.7$ & $7.3$ & $486.16$ & $507.59$ & $\mathbf{0.2}$ & $1.6$ & $459.60$ & $483.89$ \\
-                  & $260$ & $45.2$ & $58.4$ & $0.06$ & $0.13$ & $2.6$ & $6.0$ & $0.10$ & $0.15$ & $5.4$ & $8.7$ & $569.33$ & $583.78$ & $\mathbf{0.2}$ & $0.7$ & $591.59$ & $641.84$ \\
-                  & $280$ & $50.3$ & $64.2$ & $0.06$ & $0.09$ & $2.5$ & $7.8$ & $0.10$ & $0.12$ & $5.1$ & $7.7$ & $722.46$ & $738.61$ & $\mathbf{0.2}$ & $0.9$ & $770.44$ & $959.26$ \\
-                  & $300$ & $45.0$ & $68.4$ & $0.07$ & $0.09$ & $2.0$ & $4.9$ & $0.11$ & $0.18$ & $4.9$ & $8.6$ & $898.56$ & $912.26$ & $\mathbf{0.2}$ & $1.1$ & $953.19$ & $1123.45$ \\
-                  & $320$ & $45.7$ & $52.8$ & $0.07$ & $0.08$ & $3.0$ & $7.6$ & $0.11$ & $0.12$ & $4.4$ & $7.4$ & $1098.14$ & $1119.87$ & $\mathbf{0.1}$ & $0.9$ & $1130.96$ & $1169.49$ \\
-                  & $340$ & $46.1$ & $52.8$ & $0.08$ & $0.12$ & $1.5$ & $3.7$ & $0.13$ & $0.24$ & $4.7$ & $7.1$ & $1324.50$ & $1347.64$ & $\mathbf{0.2}$ & $0.6$ & $1386.47$ & $1471.90$ \\
-                  & $360$ & $46.1$ & $59.4$ & $0.08$ & $0.10$ & $2.2$ & $5.5$ & $0.13$ & $0.16$ & $4.7$ & $7.0$ & $1583.29$ & $1626.57$ & $\mathbf{0.2}$ & $1.8$ & $1632.41$ & $1652.88$ \\
-                  & $380$ & $45.9$ & $57.5$ & $0.09$ & $0.11$ & $2.3$ & $6.2$ & $0.14$ & $0.15$ & $4.5$ & $8.7$ & $1866.04$ & $1915.33$ & $\mathbf{0.1}$ & $0.7$ & $1935.69$ & $1986.96$ \\
-                  & $400$ & $46.3$ & $55.7$ & $0.09$ & $0.10$ & $2.0$ & $5.9$ & $0.15$ & $0.17$ & $3.9$ & $8.0$ & $2184.63$ & $2219.56$ & $\mathbf{0.2}$ & $1.3$ & $2259.43$ & $2292.71$ \\
+                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{2}{c}{\hspace*{-15pt}MILP} & \multicolumn{4}{c}{\hspace*{-15pt}WSPT} & \multicolumn{4}{c}{\hspace*{-15pt}LW} & \multicolumn{4}{c}{\hspace*{-15pt}NEH} & \multicolumn{4}{c}{LW-NEH} \\
+                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{17pt}){5-8}\cmidrule(l{2pt}r{17pt}){9-12}\cmidrule(l{2pt}r{17pt}){13-16}\cmidrule(l{2pt}r{2pt}){17-20}
+                & & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
+                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{2pt}){5-6}\cmidrule(l{2pt}r{17pt}){7-8}\cmidrule(l{2pt}r{2pt}){9-10}\cmidrule(l{2pt}r{17pt}){11-12}\cmidrule(l{2pt}r{2pt}){13-14}\cmidrule(l{2pt}r{17pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}\cmidrule(l{2pt}r{2pt}){19-20}
+                & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
+                \multirow{10}{*}{$40$} & $10$ & $7.0\mathrm{e}1$ & $1.2\mathrm{e}2$ & $35.1$ & $71.2$ & $0.01$ & $0.04$ & $7.3$ & $17.2$ & $0.01$ & $0.02$ & $3.4$ & $24.9$ & $0.07$ & $0.08$ & $\mathbf{1.4}$ & $5.4$ & $0.07$ & $0.08$ \\
+                & $15$ & $1.9\mathrm{e}2$ & $4.7\mathrm{e}2$ & $24.8$ & $48.1$ & $0.01$ & $0.02$ & $6.8$ & $16.9$ & $0.01$ & $0.02$ & $2.1$ & $8.5$ & $0.19$ & $0.20$ & $\mathbf{1.0}$ & $4.7$ & $0.18$ & $0.22$ \\
+                & $20$ & $5.6\mathrm{e}2$ & $1.9\mathrm{e}3$ & $33.5$ & $58.3$ & $0.01$ & $0.03$ & $6.2$ & $19.9$ & $0.01$ & $0.02$ & $2.7$ & $11.7$ & $0.38$ & $0.41$ & $\mathbf{0.3}$ & $2.4$ & $0.39$ & $0.41$ \\
+                & $25$ & $1.5\mathrm{e}3$ & $5.7\mathrm{e}3$ & $35.0$ & $76.4$ & $0.01$ & $0.02$ & $5.6$ & $21.5$ & $0.01$ & $0.02$ & $3.7$ & $17.5$ & $0.70$ & $0.74$ & $\mathbf{0.1}$ & $0.8$ & $0.69$ & $0.75$ \\
+                & $30$ & $2.8\mathrm{e}3$ & $1.0\mathrm{e}4$ & $35.5$ & $78.2$ & $0.01$ & $0.03$ & $5.6$ & $14.9$ & $0.01$ & $0.03$ & $3.9$ & $10.8$ & $1.13$ & $1.21$ & $\mathbf{0.5}$ & $3.4$ & $1.13$ & $1.18$ \\
+                & $35$ & $8.4\mathrm{e}3$ & $3.6\mathrm{e}4$ & $43.1$ & $68.8$ & $0.01$ & $0.02$ & $5.7$ & $12.2$ & $0.01$ & $0.02$ & $3.2$ & $13.8$ & $1.76$ & $1.83$ & $\mathbf{0.6}$ & $4.9$ & $1.75$ & $1.89$ \\
+                & $40$ & $2.1\mathrm{e}4$ & $1.2\mathrm{e}5$ & $40.1$ & $62.7$ & $0.01$ & $0.02$ & $4.9$ & $10.6$ & $0.02$ & $0.03$ & $2.4$ & $6.2$ & $2.53$ & $2.61$ & $\mathbf{0.3}$ & $1.4$ & $2.53$ & $2.60$ \\
+                & $45$ & $3.1\mathrm{e}4$ & $2.5\mathrm{e}5$ & $47.0$ & $80.4$ & $0.02$ & $0.03$ & $6.0$ & $19.0$ & $0.02$ & $0.04$ & $3.7$ & $10.3$ & $3.54$ & $3.69$ & $\mathbf{0.3}$ & $1.6$ & $3.56$ & $3.91$ \\
+                & $50$ & $8.4\mathrm{e}4$ & $5.1\mathrm{e}5$ & $43.4$ & $65.7$ & $0.02$ & $0.02$ & $4.5$ & $13.0$ & $0.02$ & $0.03$ & $3.6$ & $8.4$ & $4.77$ & $4.94$ & $\mathbf{0.4}$ & $1.8$ & $4.79$ & $4.99$ \\
+                & $55$ & $1.1\mathrm{e}5$ & $5.2\mathrm{e}5$ & $43.3$ & $68.9$ & $0.02$ & $0.03$ & $4.7$ & $10.9$ & $0.03$ & $0.05$ & $3.1$ & $11.9$ & $6.24$ & $6.37$ & $\mathbf{0.1}$ & $0.9$ & $6.24$ & $6.55$ \\
                 \midrule
-                \multirow{16}{*}{$80$} & $100$ & $39.0$ & $52.8$ & $0.02$ & $0.02$ & $3.6$ & $8.9$ & $0.04$ & $0.13$ & $4.6$ & $10.8$ & $36.30$ & $41.24$ & $\mathbf{0.4}$ & $1.8$ & $35.07$ & $35.91$ \\
-                  & $120$ & $44.7$ & $66.7$ & $0.03$ & $0.03$ & $4.4$ & $12.9$ & $0.04$ & $0.07$ & $5.4$ & $9.3$ & $60.92$ & $62.12$ & $\mathbf{0.7}$ & $3.7$ & $59.48$ & $60.10$ \\
-                  & $140$ & $43.9$ & $57.4$ & $0.03$ & $0.05$ & $3.5$ & $10.7$ & $0.05$ & $0.09$ & $4.4$ & $7.7$ & $96.07$ & $99.49$ & $\mathbf{0.4}$ & $2.0$ & $94.91$ & $114.54$ \\
-                  & $160$ & $46.1$ & $62.7$ & $0.04$ & $0.04$ & $3.2$ & $11.4$ & $0.07$ & $0.11$ & $5.8$ & $9.9$ & $142.14$ & $150.90$ & $\mathbf{0.3}$ & $1.3$ & $140.19$ & $166.02$ \\
-                  & $180$ & $48.9$ & $65.3$ & $0.05$ & $0.07$ & $3.0$ & $7.3$ & $0.07$ & $0.10$ & $5.3$ & $9.0$ & $208.45$ & $249.85$ & $\mathbf{0.3}$ & $1.2$ & $196.45$ & $234.67$ \\
-                  & $200$ & $45.3$ & $59.9$ & $0.05$ & $0.09$ & $2.7$ & $8.6$ & $0.09$ & $0.25$ & $4.7$ & $7.2$ & $275.06$ & $288.19$ & $\mathbf{0.2}$ & $1.4$ & $273.64$ & $303.52$ \\
-                  & $220$ & $45.9$ & $56.4$ & $0.06$ & $0.09$ & $2.9$ & $8.0$ & $0.08$ & $0.11$ & $4.8$ & $8.7$ & $375.47$ & $396.86$ & $\mathbf{0.3}$ & $1.7$ & $358.54$ & $391.33$ \\
-                  & $240$ & $47.5$ & $58.2$ & $0.06$ & $0.10$ & $2.9$ & $6.4$ & $0.09$ & $0.12$ & $6.0$ & $8.9$ & $454.65$ & $479.76$ & $\mathbf{0.2}$ & $1.2$ & $458.24$ & $478.97$ \\
-                  & $260$ & $44.7$ & $56.4$ & $0.06$ & $0.07$ & $1.8$ & $5.3$ & $0.09$ & $0.11$ & $5.2$ & $9.3$ & $570.83$ & $581.84$ & $\mathbf{0.2}$ & $0.8$ & $590.28$ & $743.65$ \\
-                  & $280$ & $46.9$ & $54.1$ & $0.06$ & $0.08$ & $2.3$ & $4.8$ & $0.10$ & $0.13$ & $5.5$ & $9.2$ & $721.61$ & $730.91$ & $\mathbf{0.1}$ & $0.6$ & $762.31$ & $825.95$ \\
-                  & $300$ & $49.2$ & $60.0$ & $0.07$ & $0.08$ & $2.8$ & $6.3$ & $0.10$ & $0.12$ & $5.4$ & $7.5$ & $898.43$ & $912.53$ & $\mathbf{0.2}$ & $1.4$ & $922.22$ & $939.90$ \\
-                  & $320$ & $46.7$ & $59.7$ & $0.07$ & $0.09$ & $1.9$ & $4.7$ & $0.12$ & $0.23$ & $5.7$ & $8.5$ & $1096.74$ & $1121.29$ & $\mathbf{0.1}$ & $0.3$ & $1137.85$ & $1225.32$ \\
-                  & $340$ & $45.7$ & $53.2$ & $0.08$ & $0.14$ & $1.4$ & $3.0$ & $0.12$ & $0.13$ & $5.6$ & $8.6$ & $1325.63$ & $1356.45$ & $\mathbf{0.2}$ & $1.1$ & $1381.62$ & $1465.03$ \\
-                  & $360$ & $46.8$ & $57.7$ & $0.08$ & $0.10$ & $1.7$ & $3.2$ & $0.13$ & $0.15$ & $5.8$ & $8.2$ & $1584.52$ & $1630.25$ & $\mathbf{0.1}$ & $1.0$ & $1641.02$ & $1673.77$ \\
-                  & $380$ & $48.2$ & $60.8$ & $0.09$ & $0.10$ & $1.8$ & $4.0$ & $0.14$ & $0.16$ & $5.9$ & $9.1$ & $1870.61$ & $1942.85$ & $\mathbf{0.1}$ & $0.6$ & $1927.77$ & $1963.76$ \\
-                  & $400$ & $47.4$ & $59.9$ & $0.09$ & $0.12$ & $1.7$ & $4.6$ & $0.15$ & $0.21$ & $5.8$ & $9.1$ & $2192.45$ & $2259.13$ & $\mathbf{0.2}$ & $1.2$ & $2275.49$ & $2307.69$ \\
+                \multirow{10}{*}{$80$} & $10$ & $5.1\mathrm{e}1$ & $1.0\mathrm{e}2$ & $25.3$ & $75.7$ & $0.01$ & $0.02$ & $8.1$ & $17.5$ & $0.01$ & $0.02$ & $0.8$ & $5.7$ & $0.07$ & $0.08$ & $\mathbf{0.6}$ & $5.0$ & $0.07$ & $0.17$ \\
+                & $15$ & $2.9\mathrm{e}2$ & $1.8\mathrm{e}3$ & $35.9$ & $68.6$ & $0.01$ & $0.09$ & $7.7$ & $19.7$ & $0.01$ & $0.02$ & $2.4$ & $14.5$ & $0.19$ & $0.21$ & $\mathbf{1.0}$ & $5.4$ & $0.18$ & $0.22$ \\
+                & $20$ & $4.5\mathrm{e}2$ & $1.8\mathrm{e}3$ & $33.9$ & $55.8$ & $0.01$ & $0.01$ & $4.5$ & $11.8$ & $0.01$ & $0.03$ & $2.6$ & $9.6$ & $0.38$ & $0.41$ & $\mathbf{0.2}$ & $1.9$ & $0.39$ & $0.42$ \\
+                & $25$ & $1.6\mathrm{e}3$ & $4.6\mathrm{e}3$ & $31.4$ & $64.8$ & $0.01$ & $0.04$ & $4.7$ & $16.2$ & $0.01$ & $0.02$ & $2.1$ & $7.9$ & $0.70$ & $0.74$ & $\mathbf{0.5}$ & $3.5$ & $0.73$ & $0.96$ \\
+                & $30$ & $3.2\mathrm{e}3$ & $9.5\mathrm{e}3$ & $41.6$ & $69.1$ & $0.01$ & $0.02$ & $5.6$ & $11.7$ & $0.02$ & $0.03$ & $2.6$ & $13.6$ & $1.15$ & $1.21$ & $\mathbf{0.7}$ & $3.5$ & $1.13$ & $1.19$ \\
+                & $35$ & $8.7\mathrm{e}3$ & $4.1\mathrm{e}4$ & $38.9$ & $64.8$ & $0.01$ & $0.02$ & $7.0$ & $18.1$ & $0.02$ & $0.03$ & $4.3$ & $7.9$ & $1.75$ & $1.84$ & $\mathbf{0.5}$ & $2.9$ & $1.75$ & $1.97$ \\
+                & $40$ & $2.4\mathrm{e}4$ & $1.5\mathrm{e}5$ & $39.2$ & $69.1$ & $0.01$ & $0.02$ & $6.3$ & $20.8$ & $0.02$ & $0.03$ & $2.4$ & $7.6$ & $2.53$ & $2.62$ & $\mathbf{0.2}$ & $1.4$ & $2.54$ & $2.68$ \\
+                & $45$ & $6.8\mathrm{e}4$ & $3.8\mathrm{e}5$ & $40.7$ & $64.6$ & $0.02$ & $0.03$ & $4.8$ & $12.3$ & $0.02$ & $0.02$ & $2.8$ & $11.9$ & $3.51$ & $3.70$ & $\mathbf{0.3}$ & $2.6$ & $3.57$ & $3.81$ \\
+                & $50$ & $7.7\mathrm{e}4$ & $4.8\mathrm{e}5$ & $42.5$ & $70.4$ & $0.02$ & $0.04$ & $6.2$ & $12.4$ & $0.02$ & $0.03$ & $3.8$ & $11.1$ & $4.73$ & $4.84$ & $\mathbf{0.3}$ & $2.0$ & $4.89$ & $6.17$ \\
+                & $55$ & $1.4\mathrm{e}5$ & $4.7\mathrm{e}5$ & $42.4$ & $62.1$ & $0.02$ & $0.02$ & $5.0$ & $11.4$ & $0.02$ & $0.04$ & $5.0$ & $16.2$ & $6.22$ & $6.55$ & $\mathbf{0.1}$ & $1.2$ & $6.20$ & $6.53$ \\
+                \bottomrule
+            \end{tabular}
+            \par\vspace{2pt}
+        \end{table}
+        
+        
+        \begin{table}[H]
+            \resultstable
+            \setlength{\tabcolsep}{3.18pt}
+            \caption{Small-scale, $w_j \sim UD[1, 100]$}
+            \label{tab:results-small100-40}
+            \label{tab:results-small100-80}
+            \scriptsize
+            \begin{tabular}{@{}l @{\hspace{9.2pt}} c @{\hspace{11pt}} r @{\hspace{5pt}} r @{\hspace{17pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r@{}}
+                \toprule
+                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{2}{c}{\hspace*{-15pt}MILP} & \multicolumn{4}{c}{\hspace*{-15pt}WSPT} & \multicolumn{4}{c}{\hspace*{-15pt}LW} & \multicolumn{4}{c}{\hspace*{-15pt}NEH} & \multicolumn{4}{c}{LW-NEH} \\
+                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{17pt}){5-8}\cmidrule(l{2pt}r{17pt}){9-12}\cmidrule(l{2pt}r{17pt}){13-16}\cmidrule(l{2pt}r{2pt}){17-20}
+                & & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
+                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{2pt}){5-6}\cmidrule(l{2pt}r{17pt}){7-8}\cmidrule(l{2pt}r{2pt}){9-10}\cmidrule(l{2pt}r{17pt}){11-12}\cmidrule(l{2pt}r{2pt}){13-14}\cmidrule(l{2pt}r{17pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}\cmidrule(l{2pt}r{2pt}){19-20}
+                & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
+                \multirow{10}{*}{$40$} & $10$ & $7.0\mathrm{e}1$ & $1.4\mathrm{e}2$ & $37.0$ & $94.0$ & $0.01$ & $0.01$ & $6.5$ & $23.9$ & $0.01$ & $0.02$ & $1.1$ & $9.0$ & $0.07$ & $0.08$ & $\mathbf{1.0}$ & $6.5$ & $0.07$ & $0.08$ \\
+                & $15$ & $2.0\mathrm{e}2$ & $4.4\mathrm{e}2$ & $36.7$ & $69.6$ & $0.01$ & $0.02$ & $6.8$ & $29.3$ & $0.01$ & $0.02$ & $2.7$ & $22.9$ & $0.19$ & $0.22$ & $\mathbf{0.8}$ & $5.8$ & $0.18$ & $0.22$ \\
+                & $20$ & $3.8\mathrm{e}2$ & $6.2\mathrm{e}2$ & $32.2$ & $62.7$ & $0.01$ & $0.03$ & $4.7$ & $19.8$ & $0.01$ & $0.02$ & $2.6$ & $11.0$ & $0.39$ & $0.49$ & $\mathbf{0.3}$ & $2.5$ & $0.38$ & $0.44$ \\
+                & $25$ & $1.3\mathrm{e}3$ & $2.9\mathrm{e}3$ & $37.7$ & $64.8$ & $0.01$ & $0.03$ & $6.6$ & $16.7$ & $0.01$ & $0.02$ & $2.4$ & $9.2$ & $0.71$ & $0.75$ & $\mathbf{0.3}$ & $1.7$ & $0.70$ & $0.83$ \\
+                & $30$ & $4.6\mathrm{e}3$ & $1.9\mathrm{e}4$ & $39.3$ & $53.9$ & $0.01$ & $0.03$ & $6.7$ & $13.0$ & $0.01$ & $0.02$ & $2.4$ & $7.5$ & $1.15$ & $1.21$ & $\mathbf{0.1}$ & $1.0$ & $1.15$ & $1.23$ \\
+                & $35$ & $1.1\mathrm{e}4$ & $5.4\mathrm{e}4$ & $40.6$ & $77.3$ & $0.02$ & $0.03$ & $5.4$ & $14.5$ & $0.02$ & $0.03$ & $3.0$ & $10.9$ & $1.74$ & $1.81$ & $\mathbf{0.2}$ & $1.2$ & $1.74$ & $1.79$ \\
+                & $40$ & $2.2\mathrm{e}4$ & $1.1\mathrm{e}5$ & $43.6$ & $72.4$ & $0.01$ & $0.01$ & $5.4$ & $15.8$ & $0.02$ & $0.03$ & $3.4$ & $10.4$ & $2.57$ & $2.75$ & $\mathbf{0.8}$ & $4.7$ & $2.52$ & $2.66$ \\
+                & $45$ & $3.5\mathrm{e}4$ & $2.1\mathrm{e}5$ & $41.5$ & $56.1$ & $0.01$ & $0.02$ & $4.9$ & $12.9$ & $0.02$ & $0.04$ & $3.5$ & $11.9$ & $3.55$ & $3.81$ & $\mathbf{0.4}$ & $2.2$ & $3.50$ & $3.67$ \\
+                & $50$ & $8.2\mathrm{e}4$ & $3.9\mathrm{e}5$ & $46.4$ & $61.4$ & $0.02$ & $0.03$ & $4.8$ & $14.9$ & $0.02$ & $0.03$ & $4.1$ & $10.0$ & $4.75$ & $4.90$ & $\mathbf{0.3}$ & $1.9$ & $4.83$ & $5.17$ \\
+                & $55$ & $1.1\mathrm{e}5$ & $4.1\mathrm{e}5$ & $46.4$ & $64.6$ & $0.02$ & $0.04$ & $4.5$ & $14.9$ & $0.02$ & $0.03$ & $3.1$ & $6.9$ & $6.26$ & $6.44$ & $\mathbf{0.3}$ & $2.0$ & $6.21$ & $6.42$ \\
+                \midrule
+                \multirow{10}{*}{$80$} & $10$ & $7.9\mathrm{e}1$ & $1.4\mathrm{e}2$ & $36.7$ & $61.7$ & $0.01$ & $0.01$ & $9.1$ & $25.1$ & $0.01$ & $0.02$ & $2.2$ & $10.2$ & $0.07$ & $0.09$ & $\mathbf{0.6}$ & $2.8$ & $0.07$ & $0.08$ \\
+                & $15$ & $2.5\mathrm{e}2$ & $6.4\mathrm{e}2$ & $37.0$ & $83.4$ & $0.01$ & $0.04$ & $7.1$ & $15.5$ & $0.01$ & $0.02$ & $1.8$ & $13.7$ & $0.20$ & $0.25$ & $\mathbf{0.5}$ & $5.6$ & $0.18$ & $0.22$ \\
+                & $20$ & $4.9\mathrm{e}2$ & $8.1\mathrm{e}2$ & $35.3$ & $63.7$ & $0.01$ & $0.03$ & $4.9$ & $19.6$ & $0.01$ & $0.02$ & $1.6$ & $11.4$ & $0.39$ & $0.43$ & $\mathbf{0.1}$ & $1.1$ & $0.38$ & $0.41$ \\
+                & $25$ & $2.3\mathrm{e}3$ & $9.6\mathrm{e}3$ & $45.1$ & $81.4$ & $0.01$ & $0.02$ & $7.2$ & $18.6$ & $0.01$ & $0.03$ & $3.1$ & $10.3$ & $0.70$ & $0.75$ & $\mathbf{0.4}$ & $3.8$ & $0.70$ & $0.82$ \\
+                & $30$ & $3.2\mathrm{e}3$ & $1.0\mathrm{e}4$ & $33.8$ & $66.1$ & $0.01$ & $0.02$ & $6.1$ & $23.5$ & $0.01$ & $0.03$ & $2.6$ & $11.6$ & $1.14$ & $1.19$ & $\mathbf{0.8}$ & $4.1$ & $1.13$ & $1.21$ \\
+                & $35$ & $8.1\mathrm{e}3$ & $3.0\mathrm{e}4$ & $42.0$ & $81.4$ & $0.01$ & $0.02$ & $5.0$ & $11.0$ & $0.02$ & $0.03$ & $2.7$ & $6.5$ & $1.76$ & $1.80$ & $\mathbf{0.4}$ & $2.3$ & $1.75$ & $1.86$ \\
+                & $40$ & $4.0\mathrm{e}4$ & $6.0\mathrm{e}5$ & $45.3$ & $74.3$ & $0.01$ & $0.03$ & $4.9$ & $14.6$ & $0.02$ & $0.03$ & $4.3$ & $10.4$ & $2.53$ & $2.62$ & $\mathbf{0.3}$ & $1.2$ & $2.52$ & $2.73$ \\
+                & $45$ & $3.7\mathrm{e}4$ & $2.4\mathrm{e}5$ & $40.5$ & $58.8$ & $0.01$ & $0.02$ & $5.3$ & $13.7$ & $0.02$ & $0.04$ & $4.2$ & $12.2$ & $3.53$ & $3.64$ & $\mathbf{0.3}$ & $1.4$ & $3.51$ & $3.63$ \\
+                & $50$ & $5.0\mathrm{e}4$ & $1.8\mathrm{e}5$ & $42.9$ & $79.4$ & $0.02$ & $0.02$ & $5.7$ & $25.7$ & $0.02$ & $0.04$ & $5.2$ & $11.8$ & $4.78$ & $5.01$ & $\mathbf{0.2}$ & $0.9$ & $4.80$ & $5.04$ \\
+                & $55$ & $1.1\mathrm{e}5$ & $4.8\mathrm{e}5$ & $41.9$ & $66.4$ & $0.02$ & $0.03$ & $3.8$ & $9.6$ & $0.02$ & $0.03$ & $3.4$ & $6.6$ & $6.26$ & $6.49$ & $\mathbf{0.2}$ & $1.2$ & $6.20$ & $6.38$ \\
                 \bottomrule
             \end{tabular}
             \par\vspace{2pt}
         \end{table}
 
         
-
+         
         \begin{figure}[H]
             \centering
             \begin{tikzpicture}
                 \begin{axis}[
-                    width=0.92\textwidth, height=5.4cm,
+                    width=0.80\textwidth, height=4.2cm,
                     xlabel={instance size $n$}, ylabel={mean gap (\%)},
                     xtick={100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400}, xticklabels={100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400},
                     ymode=log, ymin=0.05, ymax=60,
@@ -1567,7 +1521,7 @@
                     \addplot[nehred] coordinates {(100,5.17) (120,4.78) (140,5.27) (160,4.21) (180,4.86) (200,4.42) (220,4.97) (240,4.67) (260,5.38) (280,5.13) (300,4.94) (320,4.37) (340,4.69) (360,4.72) (380,4.52) (400,3.94)};
                     \addlegendentry{NEH $[1{,}40]$}
                     \addplot[gagreen] coordinates {(100,0.35) (120,0.40) (140,0.49) (160,0.30) (180,0.29) (200,0.25) (220,0.22) (240,0.21) (260,0.22) (280,0.19) (300,0.19) (320,0.11) (340,0.18) (360,0.18) (380,0.07) (400,0.24)};
-                    \addlegendentry{WNEH $[1{,}40]$}
+                    \addlegendentry{LW-NEH $[1{,}40]$}
                     \addplot[johnviolet] coordinates {(100,43.94) (120,41.98) (140,45.46) (160,43.85) (180,47.97) (200,45.89) (220,48.12) (240,46.19) (260,45.21) (280,50.31) (300,44.99) (320,45.69) (340,46.05) (360,46.13) (380,45.95) (400,46.31)};
                     \addlegendentry{WSPT $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(100,3.58) (120,4.39) (140,3.46) (160,3.18) (180,3.00) (200,2.68) (220,2.89) (240,2.94) (260,1.79) (280,2.31) (300,2.79) (320,1.86) (340,1.41) (360,1.74) (380,1.78) (400,1.67)};
@@ -1575,74 +1529,20 @@
                     \addplot[nehred, dashed] coordinates {(100,4.63) (120,5.37) (140,4.36) (160,5.83) (180,5.33) (200,4.67) (220,4.76) (240,6.00) (260,5.20) (280,5.53) (300,5.41) (320,5.72) (340,5.57) (360,5.78) (380,5.85) (400,5.79)};
                     \addlegendentry{NEH $[1{,}80]$}
                     \addplot[gagreen, dashed] coordinates {(100,0.42) (120,0.69) (140,0.35) (160,0.35) (180,0.25) (200,0.20) (220,0.35) (240,0.22) (260,0.21) (280,0.07) (300,0.21) (320,0.08) (340,0.16) (360,0.15) (380,0.12) (400,0.20)};
-                    \addlegendentry{WNEH $[1{,}80]$}
+                    \addlegendentry{LW-NEH $[1{,}80]$}
                     \addplot[johnviolet, dashed] coordinates {(100,39.01) (120,44.73) (140,43.89) (160,46.11) (180,48.89) (200,45.32) (220,45.91) (240,47.50) (260,44.73) (280,46.93) (300,49.23) (320,46.67) (340,45.73) (360,46.81) (380,48.24) (400,47.38)};
                     \addlegendentry{WSPT $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
-            \caption{Large scale, weights $\in\{1,\ldots,30\}$.}
+            \caption{Large-scale, $w_j \sim UD[1, 30]$.}
             \label{fig:gap-large}
         \end{figure}
-
-                \begin{table}[H]
-            \resultstable
-            \setlength{\tabcolsep}{2.75pt}
-            \caption{Large scale, weights $\in\{1,\ldots,100\}$}
-            \label{tab:results-large100-40}
-            \label{tab:results-large100-80}
-            \scriptsize
-            \begin{tabular}{@{}l @{\hspace{8.3pt}} c @{\hspace{10pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{20.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r@{}}
-                \toprule
-                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{4}{c}{\hspace*{-16pt}WSPT} & \multicolumn{4}{c}{\hspace*{-16pt}LW} & \multicolumn{4}{c}{\hspace*{-16pt}NEH} & \multicolumn{4}{c}{WNEH} \\
-                \cmidrule(l{2pt}r{18pt}){3-6}\cmidrule(l{2pt}r{18pt}){7-10}\cmidrule(l{2pt}r{18pt}){11-14}\cmidrule(l{2pt}r{2pt}){15-18}
-                & & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
-                \cmidrule(l{2pt}r{2pt}){3-4}\cmidrule(l{2pt}r{18pt}){5-6}\cmidrule(l{2pt}r{2pt}){7-8}\cmidrule(l{2pt}r{18pt}){9-10}\cmidrule(l{2pt}r{2pt}){11-12}\cmidrule(l{2pt}r{18pt}){13-14}\cmidrule(l{2pt}r{2pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}
-                & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
-                \multirow{16}{*}{$40$} & $100$ & $51.8$ & $70.6$ & $0.03$ & $0.07$ & $4.0$ & $10.6$ & $0.04$ & $0.10$ & $5.9$ & $9.6$ & $88.02$ & $137.79$ & $\mathbf{0.9}$ & $2.8$ & $35.84$ & $40.41$ \\
-                  & $120$ & $47.4$ & $74.3$ & $0.03$ & $0.03$ & $3.3$ & $11.6$ & $0.07$ & $0.18$ & $5.6$ & $9.6$ & $136.04$ & $168.44$ & $\mathbf{0.5}$ & $2.0$ & $60.69$ & $66.43$ \\
-                  & $140$ & $44.0$ & $67.9$ & $0.03$ & $0.04$ & $2.9$ & $8.8$ & $0.07$ & $0.30$ & $5.2$ & $9.1$ & $225.58$ & $287.27$ & $\mathbf{0.3}$ & $2.1$ & $94.95$ & $102.14$ \\
-                  & $160$ & $47.6$ & $60.5$ & $0.04$ & $0.05$ & $3.1$ & $5.7$ & $0.09$ & $0.23$ & $5.6$ & $8.0$ & $301.86$ & $425.50$ & $\mathbf{0.4}$ & $1.7$ & $142.00$ & $155.84$ \\
-                  & $180$ & $47.2$ & $65.9$ & $0.04$ & $0.05$ & $3.5$ & $7.6$ & $0.07$ & $0.19$ & $5.7$ & $9.4$ & $426.29$ & $609.24$ & $\mathbf{0.6}$ & $2.0$ & $199.21$ & $207.19$ \\
-                  & $200$ & $51.2$ & $69.6$ & $0.04$ & $0.07$ & $3.2$ & $8.7$ & $0.08$ & $0.14$ & $6.1$ & $10.6$ & $625.28$ & $839.26$ & $\mathbf{0.4}$ & $2.0$ & $271.37$ & $275.86$ \\
-                  & $220$ & $48.6$ & $61.2$ & $0.05$ & $0.07$ & $2.5$ & $6.2$ & $0.10$ & $0.15$ & $5.8$ & $9.0$ & $821.31$ & $961.05$ & $\mathbf{0.3}$ & $1.0$ & $359.15$ & $368.61$ \\
-                  & $240$ & $52.2$ & $69.1$ & $0.05$ & $0.07$ & $2.6$ & $7.5$ & $0.12$ & $0.20$ & $5.9$ & $8.8$ & $1016.96$ & $1259.41$ & $\mathbf{0.3}$ & $1.1$ & $464.09$ & $476.28$ \\
-                  & $260$ & $50.6$ & $64.7$ & $0.06$ & $0.08$ & $2.8$ & $5.0$ & $0.16$ & $0.31$ & $5.7$ & $7.9$ & $1288.40$ & $1559.81$ & $\mathbf{0.4}$ & $1.0$ & $591.17$ & $597.19$ \\
-                  & $280$ & $50.1$ & $61.2$ & $0.06$ & $0.08$ & $2.2$ & $4.2$ & $0.15$ & $0.35$ & $6.1$ & $8.9$ & $1878.63$ & $2648.13$ & $\mathbf{0.3}$ & $0.9$ & $746.37$ & $793.67$ \\
-                  & $300$ & $50.1$ & $58.3$ & $0.07$ & $0.08$ & $2.2$ & $4.9$ & $0.13$ & $0.26$ & $5.7$ & $8.6$ & $1766.21$ & $1827.78$ & $\mathbf{0.3}$ & $1.1$ & $927.52$ & $1003.91$ \\
-                  & $320$ & $49.6$ & $61.3$ & $0.07$ & $0.08$ & $1.9$ & $4.5$ & $0.17$ & $0.42$ & $5.1$ & $8.3$ & $2212.60$ & $2307.06$ & $\mathbf{0.3}$ & $1.2$ & $1164.09$ & $1221.47$ \\
-                  & $340$ & $49.7$ & $60.3$ & $0.08$ & $0.10$ & $1.6$ & $3.2$ & $0.16$ & $0.28$ & $5.8$ & $8.0$ & $2718.57$ & $2774.61$ & $\mathbf{0.1}$ & $0.3$ & $1342.44$ & $1373.60$ \\
-                  & $360$ & $48.5$ & $59.8$ & $0.08$ & $0.10$ & $1.9$ & $4.5$ & $0.16$ & $0.26$ & $5.7$ & $8.5$ & $3188.84$ & $3276.29$ & $\mathbf{0.2}$ & $0.6$ & $1676.73$ & $1912.52$ \\
-                  & $380$ & $52.2$ & $61.6$ & $0.09$ & $0.11$ & $1.7$ & $5.6$ & $0.17$ & $0.26$ & $5.5$ & $8.9$ & $3734.27$ & $3879.93$ & $\mathbf{0.1}$ & $0.6$ & $1918.42$ & $1988.23$ \\
-                  & $400$ & $47.5$ & $60.0$ & $0.10$ & $0.12$ & $1.6$ & $5.8$ & $0.17$ & $0.32$ & $5.3$ & $7.8$ & $4267.92$ & $4423.39$ & $\mathbf{0.1}$ & $0.5$ & $2226.77$ & $2363.69$ \\
-                \midrule
-                \multirow{16}{*}{$80$} & $100$ & $44.5$ & $60.8$ & $0.02$ & $0.03$ & $4.3$ & $10.9$ & $0.04$ & $0.07$ & $5.3$ & $10.0$ & $81.13$ & $109.85$ & $\mathbf{0.9}$ & $2.1$ & $35.49$ & $38.57$ \\
-                  & $120$ & $48.5$ & $74.6$ & $0.03$ & $0.04$ & $4.4$ & $13.1$ & $0.06$ & $0.10$ & $5.7$ & $11.8$ & $136.00$ & $178.34$ & $\mathbf{0.9}$ & $2.2$ & $60.33$ & $61.41$ \\
-                  & $140$ & $50.0$ & $72.8$ & $0.03$ & $0.04$ & $3.1$ & $8.3$ & $0.08$ & $0.24$ & $6.2$ & $10.2$ & $221.78$ & $339.32$ & $\mathbf{0.5}$ & $3.0$ & $94.99$ & $102.00$ \\
-                  & $160$ & $49.3$ & $64.4$ & $0.03$ & $0.04$ & $3.0$ & $8.0$ & $0.08$ & $0.14$ & $5.0$ & $7.7$ & $304.34$ & $352.26$ & $\mathbf{0.5}$ & $1.7$ & $141.12$ & $145.51$ \\
-                  & $180$ & $48.3$ & $64.0$ & $0.04$ & $0.05$ & $3.2$ & $7.0$ & $0.08$ & $0.23$ & $5.9$ & $11.1$ & $427.01$ & $775.58$ & $\mathbf{0.4}$ & $2.2$ & $200.38$ & $220.28$ \\
-                  & $200$ & $51.5$ & $69.9$ & $0.05$ & $0.06$ & $3.4$ & $7.2$ & $0.11$ & $0.33$ & $6.7$ & $9.9$ & $631.06$ & $1067.40$ & $\mathbf{0.6}$ & $2.5$ & $270.25$ & $273.32$ \\
-                  & $220$ & $51.2$ & $64.9$ & $0.05$ & $0.06$ & $3.0$ & $7.0$ & $0.12$ & $0.24$ & $6.5$ & $9.5$ & $824.33$ & $1036.95$ & $\mathbf{0.2}$ & $1.0$ & $357.43$ & $362.31$ \\
-                  & $240$ & $51.4$ & $61.9$ & $0.06$ & $0.11$ & $2.4$ & $5.5$ & $0.11$ & $0.20$ & $7.3$ & $10.1$ & $992.27$ & $1089.82$ & $\mathbf{0.2}$ & $1.1$ & $464.33$ & $478.96$ \\
-                  & $260$ & $50.8$ & $64.9$ & $0.06$ & $0.07$ & $2.3$ & $5.6$ & $0.13$ & $0.30$ & $6.3$ & $9.7$ & $1434.82$ & $2334.77$ & $\mathbf{0.3}$ & $1.2$ & $591.10$ & $618.70$ \\
-                  & $280$ & $49.0$ & $61.7$ & $0.06$ & $0.08$ & $1.7$ & $5.0$ & $0.14$ & $0.22$ & $6.6$ & $9.5$ & $1827.21$ & $2572.39$ & $\mathbf{0.2}$ & $0.9$ & $725.11$ & $736.20$ \\
-                  & $300$ & $53.6$ & $65.5$ & $0.07$ & $0.13$ & $2.7$ & $6.1$ & $0.14$ & $0.21$ & $6.8$ & $9.9$ & $1751.97$ & $1779.51$ & $\mathbf{0.3}$ & $1.4$ & $961.85$ & $1034.46$ \\
-                  & $320$ & $50.8$ & $63.0$ & $0.08$ & $0.12$ & $2.4$ & $6.0$ & $0.14$ & $0.25$ & $6.7$ & $10.4$ & $2273.39$ & $2341.29$ & $\mathbf{0.2}$ & $1.6$ & $1132.51$ & $1194.21$ \\
-                  & $340$ & $50.1$ & $61.6$ & $0.07$ & $0.08$ & $2.1$ & $4.1$ & $0.22$ & $1.54$ & $6.5$ & $9.3$ & $2705.29$ & $2764.62$ & $\mathbf{0.4}$ & $1.6$ & $1371.36$ & $1471.18$ \\
-                  & $360$ & $51.4$ & $59.8$ & $0.09$ & $0.18$ & $2.4$ & $5.6$ & $0.19$ & $0.35$ & $7.6$ & $10.0$ & $3193.28$ & $3383.06$ & $\mathbf{0.1}$ & $0.8$ & $1633.33$ & $1777.27$ \\
-                  & $380$ & $49.7$ & $63.4$ & $0.09$ & $0.10$ & $1.7$ & $5.3$ & $0.18$ & $0.27$ & $5.5$ & $8.5$ & $3726.48$ & $3822.47$ & $\mathbf{0.2}$ & $0.7$ & $1864.42$ & $1892.96$ \\
-                  & $400$ & $52.3$ & $59.1$ & $0.09$ & $0.12$ & $2.0$ & $4.5$ & $0.20$ & $0.36$ & $6.6$ & $9.0$ & $4248.11$ & $4381.40$ & $\mathbf{0.2}$ & $1.0$ & $2169.00$ & $2294.89$ \\
-                \bottomrule
-            \end{tabular}
-            \par\vspace{2pt}
-        \end{table}
-
-        
 
         \begin{figure}[H]
             \centering
             \begin{tikzpicture}
                 \begin{axis}[
-                    width=0.92\textwidth, height=5.4cm,
+                    width=0.80\textwidth, height=4.2cm,
                     xlabel={instance size $n$}, ylabel={mean gap (\%)},
                     xtick={100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400}, xticklabels={100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400},
                     ymode=log, ymin=0.05, ymax=60,
@@ -1658,7 +1558,7 @@
                     \addplot[nehred] coordinates {(100,5.93) (120,5.60) (140,5.23) (160,5.64) (180,5.68) (200,6.08) (220,5.81) (240,5.86) (260,5.74) (280,6.05) (300,5.70) (320,5.07) (340,5.76) (360,5.68) (380,5.52) (400,5.32)};
                     \addlegendentry{NEH $[1{,}40]$}
                     \addplot[gagreen] coordinates {(100,0.91) (120,0.55) (140,0.32) (160,0.37) (180,0.57) (200,0.39) (220,0.25) (240,0.32) (260,0.37) (280,0.28) (300,0.29) (320,0.30) (340,0.09) (360,0.16) (380,0.14) (400,0.11)};
-                    \addlegendentry{WNEH $[1{,}40]$}
+                    \addlegendentry{LW-NEH $[1{,}40]$}
                     \addplot[johnviolet] coordinates {(100,51.80) (120,47.37) (140,44.00) (160,47.56) (180,47.17) (200,51.23) (220,48.65) (240,52.21) (260,50.59) (280,50.13) (300,50.09) (320,49.58) (340,49.72) (360,48.51) (380,52.23) (400,47.51)};
                     \addlegendentry{WSPT $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(100,4.34) (120,4.39) (140,3.11) (160,3.02) (180,3.21) (200,3.40) (220,2.98) (240,2.41) (260,2.28) (280,1.73) (300,2.65) (320,2.35) (340,2.10) (360,2.44) (380,1.72) (400,1.99)};
@@ -1666,31 +1566,139 @@
                     \addplot[nehred, dashed] coordinates {(100,5.28) (120,5.68) (140,6.25) (160,5.05) (180,5.88) (200,6.65) (220,6.55) (240,7.32) (260,6.34) (280,6.62) (300,6.84) (320,6.68) (340,6.54) (360,7.63) (380,5.52) (400,6.57)};
                     \addlegendentry{NEH $[1{,}80]$}
                     \addplot[gagreen, dashed] coordinates {(100,0.87) (120,0.89) (140,0.53) (160,0.47) (180,0.41) (200,0.56) (220,0.25) (240,0.24) (260,0.27) (280,0.18) (300,0.34) (320,0.16) (340,0.37) (360,0.13) (380,0.20) (400,0.19)};
-                    \addlegendentry{WNEH $[1{,}80]$}
+                    \addlegendentry{LW-NEH $[1{,}80]$}
                     \addplot[johnviolet, dashed] coordinates {(100,44.46) (120,48.52) (140,49.96) (160,49.25) (180,48.33) (200,51.47) (220,51.25) (240,51.41) (260,50.76) (280,48.97) (300,53.58) (320,50.84) (340,50.12) (360,51.41) (380,49.72) (400,52.30)};
                     \addlegendentry{WSPT $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
-            \caption{Large scale, weights $\in\{1,\ldots,100\}$.}
+            \caption{Large-scale, $w_j \sim UD[1, 100]$.}
             \label{fig:gap-large-k100}
         \end{figure}
-
+        
+        \begin{table}[H]
+            \resultstable
+            \setlength{\tabcolsep}{2.75pt}
+            \caption{Large-scale, $w_j \sim UD[1, 30]$}
+            \label{tab:results-large-40}
+            \label{tab:results-large-80}
+            \scriptsize
+            \begin{tabular}{@{}l @{\hspace{8.3pt}} c @{\hspace{10pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{20.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r@{}}
+                \toprule
+                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{4}{c}{\hspace*{-16pt}WSPT} & \multicolumn{4}{c}{\hspace*{-16pt}LW} & \multicolumn{4}{c}{\hspace*{-16pt}NEH} & \multicolumn{4}{c}{LW-NEH} \\
+                \cmidrule(l{2pt}r{18pt}){3-6}\cmidrule(l{2pt}r{18pt}){7-10}\cmidrule(l{2pt}r{18pt}){11-14}\cmidrule(l{2pt}r{2pt}){15-18}
+                & & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
+                \cmidrule(l{2pt}r{2pt}){3-4}\cmidrule(l{2pt}r{18pt}){5-6}\cmidrule(l{2pt}r{2pt}){7-8}\cmidrule(l{2pt}r{18pt}){9-10}\cmidrule(l{2pt}r{2pt}){11-12}\cmidrule(l{2pt}r{18pt}){13-14}\cmidrule(l{2pt}r{2pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}
+                & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
+                \multirow{16}{*}{$40$} & $100$ & $43.9$ & $63.7$ & $0.02$ & $0.03$ & $4.4$ & $10.0$ & $0.03$ & $0.06$ & $5.2$ & $9.7$ & $37.33$ & $62.98$ & $\mathbf{0.4}$ & $1.4$ & $35.53$ & $44.46$ \\
+                & $120$ & $42.0$ & $56.0$ & $0.03$ & $0.03$ & $3.5$ & $6.5$ & $0.05$ & $0.11$ & $4.8$ & $10.0$ & $60.84$ & $63.22$ & $\mathbf{0.4}$ & $1.6$ & $62.74$ & $106.68$ \\
+                & $140$ & $45.5$ & $59.5$ & $0.03$ & $0.04$ & $3.0$ & $6.6$ & $0.06$ & $0.12$ & $5.3$ & $8.5$ & $96.58$ & $103.16$ & $\mathbf{0.5}$ & $2.9$ & $93.48$ & $102.56$ \\
+                & $160$ & $43.8$ & $61.5$ & $0.04$ & $0.07$ & $3.4$ & $7.5$ & $0.07$ & $0.13$ & $4.2$ & $7.4$ & $141.63$ & $147.32$ & $\mathbf{0.3}$ & $1.2$ & $141.41$ & $159.73$ \\
+                & $180$ & $48.0$ & $65.0$ & $0.04$ & $0.05$ & $2.6$ & $7.8$ & $0.07$ & $0.10$ & $4.9$ & $7.6$ & $203.63$ & $215.09$ & $\mathbf{0.3}$ & $1.5$ & $198.12$ & $215.75$ \\
+                & $200$ & $45.9$ & $62.0$ & $0.06$ & $0.10$ & $2.6$ & $5.6$ & $0.08$ & $0.12$ & $4.4$ & $7.6$ & $274.33$ & $288.69$ & $\mathbf{0.2}$ & $1.8$ & $274.24$ & $304.32$ \\
+                & $220$ & $48.1$ & $68.8$ & $0.05$ & $0.06$ & $3.4$ & $8.6$ & $0.09$ & $0.11$ & $5.0$ & $8.2$ & $363.56$ & $376.30$ & $\mathbf{0.2}$ & $1.5$ & $356.53$ & $371.28$ \\
+                & $240$ & $46.2$ & $63.4$ & $0.06$ & $0.11$ & $2.8$ & $5.9$ & $0.09$ & $0.11$ & $4.7$ & $7.3$ & $486.16$ & $507.59$ & $\mathbf{0.2}$ & $1.6$ & $459.60$ & $483.89$ \\
+                & $260$ & $45.2$ & $58.4$ & $0.06$ & $0.13$ & $2.6$ & $6.0$ & $0.10$ & $0.15$ & $5.4$ & $8.7$ & $569.33$ & $583.78$ & $\mathbf{0.2}$ & $0.7$ & $591.59$ & $641.84$ \\
+                & $280$ & $50.3$ & $64.2$ & $0.06$ & $0.09$ & $2.5$ & $7.8$ & $0.10$ & $0.12$ & $5.1$ & $7.7$ & $722.46$ & $738.61$ & $\mathbf{0.2}$ & $0.9$ & $770.44$ & $959.26$ \\
+                & $300$ & $45.0$ & $68.4$ & $0.07$ & $0.09$ & $2.0$ & $4.9$ & $0.11$ & $0.18$ & $4.9$ & $8.6$ & $898.56$ & $912.26$ & $\mathbf{0.2}$ & $1.1$ & $953.19$ & $1123.45$ \\
+                & $320$ & $45.7$ & $52.8$ & $0.07$ & $0.08$ & $3.0$ & $7.6$ & $0.11$ & $0.12$ & $4.4$ & $7.4$ & $1098.14$ & $1119.87$ & $\mathbf{0.1}$ & $0.9$ & $1130.96$ & $1169.49$ \\
+                & $340$ & $46.1$ & $52.8$ & $0.08$ & $0.12$ & $1.5$ & $3.7$ & $0.13$ & $0.24$ & $4.7$ & $7.1$ & $1324.50$ & $1347.64$ & $\mathbf{0.2}$ & $0.6$ & $1386.47$ & $1471.90$ \\
+                & $360$ & $46.1$ & $59.4$ & $0.08$ & $0.10$ & $2.2$ & $5.5$ & $0.13$ & $0.16$ & $4.7$ & $7.0$ & $1583.29$ & $1626.57$ & $\mathbf{0.2}$ & $1.8$ & $1632.41$ & $1652.88$ \\
+                & $380$ & $45.9$ & $57.5$ & $0.09$ & $0.11$ & $2.3$ & $6.2$ & $0.14$ & $0.15$ & $4.5$ & $8.7$ & $1866.04$ & $1915.33$ & $\mathbf{0.1}$ & $0.7$ & $1935.69$ & $1986.96$ \\
+                & $400$ & $46.3$ & $55.7$ & $0.09$ & $0.10$ & $2.0$ & $5.9$ & $0.15$ & $0.17$ & $3.9$ & $8.0$ & $2184.63$ & $2219.56$ & $\mathbf{0.2}$ & $1.3$ & $2259.43$ & $2292.71$ \\
+                \midrule
+                \multirow{16}{*}{$80$} & $100$ & $39.0$ & $52.8$ & $0.02$ & $0.02$ & $3.6$ & $8.9$ & $0.04$ & $0.13$ & $4.6$ & $10.8$ & $36.30$ & $41.24$ & $\mathbf{0.4}$ & $1.8$ & $35.07$ & $35.91$ \\
+                & $120$ & $44.7$ & $66.7$ & $0.03$ & $0.03$ & $4.4$ & $12.9$ & $0.04$ & $0.07$ & $5.4$ & $9.3$ & $60.92$ & $62.12$ & $\mathbf{0.7}$ & $3.7$ & $59.48$ & $60.10$ \\
+                & $140$ & $43.9$ & $57.4$ & $0.03$ & $0.05$ & $3.5$ & $10.7$ & $0.05$ & $0.09$ & $4.4$ & $7.7$ & $96.07$ & $99.49$ & $\mathbf{0.4}$ & $2.0$ & $94.91$ & $114.54$ \\
+                & $160$ & $46.1$ & $62.7$ & $0.04$ & $0.04$ & $3.2$ & $11.4$ & $0.07$ & $0.11$ & $5.8$ & $9.9$ & $142.14$ & $150.90$ & $\mathbf{0.3}$ & $1.3$ & $140.19$ & $166.02$ \\
+                & $180$ & $48.9$ & $65.3$ & $0.05$ & $0.07$ & $3.0$ & $7.3$ & $0.07$ & $0.10$ & $5.3$ & $9.0$ & $208.45$ & $249.85$ & $\mathbf{0.3}$ & $1.2$ & $196.45$ & $234.67$ \\
+                & $200$ & $45.3$ & $59.9$ & $0.05$ & $0.09$ & $2.7$ & $8.6$ & $0.09$ & $0.25$ & $4.7$ & $7.2$ & $275.06$ & $288.19$ & $\mathbf{0.2}$ & $1.4$ & $273.64$ & $303.52$ \\
+                & $220$ & $45.9$ & $56.4$ & $0.06$ & $0.09$ & $2.9$ & $8.0$ & $0.08$ & $0.11$ & $4.8$ & $8.7$ & $375.47$ & $396.86$ & $\mathbf{0.3}$ & $1.7$ & $358.54$ & $391.33$ \\
+                & $240$ & $47.5$ & $58.2$ & $0.06$ & $0.10$ & $2.9$ & $6.4$ & $0.09$ & $0.12$ & $6.0$ & $8.9$ & $454.65$ & $479.76$ & $\mathbf{0.2}$ & $1.2$ & $458.24$ & $478.97$ \\
+                & $260$ & $44.7$ & $56.4$ & $0.06$ & $0.07$ & $1.8$ & $5.3$ & $0.09$ & $0.11$ & $5.2$ & $9.3$ & $570.83$ & $581.84$ & $\mathbf{0.2}$ & $0.8$ & $590.28$ & $743.65$ \\
+                & $280$ & $46.9$ & $54.1$ & $0.06$ & $0.08$ & $2.3$ & $4.8$ & $0.10$ & $0.13$ & $5.5$ & $9.2$ & $721.61$ & $730.91$ & $\mathbf{0.1}$ & $0.6$ & $762.31$ & $825.95$ \\
+                & $300$ & $49.2$ & $60.0$ & $0.07$ & $0.08$ & $2.8$ & $6.3$ & $0.10$ & $0.12$ & $5.4$ & $7.5$ & $898.43$ & $912.53$ & $\mathbf{0.2}$ & $1.4$ & $922.22$ & $939.90$ \\
+                & $320$ & $46.7$ & $59.7$ & $0.07$ & $0.09$ & $1.9$ & $4.7$ & $0.12$ & $0.23$ & $5.7$ & $8.5$ & $1096.74$ & $1121.29$ & $\mathbf{0.1}$ & $0.3$ & $1137.85$ & $1225.32$ \\
+                & $340$ & $45.7$ & $53.2$ & $0.08$ & $0.14$ & $1.4$ & $3.0$ & $0.12$ & $0.13$ & $5.6$ & $8.6$ & $1325.63$ & $1356.45$ & $\mathbf{0.2}$ & $1.1$ & $1381.62$ & $1465.03$ \\
+                & $360$ & $46.8$ & $57.7$ & $0.08$ & $0.10$ & $1.7$ & $3.2$ & $0.13$ & $0.15$ & $5.8$ & $8.2$ & $1584.52$ & $1630.25$ & $\mathbf{0.1}$ & $1.0$ & $1641.02$ & $1673.77$ \\
+                & $380$ & $48.2$ & $60.8$ & $0.09$ & $0.10$ & $1.8$ & $4.0$ & $0.14$ & $0.16$ & $5.9$ & $9.1$ & $1870.61$ & $1942.85$ & $\mathbf{0.1}$ & $0.6$ & $1927.77$ & $1963.76$ \\
+                & $400$ & $47.4$ & $59.9$ & $0.09$ & $0.12$ & $1.7$ & $4.6$ & $0.15$ & $0.21$ & $5.8$ & $9.1$ & $2192.45$ & $2259.13$ & $\mathbf{0.2}$ & $1.2$ & $2275.49$ & $2307.69$ \\
+                \bottomrule
+            \end{tabular}
+            \par\vspace{2pt}
+        \end{table}
+        
+        \begin{table}[H]
+            \resultstable
+            \setlength{\tabcolsep}{2.75pt}
+            \caption{Large-scale, $w_j \sim UD[1, 100]$}
+            \label{tab:results-large100-40}
+            \label{tab:results-large100-80}
+            \scriptsize
+            \begin{tabular}{@{}l @{\hspace{8.3pt}} c @{\hspace{10pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{20.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r@{}}
+                \toprule
+                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{4}{c}{\hspace*{-16pt}WSPT} & \multicolumn{4}{c}{\hspace*{-16pt}LW} & \multicolumn{4}{c}{\hspace*{-16pt}NEH} & \multicolumn{4}{c}{LW-NEH} \\
+                \cmidrule(l{2pt}r{18pt}){3-6}\cmidrule(l{2pt}r{18pt}){7-10}\cmidrule(l{2pt}r{18pt}){11-14}\cmidrule(l{2pt}r{2pt}){15-18}
+                & & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
+                \cmidrule(l{2pt}r{2pt}){3-4}\cmidrule(l{2pt}r{18pt}){5-6}\cmidrule(l{2pt}r{2pt}){7-8}\cmidrule(l{2pt}r{18pt}){9-10}\cmidrule(l{2pt}r{2pt}){11-12}\cmidrule(l{2pt}r{18pt}){13-14}\cmidrule(l{2pt}r{2pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}
+                & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
+                \multirow{16}{*}{$40$} & $100$ & $51.8$ & $70.6$ & $0.03$ & $0.07$ & $4.0$ & $10.6$ & $0.04$ & $0.10$ & $5.9$ & $9.6$ & $88.02$ & $137.79$ & $\mathbf{0.9}$ & $2.8$ & $35.84$ & $40.41$ \\
+                & $120$ & $47.4$ & $74.3$ & $0.03$ & $0.03$ & $3.3$ & $11.6$ & $0.07$ & $0.18$ & $5.6$ & $9.6$ & $136.04$ & $168.44$ & $\mathbf{0.5}$ & $2.0$ & $60.69$ & $66.43$ \\
+                & $140$ & $44.0$ & $67.9$ & $0.03$ & $0.04$ & $2.9$ & $8.8$ & $0.07$ & $0.30$ & $5.2$ & $9.1$ & $225.58$ & $287.27$ & $\mathbf{0.3}$ & $2.1$ & $94.95$ & $102.14$ \\
+                & $160$ & $47.6$ & $60.5$ & $0.04$ & $0.05$ & $3.1$ & $5.7$ & $0.09$ & $0.23$ & $5.6$ & $8.0$ & $301.86$ & $425.50$ & $\mathbf{0.4}$ & $1.7$ & $142.00$ & $155.84$ \\
+                & $180$ & $47.2$ & $65.9$ & $0.04$ & $0.05$ & $3.5$ & $7.6$ & $0.07$ & $0.19$ & $5.7$ & $9.4$ & $426.29$ & $609.24$ & $\mathbf{0.6}$ & $2.0$ & $199.21$ & $207.19$ \\
+                & $200$ & $51.2$ & $69.6$ & $0.04$ & $0.07$ & $3.2$ & $8.7$ & $0.08$ & $0.14$ & $6.1$ & $10.6$ & $625.28$ & $839.26$ & $\mathbf{0.4}$ & $2.0$ & $271.37$ & $275.86$ \\
+                & $220$ & $48.6$ & $61.2$ & $0.05$ & $0.07$ & $2.5$ & $6.2$ & $0.10$ & $0.15$ & $5.8$ & $9.0$ & $821.31$ & $961.05$ & $\mathbf{0.3}$ & $1.0$ & $359.15$ & $368.61$ \\
+                & $240$ & $52.2$ & $69.1$ & $0.05$ & $0.07$ & $2.6$ & $7.5$ & $0.12$ & $0.20$ & $5.9$ & $8.8$ & $1016.96$ & $1259.41$ & $\mathbf{0.3}$ & $1.1$ & $464.09$ & $476.28$ \\
+                & $260$ & $50.6$ & $64.7$ & $0.06$ & $0.08$ & $2.8$ & $5.0$ & $0.16$ & $0.31$ & $5.7$ & $7.9$ & $1288.40$ & $1559.81$ & $\mathbf{0.4}$ & $1.0$ & $591.17$ & $597.19$ \\
+                & $280$ & $50.1$ & $61.2$ & $0.06$ & $0.08$ & $2.2$ & $4.2$ & $0.15$ & $0.35$ & $6.1$ & $8.9$ & $1878.63$ & $2648.13$ & $\mathbf{0.3}$ & $0.9$ & $746.37$ & $793.67$ \\
+                & $300$ & $50.1$ & $58.3$ & $0.07$ & $0.08$ & $2.2$ & $4.9$ & $0.13$ & $0.26$ & $5.7$ & $8.6$ & $1766.21$ & $1827.78$ & $\mathbf{0.3}$ & $1.1$ & $927.52$ & $1003.91$ \\
+                & $320$ & $49.6$ & $61.3$ & $0.07$ & $0.08$ & $1.9$ & $4.5$ & $0.17$ & $0.42$ & $5.1$ & $8.3$ & $2212.60$ & $2307.06$ & $\mathbf{0.3}$ & $1.2$ & $1164.09$ & $1221.47$ \\
+                & $340$ & $49.7$ & $60.3$ & $0.08$ & $0.10$ & $1.6$ & $3.2$ & $0.16$ & $0.28$ & $5.8$ & $8.0$ & $2718.57$ & $2774.61$ & $\mathbf{0.1}$ & $0.3$ & $1342.44$ & $1373.60$ \\
+                & $360$ & $48.5$ & $59.8$ & $0.08$ & $0.10$ & $1.9$ & $4.5$ & $0.16$ & $0.26$ & $5.7$ & $8.5$ & $3188.84$ & $3276.29$ & $\mathbf{0.2}$ & $0.6$ & $1676.73$ & $1912.52$ \\
+                & $380$ & $52.2$ & $61.6$ & $0.09$ & $0.11$ & $1.7$ & $5.6$ & $0.17$ & $0.26$ & $5.5$ & $8.9$ & $3734.27$ & $3879.93$ & $\mathbf{0.1}$ & $0.6$ & $1918.42$ & $1988.23$ \\
+                & $400$ & $47.5$ & $60.0$ & $0.10$ & $0.12$ & $1.6$ & $5.8$ & $0.17$ & $0.32$ & $5.3$ & $7.8$ & $4267.92$ & $4423.39$ & $\mathbf{0.1}$ & $0.5$ & $2226.77$ & $2363.69$ \\
+                \midrule
+                \multirow{16}{*}{$80$} & $100$ & $44.5$ & $60.8$ & $0.02$ & $0.03$ & $4.3$ & $10.9$ & $0.04$ & $0.07$ & $5.3$ & $10.0$ & $81.13$ & $109.85$ & $\mathbf{0.9}$ & $2.1$ & $35.49$ & $38.57$ \\
+                & $120$ & $48.5$ & $74.6$ & $0.03$ & $0.04$ & $4.4$ & $13.1$ & $0.06$ & $0.10$ & $5.7$ & $11.8$ & $136.00$ & $178.34$ & $\mathbf{0.9}$ & $2.2$ & $60.33$ & $61.41$ \\
+                & $140$ & $50.0$ & $72.8$ & $0.03$ & $0.04$ & $3.1$ & $8.3$ & $0.08$ & $0.24$ & $6.2$ & $10.2$ & $221.78$ & $339.32$ & $\mathbf{0.5}$ & $3.0$ & $94.99$ & $102.00$ \\
+                & $160$ & $49.3$ & $64.4$ & $0.03$ & $0.04$ & $3.0$ & $8.0$ & $0.08$ & $0.14$ & $5.0$ & $7.7$ & $304.34$ & $352.26$ & $\mathbf{0.5}$ & $1.7$ & $141.12$ & $145.51$ \\
+                & $180$ & $48.3$ & $64.0$ & $0.04$ & $0.05$ & $3.2$ & $7.0$ & $0.08$ & $0.23$ & $5.9$ & $11.1$ & $427.01$ & $775.58$ & $\mathbf{0.4}$ & $2.2$ & $200.38$ & $220.28$ \\
+                & $200$ & $51.5$ & $69.9$ & $0.05$ & $0.06$ & $3.4$ & $7.2$ & $0.11$ & $0.33$ & $6.7$ & $9.9$ & $631.06$ & $1067.40$ & $\mathbf{0.6}$ & $2.5$ & $270.25$ & $273.32$ \\
+                & $220$ & $51.2$ & $64.9$ & $0.05$ & $0.06$ & $3.0$ & $7.0$ & $0.12$ & $0.24$ & $6.5$ & $9.5$ & $824.33$ & $1036.95$ & $\mathbf{0.2}$ & $1.0$ & $357.43$ & $362.31$ \\
+                & $240$ & $51.4$ & $61.9$ & $0.06$ & $0.11$ & $2.4$ & $5.5$ & $0.11$ & $0.20$ & $7.3$ & $10.1$ & $992.27$ & $1089.82$ & $\mathbf{0.2}$ & $1.1$ & $464.33$ & $478.96$ \\
+                & $260$ & $50.8$ & $64.9$ & $0.06$ & $0.07$ & $2.3$ & $5.6$ & $0.13$ & $0.30$ & $6.3$ & $9.7$ & $1434.82$ & $2334.77$ & $\mathbf{0.3}$ & $1.2$ & $591.10$ & $618.70$ \\
+                & $280$ & $49.0$ & $61.7$ & $0.06$ & $0.08$ & $1.7$ & $5.0$ & $0.14$ & $0.22$ & $6.6$ & $9.5$ & $1827.21$ & $2572.39$ & $\mathbf{0.2}$ & $0.9$ & $725.11$ & $736.20$ \\
+                & $300$ & $53.6$ & $65.5$ & $0.07$ & $0.13$ & $2.7$ & $6.1$ & $0.14$ & $0.21$ & $6.8$ & $9.9$ & $1751.97$ & $1779.51$ & $\mathbf{0.3}$ & $1.4$ & $961.85$ & $1034.46$ \\
+                & $320$ & $50.8$ & $63.0$ & $0.08$ & $0.12$ & $2.4$ & $6.0$ & $0.14$ & $0.25$ & $6.7$ & $10.4$ & $2273.39$ & $2341.29$ & $\mathbf{0.2}$ & $1.6$ & $1132.51$ & $1194.21$ \\
+                & $340$ & $50.1$ & $61.6$ & $0.07$ & $0.08$ & $2.1$ & $4.1$ & $0.22$ & $1.54$ & $6.5$ & $9.3$ & $2705.29$ & $2764.62$ & $\mathbf{0.4}$ & $1.6$ & $1371.36$ & $1471.18$ \\
+                & $360$ & $51.4$ & $59.8$ & $0.09$ & $0.18$ & $2.4$ & $5.6$ & $0.19$ & $0.35$ & $7.6$ & $10.0$ & $3193.28$ & $3383.06$ & $\mathbf{0.1}$ & $0.8$ & $1633.33$ & $1777.27$ \\
+                & $380$ & $49.7$ & $63.4$ & $0.09$ & $0.10$ & $1.7$ & $5.3$ & $0.18$ & $0.27$ & $5.5$ & $8.5$ & $3726.48$ & $3822.47$ & $\mathbf{0.2}$ & $0.7$ & $1864.42$ & $1892.96$ \\
+                & $400$ & $52.3$ & $59.1$ & $0.09$ & $0.12$ & $2.0$ & $4.5$ & $0.20$ & $0.36$ & $6.6$ & $9.0$ & $4248.11$ & $4381.40$ & $\mathbf{0.2}$ & $1.0$ & $2169.00$ & $2294.89$ \\
+                \bottomrule
+            \end{tabular}
+            \par\vspace{2pt}
+        \end{table}
+         
+        
+        
         \section{Conclusion} \label{sec:conclusion}
-
+        
         The maximum weighted completion time problem has a simple optimal rule on a single machine: jobs are scheduled in non-increasing order of weight. In a two-machine flow shop, however, a job's completion time depends on its position in the sequences processed on both machines, making the problem substantially more challenging.
         This paper studied the two-machine problem, $F2 \mid \mid WC_{\max}$, to identify the structural properties of optimal schedules and the algorithmic guarantees they enable.
-
+        
         We first established that the problem is binary $\mathcal{NP}$-hard even with only two distinct weights, and strongly $\mathcal{NP}$-hard when the number of distinct weights is unrestricted.
         We then showed that an optimal schedule consists of weight-based blocks ordered by non-increasing weight, with jobs within each block arranged according to Johnson's rule.
-        This structure provides the basis for an exact $DP$ that eliminates dominated states, an $FPTAS$ for a fixed number of distinct weights, and the $LW$ rule.
-        For larger instances, we adapted the $NEH$ heuristic and developed a weight-block $GA$, and compared all these methods with the $MILP$ model.
-
+        This structure provides the basis for an exact DP that eliminates dominated states, an FPTAS for a fixed number of distinct weights, and the LW rule.
+        For larger instances, we designed four heuristics, the WSPT, LW, NEH, and LW-NEH rules, and compared all these methods with the MILP model.
+        
         The structural and computational limitations identified in this study motivate several directions for future research.
-        First, both the block structure and the $DP$ are developed for two machines. Extending the problem to an arbitrary number of machines requires investigating whether the block structure and ordering properties can be preserved, and how the role of Johnson's rule changes.
-        Second, the running time of the $DP$ grows rapidly with the number of distinct weight values, leaving some instances, such as those with 140 jobs under the wider processing-time range, unsolved. Whether a branch-and-bound algorithm can solve such instances more effectively remains an open question.
-        Third, the heuristics considered here rely on manually designed rules and operators. Reinforcement learning, particularly Q-learning, could be used to learn dispatching rules for this objective or to guide the mutation and crossover operators of $GA$, potentially improving their adaptability to instance families not known in advance.
+        First, both the block structure and the DP are developed for two machines. Extending the problem to an arbitrary number of machines requires investigating whether the block structure and ordering properties can be preserved, and how the role of Johnson's rule changes.
+        Second, the running time of the DP grows rapidly with the number of distinct weight values, leaving some instances, such as those with 140 jobs under the wider processing-time range, unsolved. Whether a branch-and-bound algorithm can solve such instances more effectively remains an open question.
+        Third, the heuristics considered here rely on manually designed rules. Reinforcement learning, particularly Q-learning, could be used to learn dispatching rules for this objective, potentially improving their adaptability to instance families not known in advance.
         More broadly, these results provide a structural foundation for developing exact and heuristic methods for weighted bottleneck objectives in flow shops.
-                
+        
+        
+        
         \bibliographystyle{apalike}
         \bibliography{ref-shop}
         
