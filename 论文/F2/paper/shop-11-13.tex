@@ -27,6 +27,8 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, decorations.pathreplacing}
 \usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
 \pgfplotsset{compat=1.18}
 \definecolor{apxblue}{RGB}{0,114,178}
 \definecolor{nehred}{RGB}{213,94,0}
@@ -1348,14 +1350,17 @@
             \centering
             \begin{tikzpicture}
                 \begin{axis}[
-                    width=0.80\textwidth, height=4.2cm,
+                    width=0.92\textwidth, height=7.5cm,
                     xlabel={instance size $n$}, ylabel={mean gap (\%)},
-                    xtick={10,15,20,25,30,35,40,45,50,55}, xticklabels={10,15,20,25,30,35,40,45,50,55},
-                    ymode=log, ymin=0.05, ymax=60,
-                    ytick={0.1,0.2,0.5,1,2,5,10,20,50}, yticklabels={0.1,0.2,0.5,1,2,5,10,$\vdots$,50},
-                    tick label style={font=\scriptsize}, label style={font=\small},
+                    xtick={10,15,20,25,30,35,40,45,50,55},
+                    xticklabels={10,15,20,25,30,35,40,45,50,55},
+                    ymin=0, ymax=10,
+                    ytick={0,1,2,3,4,5,6,7,8,9,10},
+                    minor y tick num=9,
+                    yticklabels={0,1,2,3,4,5,6,7,8,9,10},
+                    tick label style={font=\scriptsize}, y tick label style={font=\footnotesize}, label style={font=\small},
                     every axis plot/.append style={line width=0.9pt},
-                    legend columns=4,
+                    legend columns=3,
                     legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, draw=none,
                         /tikz/every even column/.append style={column sep=10pt}},
                     ]
@@ -1364,35 +1369,74 @@
                     \addplot[nehred] coordinates {(10,3.44) (15,2.15) (20,2.68) (25,3.68) (30,3.85) (35,3.18) (40,2.36) (45,3.71) (50,3.56) (55,3.07)};
                     \addlegendentry{NEH $[1{,}40]$}
                     \addplot[gagreen] coordinates {(10,1.39) (15,0.96) (20,0.30) (25,0.12) (30,0.48) (35,0.58) (40,0.28) (45,0.28) (50,0.36) (55,0.08)};
-                    \addlegendentry{LW-NEH $[1{,}40]$}
-                    \addplot[johnviolet] coordinates {(10,35.07) (15,24.77) (20,33.50) (25,34.97) (30,35.49) (35,43.12) (40,40.12) (45,47.05) (50,43.37) (55,43.28)};
-                    \addlegendentry{WSPT $[1{,}40]$}
+                    \addlegendentry{WNEH $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(10,8.06) (15,7.66) (20,4.54) (25,4.72) (30,5.58) (35,7.02) (40,6.33) (45,4.81) (50,6.21) (55,5.00)};
                     \addlegendentry{LW $[1{,}80]$}
                     \addplot[nehred, dashed] coordinates {(10,0.84) (15,2.36) (20,2.59) (25,2.13) (30,2.60) (35,4.29) (40,2.40) (45,2.76) (50,3.78) (55,4.99)};
                     \addlegendentry{NEH $[1{,}80]$}
                     \addplot[gagreen, dashed] coordinates {(10,0.63) (15,1.04) (20,0.17) (25,0.51) (30,0.68) (35,0.45) (40,0.17) (45,0.27) (50,0.31) (55,0.15)};
-                    \addlegendentry{LW-NEH $[1{,}80]$}
-                    \addplot[johnviolet, dashed] coordinates {(10,25.27) (15,35.94) (20,33.92) (25,31.39) (30,41.59) (35,38.93) (40,39.20) (45,40.68) (50,42.54) (55,42.41)};
-                    \addlegendentry{WSPT $[1{,}80]$}
+                    \addlegendentry{WNEH $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
-            \caption{Small-scale, $w_j \sim UD[1, 30]$.}
+            \caption{Mean gap of three heuristics on small-scale instances with $w_{\max}=30$.}
             \label{fig:gap-small}
         \end{figure}
+
+        \begin{table}[H]
+            \resultstable
+            \setlength{\tabcolsep}{3.18pt}
+            \caption{Mean gap of three heuristics on small-scale instances with $w_{\max}=30$}
+            \label{tab:results-small100-40}
+            \label{tab:results-small100-80}
+            \scriptsize
+            \begin{tabular}{@{}l @{\hspace{9.2pt}} c @{\hspace{11pt}} r @{\hspace{5pt}} r @{\hspace{17pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r @{\hspace{19pt}} r @{\hspace{5pt}} r r @{\hspace{5pt}} r@{}}
+                \toprule
+                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{2}{c}{\hspace*{-15pt}MILP} & \multicolumn{4}{c}{\hspace*{-15pt}WSPT} & \multicolumn{4}{c}{\hspace*{-15pt}LW} & \multicolumn{4}{c}{\hspace*{-15pt}NEH} & \multicolumn{4}{c}{WNEH} \\
+                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{17pt}){5-8}\cmidrule(l{2pt}r{17pt}){9-12}\cmidrule(l{2pt}r{17pt}){13-16}\cmidrule(l{2pt}r{2pt}){17-20}
+                & & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
+                \cmidrule(l{2pt}r{17pt}){3-4}\cmidrule(l{2pt}r{2pt}){5-6}\cmidrule(l{2pt}r{17pt}){7-8}\cmidrule(l{2pt}r{2pt}){9-10}\cmidrule(l{2pt}r{17pt}){11-12}\cmidrule(l{2pt}r{2pt}){13-14}\cmidrule(l{2pt}r{17pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}\cmidrule(l{2pt}r{2pt}){19-20}
+                & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
+                \multirow{10}{*}{$40$} & $10$ & $7.0\mathrm{e}1$ & $1.4\mathrm{e}2$ & $37.0$ & $94.0$ & $0.01$ & $0.01$ & $6.5$ & $23.9$ & $0.01$ & $0.02$ & $1.1$ & $9.0$ & $0.07$ & $0.08$ & $\mathbf{1.0}$ & $6.5$ & $0.07$ & $0.08$ \\
+                  & $15$ & $2.0\mathrm{e}2$ & $4.4\mathrm{e}2$ & $36.7$ & $69.6$ & $0.01$ & $0.02$ & $6.8$ & $29.3$ & $0.01$ & $0.02$ & $2.7$ & $22.9$ & $0.19$ & $0.22$ & $\mathbf{0.8}$ & $5.8$ & $0.18$ & $0.22$ \\
+                  & $20$ & $3.8\mathrm{e}2$ & $6.2\mathrm{e}2$ & $32.2$ & $62.7$ & $0.01$ & $0.03$ & $4.7$ & $19.8$ & $0.01$ & $0.02$ & $2.6$ & $11.0$ & $0.39$ & $0.49$ & $\mathbf{0.3}$ & $2.5$ & $0.38$ & $0.44$ \\
+                  & $25$ & $1.3\mathrm{e}3$ & $2.9\mathrm{e}3$ & $37.7$ & $64.8$ & $0.01$ & $0.03$ & $6.6$ & $16.7$ & $0.01$ & $0.02$ & $2.4$ & $9.2$ & $0.71$ & $0.75$ & $\mathbf{0.3}$ & $1.7$ & $0.70$ & $0.83$ \\
+                  & $30$ & $4.6\mathrm{e}3$ & $1.9\mathrm{e}4$ & $39.3$ & $53.9$ & $0.01$ & $0.03$ & $6.7$ & $13.0$ & $0.01$ & $0.02$ & $2.4$ & $7.5$ & $1.15$ & $1.21$ & $\mathbf{0.1}$ & $1.0$ & $1.15$ & $1.23$ \\
+                  & $35$ & $1.1\mathrm{e}4$ & $5.4\mathrm{e}4$ & $40.6$ & $77.3$ & $0.02$ & $0.03$ & $5.4$ & $14.5$ & $0.02$ & $0.03$ & $3.0$ & $10.9$ & $1.74$ & $1.81$ & $\mathbf{0.2}$ & $1.2$ & $1.74$ & $1.79$ \\
+                  & $40$ & $2.2\mathrm{e}4$ & $1.1\mathrm{e}5$ & $43.6$ & $72.4$ & $0.01$ & $0.01$ & $5.4$ & $15.8$ & $0.02$ & $0.03$ & $3.4$ & $10.4$ & $2.57$ & $2.75$ & $\mathbf{0.8}$ & $4.7$ & $2.52$ & $2.66$ \\
+                  & $45$ & $3.5\mathrm{e}4$ & $2.1\mathrm{e}5$ & $41.5$ & $56.1$ & $0.01$ & $0.02$ & $4.9$ & $12.9$ & $0.02$ & $0.04$ & $3.5$ & $11.9$ & $3.55$ & $3.81$ & $\mathbf{0.4}$ & $2.2$ & $3.50$ & $3.67$ \\
+                  & $50$ & $8.2\mathrm{e}4$ & $3.9\mathrm{e}5$ & $46.4$ & $61.4$ & $0.02$ & $0.03$ & $4.8$ & $14.9$ & $0.02$ & $0.03$ & $4.1$ & $10.0$ & $4.75$ & $4.90$ & $\mathbf{0.3}$ & $1.9$ & $4.83$ & $5.17$ \\
+                  & $55$ & $1.1\mathrm{e}5$ & $4.1\mathrm{e}5$ & $46.4$ & $64.6$ & $0.02$ & $0.04$ & $4.5$ & $14.9$ & $0.02$ & $0.03$ & $3.1$ & $6.9$ & $6.26$ & $6.44$ & $\mathbf{0.3}$ & $2.0$ & $6.21$ & $6.42$ \\
+                \midrule
+                \multirow{10}{*}{$80$} & $10$ & $7.9\mathrm{e}1$ & $1.4\mathrm{e}2$ & $36.7$ & $61.7$ & $0.01$ & $0.01$ & $9.1$ & $25.1$ & $0.01$ & $0.02$ & $2.2$ & $10.2$ & $0.07$ & $0.09$ & $\mathbf{0.6}$ & $2.8$ & $0.07$ & $0.08$ \\
+                  & $15$ & $2.5\mathrm{e}2$ & $6.4\mathrm{e}2$ & $37.0$ & $83.4$ & $0.01$ & $0.04$ & $7.1$ & $15.5$ & $0.01$ & $0.02$ & $1.8$ & $13.7$ & $0.20$ & $0.25$ & $\mathbf{0.5}$ & $5.6$ & $0.18$ & $0.22$ \\
+                  & $20$ & $4.9\mathrm{e}2$ & $8.1\mathrm{e}2$ & $35.3$ & $63.7$ & $0.01$ & $0.03$ & $4.9$ & $19.6$ & $0.01$ & $0.02$ & $1.6$ & $11.4$ & $0.39$ & $0.43$ & $\mathbf{0.1}$ & $1.1$ & $0.38$ & $0.41$ \\
+                  & $25$ & $2.3\mathrm{e}3$ & $9.6\mathrm{e}3$ & $45.1$ & $81.4$ & $0.01$ & $0.02$ & $7.2$ & $18.6$ & $0.01$ & $0.03$ & $3.1$ & $10.3$ & $0.70$ & $0.75$ & $\mathbf{0.4}$ & $3.8$ & $0.70$ & $0.82$ \\
+                  & $30$ & $3.2\mathrm{e}3$ & $1.0\mathrm{e}4$ & $33.8$ & $66.1$ & $0.01$ & $0.02$ & $6.1$ & $23.5$ & $0.01$ & $0.03$ & $2.6$ & $11.6$ & $1.14$ & $1.19$ & $\mathbf{0.8}$ & $4.1$ & $1.13$ & $1.21$ \\
+                  & $35$ & $8.1\mathrm{e}3$ & $3.0\mathrm{e}4$ & $42.0$ & $81.4$ & $0.01$ & $0.02$ & $5.0$ & $11.0$ & $0.02$ & $0.03$ & $2.7$ & $6.5$ & $1.76$ & $1.80$ & $\mathbf{0.4}$ & $2.3$ & $1.75$ & $1.86$ \\
+                  & $40$ & $4.0\mathrm{e}4$ & $6.0\mathrm{e}5$ & $45.3$ & $74.3$ & $0.01$ & $0.03$ & $4.9$ & $14.6$ & $0.02$ & $0.03$ & $4.3$ & $10.4$ & $2.53$ & $2.62$ & $\mathbf{0.3}$ & $1.2$ & $2.52$ & $2.73$ \\
+                  & $45$ & $3.7\mathrm{e}4$ & $2.4\mathrm{e}5$ & $40.5$ & $58.8$ & $0.01$ & $0.02$ & $5.3$ & $13.7$ & $0.02$ & $0.04$ & $4.2$ & $12.2$ & $3.53$ & $3.64$ & $\mathbf{0.3}$ & $1.4$ & $3.51$ & $3.63$ \\
+                  & $50$ & $5.0\mathrm{e}4$ & $1.8\mathrm{e}5$ & $42.9$ & $79.4$ & $0.02$ & $0.02$ & $5.7$ & $25.7$ & $0.02$ & $0.04$ & $5.2$ & $11.8$ & $4.78$ & $5.01$ & $\mathbf{0.2}$ & $0.9$ & $4.80$ & $5.04$ \\
+                  & $55$ & $1.1\mathrm{e}5$ & $4.8\mathrm{e}5$ & $41.9$ & $66.4$ & $0.02$ & $0.03$ & $3.8$ & $9.6$ & $0.02$ & $0.03$ & $3.4$ & $6.6$ & $6.26$ & $6.49$ & $\mathbf{0.2}$ & $1.2$ & $6.20$ & $6.38$ \\
+                \bottomrule
+            \end{tabular}
+            \par\vspace{2pt}
+        \end{table}
+
         
         \begin{figure}[H]
             \centering
             \begin{tikzpicture}
                 \begin{axis}[
-                    width=0.80\textwidth, height=4.2cm,
+                    width=0.92\textwidth, height=7.5cm,
                     xlabel={instance size $n$}, ylabel={mean gap (\%)},
                     xtick={10,15,20,25,30,35,40,45,50,55}, xticklabels={10,15,20,25,30,35,40,45,50,55},
-                    ymode=log, ymin=0.05, ymax=60,
-                    ytick={0.1,0.2,0.5,1,2,5,10,20,50}, yticklabels={0.1,0.2,0.5,1,2,5,10,$\vdots$,50},
-                    tick label style={font=\scriptsize}, label style={font=\small},
+                    ymin=0, ymax=10,
+                    ytick={0,1,2,3,4,5,6,7,8,9,10},
+                    minor y tick num=9,
+                    yticklabels={0,1,2,3,4,5,6,7,8,9,10},
+                    tick label style={font=\scriptsize}, y tick label style={font=\footnotesize}, label style={font=\small},
                     every axis plot/.append style={line width=0.9pt},
-                    legend columns=4,
+                    legend columns=3,
                     legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, draw=none,
                         /tikz/every even column/.append style={column sep=10pt}},
                     ]
@@ -1401,20 +1445,16 @@
                     \addplot[nehred] coordinates {(10,1.11) (15,2.65) (20,2.58) (25,2.37) (30,2.41) (35,3.01) (40,3.37) (45,3.47) (50,4.12) (55,3.06)};
                     \addlegendentry{NEH $[1{,}40]$}
                     \addplot[gagreen] coordinates {(10,0.95) (15,0.76) (20,0.34) (25,0.33) (30,0.11) (35,0.24) (40,0.76) (45,0.40) (50,0.33) (55,0.27)};
-                    \addlegendentry{LW-NEH $[1{,}40]$}
-                    \addplot[johnviolet] coordinates {(10,37.03) (15,36.74) (20,32.15) (25,37.72) (30,39.28) (35,40.61) (40,43.60) (45,41.46) (50,46.40) (55,46.44)};
-                    \addlegendentry{WSPT $[1{,}40]$}
+                    \addlegendentry{WNEH $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(10,9.10) (15,7.10) (20,4.94) (25,7.22) (30,6.07) (35,4.99) (40,4.92) (45,5.34) (50,5.73) (55,3.79)};
                     \addlegendentry{LW $[1{,}80]$}
                     \addplot[nehred, dashed] coordinates {(10,2.21) (15,1.80) (20,1.55) (25,3.08) (30,2.56) (35,2.72) (40,4.27) (45,4.15) (50,5.20) (55,3.39)};
                     \addlegendentry{NEH $[1{,}80]$}
                     \addplot[gagreen, dashed] coordinates {(10,0.57) (15,0.49) (20,0.08) (25,0.43) (30,0.75) (35,0.39) (40,0.30) (45,0.33) (50,0.15) (55,0.22)};
-                    \addlegendentry{LW-NEH $[1{,}80]$}
-                    \addplot[johnviolet, dashed] coordinates {(10,36.66) (15,36.95) (20,35.25) (25,45.08) (30,33.84) (35,41.97) (40,45.34) (45,40.50) (50,42.87) (55,41.89)};
-                    \addlegendentry{WSPT $[1{,}80]$}
+                    \addlegendentry{WNEH $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
-            \caption{Small-scale, $w_j \sim UD[1, 100]$.}
+            \caption{Mean gap of three heuristics on small-scale instances with $w_{\max}=100$.}
             \label{fig:gap-small-k100}
         \end{figure}
 
@@ -1505,14 +1545,16 @@
             \centering
             \begin{tikzpicture}
                 \begin{axis}[
-                    width=0.80\textwidth, height=4.2cm,
+                    width=0.92\textwidth, height=7.5cm,
                     xlabel={instance size $n$}, ylabel={mean gap (\%)},
                     xtick={100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400}, xticklabels={100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400},
-                    ymode=log, ymin=0.05, ymax=60,
-                    ytick={0.1,0.2,0.5,1,2,5,10,20,50}, yticklabels={0.1,0.2,0.5,1,2,5,10,$\vdots$,50},
-                    tick label style={font=\scriptsize}, label style={font=\small},
+                    ymin=0, ymax=10,
+                    ytick={0,1,2,3,4,5,6,7,8,9,10},
+                    minor y tick num=9,
+                    yticklabels={0,1,2,3,4,5,6,7,8,9,10},
+                    tick label style={font=\scriptsize}, y tick label style={font=\footnotesize}, label style={font=\small},
                     every axis plot/.append style={line width=0.9pt},
-                    legend columns=4,
+                    legend columns=3,
                     legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, draw=none,
                         /tikz/every even column/.append style={column sep=10pt}},
                     ]
@@ -1521,35 +1563,87 @@
                     \addplot[nehred] coordinates {(100,5.17) (120,4.78) (140,5.27) (160,4.21) (180,4.86) (200,4.42) (220,4.97) (240,4.67) (260,5.38) (280,5.13) (300,4.94) (320,4.37) (340,4.69) (360,4.72) (380,4.52) (400,3.94)};
                     \addlegendentry{NEH $[1{,}40]$}
                     \addplot[gagreen] coordinates {(100,0.35) (120,0.40) (140,0.49) (160,0.30) (180,0.29) (200,0.25) (220,0.22) (240,0.21) (260,0.22) (280,0.19) (300,0.19) (320,0.11) (340,0.18) (360,0.18) (380,0.07) (400,0.24)};
-                    \addlegendentry{LW-NEH $[1{,}40]$}
-                    \addplot[johnviolet] coordinates {(100,43.94) (120,41.98) (140,45.46) (160,43.85) (180,47.97) (200,45.89) (220,48.12) (240,46.19) (260,45.21) (280,50.31) (300,44.99) (320,45.69) (340,46.05) (360,46.13) (380,45.95) (400,46.31)};
-                    \addlegendentry{WSPT $[1{,}40]$}
+                    \addlegendentry{WNEH $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(100,3.58) (120,4.39) (140,3.46) (160,3.18) (180,3.00) (200,2.68) (220,2.89) (240,2.94) (260,1.79) (280,2.31) (300,2.79) (320,1.86) (340,1.41) (360,1.74) (380,1.78) (400,1.67)};
                     \addlegendentry{LW $[1{,}80]$}
                     \addplot[nehred, dashed] coordinates {(100,4.63) (120,5.37) (140,4.36) (160,5.83) (180,5.33) (200,4.67) (220,4.76) (240,6.00) (260,5.20) (280,5.53) (300,5.41) (320,5.72) (340,5.57) (360,5.78) (380,5.85) (400,5.79)};
                     \addlegendentry{NEH $[1{,}80]$}
                     \addplot[gagreen, dashed] coordinates {(100,0.42) (120,0.69) (140,0.35) (160,0.35) (180,0.25) (200,0.20) (220,0.35) (240,0.22) (260,0.21) (280,0.07) (300,0.21) (320,0.08) (340,0.16) (360,0.15) (380,0.12) (400,0.20)};
-                    \addlegendentry{LW-NEH $[1{,}80]$}
-                    \addplot[johnviolet, dashed] coordinates {(100,39.01) (120,44.73) (140,43.89) (160,46.11) (180,48.89) (200,45.32) (220,45.91) (240,47.50) (260,44.73) (280,46.93) (300,49.23) (320,46.67) (340,45.73) (360,46.81) (380,48.24) (400,47.38)};
-                    \addlegendentry{WSPT $[1{,}80]$}
+                    \addlegendentry{WNEH $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
-            \caption{Large-scale, $w_j \sim UD[1, 30]$.}
+            \caption{Mean gap of three heuristics on large-scale instances with $w_{\max}=30$.}
             \label{fig:gap-large}
         \end{figure}
+
+        \begin{table}[H]
+            \resultstable
+            \setlength{\tabcolsep}{2.75pt}
+            \caption{Large scale, weights $\in\{1,\ldots,100\}$}
+            \label{tab:results-large100-40}
+            \label{tab:results-large100-80}
+            \scriptsize
+            \begin{tabular}{@{}l @{\hspace{8.3pt}} c @{\hspace{10pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{20.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r @{\hspace{22.2pt}} r @{\hspace{5.5pt}} r r @{\hspace{5.5pt}} r@{}}
+                \toprule
+                \multirow{3}{*}{$p_{\max}$} & \multirow{3}{*}{$n$} & \multicolumn{4}{c}{\hspace*{-16pt}WSPT} & \multicolumn{4}{c}{\hspace*{-16pt}LW} & \multicolumn{4}{c}{\hspace*{-16pt}NEH} & \multicolumn{4}{c}{WNEH} \\
+                \cmidrule(l{2pt}r{18pt}){3-6}\cmidrule(l{2pt}r{18pt}){7-10}\cmidrule(l{2pt}r{18pt}){11-14}\cmidrule(l{2pt}r{2pt}){15-18}
+                & & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{\hspace*{-16pt}time} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{time} \\
+                \cmidrule(l{2pt}r{2pt}){3-4}\cmidrule(l{2pt}r{18pt}){5-6}\cmidrule(l{2pt}r{2pt}){7-8}\cmidrule(l{2pt}r{18pt}){9-10}\cmidrule(l{2pt}r{2pt}){11-12}\cmidrule(l{2pt}r{18pt}){13-14}\cmidrule(l{2pt}r{2pt}){15-16}\cmidrule(l{2pt}r{2pt}){17-18}
+                & & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max & avg & max \\
+                \multirow{16}{*}{$40$} & $100$ & $51.8$ & $70.6$ & $0.03$ & $0.07$ & $4.0$ & $10.6$ & $0.04$ & $0.10$ & $5.9$ & $9.6$ & $88.02$ & $137.79$ & $\mathbf{0.9}$ & $2.8$ & $35.84$ & $40.41$ \\
+                  & $120$ & $47.4$ & $74.3$ & $0.03$ & $0.03$ & $3.3$ & $11.6$ & $0.07$ & $0.18$ & $5.6$ & $9.6$ & $136.04$ & $168.44$ & $\mathbf{0.5}$ & $2.0$ & $60.69$ & $66.43$ \\
+                  & $140$ & $44.0$ & $67.9$ & $0.03$ & $0.04$ & $2.9$ & $8.8$ & $0.07$ & $0.30$ & $5.2$ & $9.1$ & $225.58$ & $287.27$ & $\mathbf{0.3}$ & $2.1$ & $94.95$ & $102.14$ \\
+                  & $160$ & $47.6$ & $60.5$ & $0.04$ & $0.05$ & $3.1$ & $5.7$ & $0.09$ & $0.23$ & $5.6$ & $8.0$ & $301.86$ & $425.50$ & $\mathbf{0.4}$ & $1.7$ & $142.00$ & $155.84$ \\
+                  & $180$ & $47.2$ & $65.9$ & $0.04$ & $0.05$ & $3.5$ & $7.6$ & $0.07$ & $0.19$ & $5.7$ & $9.4$ & $426.29$ & $609.24$ & $\mathbf{0.6}$ & $2.0$ & $199.21$ & $207.19$ \\
+                  & $200$ & $51.2$ & $69.6$ & $0.04$ & $0.07$ & $3.2$ & $8.7$ & $0.08$ & $0.14$ & $6.1$ & $10.6$ & $625.28$ & $839.26$ & $\mathbf{0.4}$ & $2.0$ & $271.37$ & $275.86$ \\
+                  & $220$ & $48.6$ & $61.2$ & $0.05$ & $0.07$ & $2.5$ & $6.2$ & $0.10$ & $0.15$ & $5.8$ & $9.0$ & $821.31$ & $961.05$ & $\mathbf{0.3}$ & $1.0$ & $359.15$ & $368.61$ \\
+                  & $240$ & $52.2$ & $69.1$ & $0.05$ & $0.07$ & $2.6$ & $7.5$ & $0.12$ & $0.20$ & $5.9$ & $8.8$ & $1016.96$ & $1259.41$ & $\mathbf{0.3}$ & $1.1$ & $464.09$ & $476.28$ \\
+                  & $260$ & $50.6$ & $64.7$ & $0.06$ & $0.08$ & $2.8$ & $5.0$ & $0.16$ & $0.31$ & $5.7$ & $7.9$ & $1288.40$ & $1559.81$ & $\mathbf{0.4}$ & $1.0$ & $591.17$ & $597.19$ \\
+                  & $280$ & $50.1$ & $61.2$ & $0.06$ & $0.08$ & $2.2$ & $4.2$ & $0.15$ & $0.35$ & $6.1$ & $8.9$ & $1878.63$ & $2648.13$ & $\mathbf{0.3}$ & $0.9$ & $746.37$ & $793.67$ \\
+                  & $300$ & $50.1$ & $58.3$ & $0.07$ & $0.08$ & $2.2$ & $4.9$ & $0.13$ & $0.26$ & $5.7$ & $8.6$ & $1766.21$ & $1827.78$ & $\mathbf{0.3}$ & $1.1$ & $927.52$ & $1003.91$ \\
+                  & $320$ & $49.6$ & $61.3$ & $0.07$ & $0.08$ & $1.9$ & $4.5$ & $0.17$ & $0.42$ & $5.1$ & $8.3$ & $2212.60$ & $2307.06$ & $\mathbf{0.3}$ & $1.2$ & $1164.09$ & $1221.47$ \\
+                  & $340$ & $49.7$ & $60.3$ & $0.08$ & $0.10$ & $1.6$ & $3.2$ & $0.16$ & $0.28$ & $5.8$ & $8.0$ & $2718.57$ & $2774.61$ & $\mathbf{0.1}$ & $0.3$ & $1342.44$ & $1373.60$ \\
+                  & $360$ & $48.5$ & $59.8$ & $0.08$ & $0.10$ & $1.9$ & $4.5$ & $0.16$ & $0.26$ & $5.7$ & $8.5$ & $3188.84$ & $3276.29$ & $\mathbf{0.2}$ & $0.6$ & $1676.73$ & $1912.52$ \\
+                  & $380$ & $52.2$ & $61.6$ & $0.09$ & $0.11$ & $1.7$ & $5.6$ & $0.17$ & $0.26$ & $5.5$ & $8.9$ & $3734.27$ & $3879.93$ & $\mathbf{0.1}$ & $0.6$ & $1918.42$ & $1988.23$ \\
+                  & $400$ & $47.5$ & $60.0$ & $0.10$ & $0.12$ & $1.6$ & $5.8$ & $0.17$ & $0.32$ & $5.3$ & $7.8$ & $4267.92$ & $4423.39$ & $\mathbf{0.1}$ & $0.5$ & $2226.77$ & $2363.69$ \\
+                \midrule
+                \multirow{16}{*}{$80$} & $100$ & $44.5$ & $60.8$ & $0.02$ & $0.03$ & $4.3$ & $10.9$ & $0.04$ & $0.07$ & $5.3$ & $10.0$ & $81.13$ & $109.85$ & $\mathbf{0.9}$ & $2.1$ & $35.49$ & $38.57$ \\
+                  & $120$ & $48.5$ & $74.6$ & $0.03$ & $0.04$ & $4.4$ & $13.1$ & $0.06$ & $0.10$ & $5.7$ & $11.8$ & $136.00$ & $178.34$ & $\mathbf{0.9}$ & $2.2$ & $60.33$ & $61.41$ \\
+                  & $140$ & $50.0$ & $72.8$ & $0.03$ & $0.04$ & $3.1$ & $8.3$ & $0.08$ & $0.24$ & $6.2$ & $10.2$ & $221.78$ & $339.32$ & $\mathbf{0.5}$ & $3.0$ & $94.99$ & $102.00$ \\
+                  & $160$ & $49.3$ & $64.4$ & $0.03$ & $0.04$ & $3.0$ & $8.0$ & $0.08$ & $0.14$ & $5.0$ & $7.7$ & $304.34$ & $352.26$ & $\mathbf{0.5}$ & $1.7$ & $141.12$ & $145.51$ \\
+                  & $180$ & $48.3$ & $64.0$ & $0.04$ & $0.05$ & $3.2$ & $7.0$ & $0.08$ & $0.23$ & $5.9$ & $11.1$ & $427.01$ & $775.58$ & $\mathbf{0.4}$ & $2.2$ & $200.38$ & $220.28$ \\
+                  & $200$ & $51.5$ & $69.9$ & $0.05$ & $0.06$ & $3.4$ & $7.2$ & $0.11$ & $0.33$ & $6.7$ & $9.9$ & $631.06$ & $1067.40$ & $\mathbf{0.6}$ & $2.5$ & $270.25$ & $273.32$ \\
+                  & $220$ & $51.2$ & $64.9$ & $0.05$ & $0.06$ & $3.0$ & $7.0$ & $0.12$ & $0.24$ & $6.5$ & $9.5$ & $824.33$ & $1036.95$ & $\mathbf{0.2}$ & $1.0$ & $357.43$ & $362.31$ \\
+                  & $240$ & $51.4$ & $61.9$ & $0.06$ & $0.11$ & $2.4$ & $5.5$ & $0.11$ & $0.20$ & $7.3$ & $10.1$ & $992.27$ & $1089.82$ & $\mathbf{0.2}$ & $1.1$ & $464.33$ & $478.96$ \\
+                  & $260$ & $50.8$ & $64.9$ & $0.06$ & $0.07$ & $2.3$ & $5.6$ & $0.13$ & $0.30$ & $6.3$ & $9.7$ & $1434.82$ & $2334.77$ & $\mathbf{0.3}$ & $1.2$ & $591.10$ & $618.70$ \\
+                  & $280$ & $49.0$ & $61.7$ & $0.06$ & $0.08$ & $1.7$ & $5.0$ & $0.14$ & $0.22$ & $6.6$ & $9.5$ & $1827.21$ & $2572.39$ & $\mathbf{0.2}$ & $0.9$ & $725.11$ & $736.20$ \\
+                  & $300$ & $53.6$ & $65.5$ & $0.07$ & $0.13$ & $2.7$ & $6.1$ & $0.14$ & $0.21$ & $6.8$ & $9.9$ & $1751.97$ & $1779.51$ & $\mathbf{0.3}$ & $1.4$ & $961.85$ & $1034.46$ \\
+                  & $320$ & $50.8$ & $63.0$ & $0.08$ & $0.12$ & $2.4$ & $6.0$ & $0.14$ & $0.25$ & $6.7$ & $10.4$ & $2273.39$ & $2341.29$ & $\mathbf{0.2}$ & $1.6$ & $1132.51$ & $1194.21$ \\
+                  & $340$ & $50.1$ & $61.6$ & $0.07$ & $0.08$ & $2.1$ & $4.1$ & $0.22$ & $1.54$ & $6.5$ & $9.3$ & $2705.29$ & $2764.62$ & $\mathbf{0.4}$ & $1.6$ & $1371.36$ & $1471.18$ \\
+                  & $360$ & $51.4$ & $59.8$ & $0.09$ & $0.18$ & $2.4$ & $5.6$ & $0.19$ & $0.35$ & $7.6$ & $10.0$ & $3193.28$ & $3383.06$ & $\mathbf{0.1}$ & $0.8$ & $1633.33$ & $1777.27$ \\
+                  & $380$ & $49.7$ & $63.4$ & $0.09$ & $0.10$ & $1.7$ & $5.3$ & $0.18$ & $0.27$ & $5.5$ & $8.5$ & $3726.48$ & $3822.47$ & $\mathbf{0.2}$ & $0.7$ & $1864.42$ & $1892.96$ \\
+                  & $400$ & $52.3$ & $59.1$ & $0.09$ & $0.12$ & $2.0$ & $4.5$ & $0.20$ & $0.36$ & $6.6$ & $9.0$ & $4248.11$ & $4381.40$ & $\mathbf{0.2}$ & $1.0$ & $2169.00$ & $2294.89$ \\
+                \bottomrule
+            \end{tabular}
+            \par\vspace{2pt}
+        \end{table}
+
+        
 
         \begin{figure}[H]
             \centering
             \begin{tikzpicture}
                 \begin{axis}[
-                    width=0.80\textwidth, height=4.2cm,
+                    width=0.92\textwidth, height=7.5cm,
                     xlabel={instance size $n$}, ylabel={mean gap (\%)},
                     xtick={100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400}, xticklabels={100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400},
-                    ymode=log, ymin=0.05, ymax=60,
-                    ytick={0.1,0.2,0.5,1,2,5,10,20,50}, yticklabels={0.1,0.2,0.5,1,2,5,10,$\vdots$,50},
-                    tick label style={font=\scriptsize}, label style={font=\small},
+                    ymin=0, ymax=10,
+                    ytick={0,1,2,3,4,5,6,7,8,9,10},
+                    minor y tick num=9,
+                    yticklabels={0,1,2,3,4,5,6,7,8,9,10},
+                    tick label style={font=\scriptsize}, y tick label style={font=\footnotesize}, label style={font=\small},
                     every axis plot/.append style={line width=0.9pt},
-                    legend columns=4,
+                    legend columns=3,
                     legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, draw=none,
                         /tikz/every even column/.append style={column sep=10pt}},
                     ]
@@ -1558,20 +1652,16 @@
                     \addplot[nehred] coordinates {(100,5.93) (120,5.60) (140,5.23) (160,5.64) (180,5.68) (200,6.08) (220,5.81) (240,5.86) (260,5.74) (280,6.05) (300,5.70) (320,5.07) (340,5.76) (360,5.68) (380,5.52) (400,5.32)};
                     \addlegendentry{NEH $[1{,}40]$}
                     \addplot[gagreen] coordinates {(100,0.91) (120,0.55) (140,0.32) (160,0.37) (180,0.57) (200,0.39) (220,0.25) (240,0.32) (260,0.37) (280,0.28) (300,0.29) (320,0.30) (340,0.09) (360,0.16) (380,0.14) (400,0.11)};
-                    \addlegendentry{LW-NEH $[1{,}40]$}
-                    \addplot[johnviolet] coordinates {(100,51.80) (120,47.37) (140,44.00) (160,47.56) (180,47.17) (200,51.23) (220,48.65) (240,52.21) (260,50.59) (280,50.13) (300,50.09) (320,49.58) (340,49.72) (360,48.51) (380,52.23) (400,47.51)};
-                    \addlegendentry{WSPT $[1{,}40]$}
+                    \addlegendentry{WNEH $[1{,}40]$}
                     \addplot[apxblue, dashed] coordinates {(100,4.34) (120,4.39) (140,3.11) (160,3.02) (180,3.21) (200,3.40) (220,2.98) (240,2.41) (260,2.28) (280,1.73) (300,2.65) (320,2.35) (340,2.10) (360,2.44) (380,1.72) (400,1.99)};
                     \addlegendentry{LW $[1{,}80]$}
                     \addplot[nehred, dashed] coordinates {(100,5.28) (120,5.68) (140,6.25) (160,5.05) (180,5.88) (200,6.65) (220,6.55) (240,7.32) (260,6.34) (280,6.62) (300,6.84) (320,6.68) (340,6.54) (360,7.63) (380,5.52) (400,6.57)};
                     \addlegendentry{NEH $[1{,}80]$}
                     \addplot[gagreen, dashed] coordinates {(100,0.87) (120,0.89) (140,0.53) (160,0.47) (180,0.41) (200,0.56) (220,0.25) (240,0.24) (260,0.27) (280,0.18) (300,0.34) (320,0.16) (340,0.37) (360,0.13) (380,0.20) (400,0.19)};
-                    \addlegendentry{LW-NEH $[1{,}80]$}
-                    \addplot[johnviolet, dashed] coordinates {(100,44.46) (120,48.52) (140,49.96) (160,49.25) (180,48.33) (200,51.47) (220,51.25) (240,51.41) (260,50.76) (280,48.97) (300,53.58) (320,50.84) (340,50.12) (360,51.41) (380,49.72) (400,52.30)};
-                    \addlegendentry{WSPT $[1{,}80]$}
+                    \addlegendentry{WNEH $[1{,}80]$}
                 \end{axis}
             \end{tikzpicture}
-            \caption{Large-scale, $w_j \sim UD[1, 100]$.}
+            \caption{Mean gap of three heuristics on large-scale instances with $w_{\max}=100$.}
             \label{fig:gap-large-k100}
         \end{figure}
         
