@@ -19,8 +19,9 @@ The configurations are the ones of Section 6.2 -- small K = 30 and K = 100
 (sizes 10 to 55) and large K = 30 and K = 100 (sizes 100 to 400), twenty
 instances each, drawn from the seed of the study -- read from the scripts that
 define them, ``run_small_k30``, ``run_small_k100``, ``run_large_k30`` and
-``run_large_k100``, so that the schedules here are built on the very instances
-the tables of Section 6.2 are read on.
+``run_large_k100``.  The processing times are the ones of those configs; the
+weights are drawn uniformly on the same range, where the drivers of the study
+draw them from a normal distribution.
 
 The reference the gap is taken against is the one of the other methods: the
 optimal value of the model on the small scale and the lower bound LB of Section
@@ -53,6 +54,7 @@ Usage
 from __future__ import annotations
 
 import argparse
+import random
 import statistics
 import sys
 import time
@@ -190,9 +192,15 @@ def record_instance(path, n, weights, seed, idx, total, obj, seconds,
 
 
 def record_path_of(scale):
-    """The record file of a group, in the folder of its scale, under nehw/."""
+    """
+    The record file of a group, in the folder of its scale, under nehw/.
+
+    The weights of these runs are uniform, where the records of the study are
+    normal: the file name carries that, so that the two data sets are never
+    written into one another's file.
+    """
     folder = NEHW_DIR / ("small" if scale.startswith("small") else "large")
-    return folder / "实例记录_nehw.txt"
+    return folder / "实例记录_nehw_uniform.txt"
 
 
 def configurations_of(driver, scale, base_seed):
@@ -242,6 +250,32 @@ def record_line(path, line):
         fh.write(line + "\n")
 
 
+def make_instances(n, cfg, instances, seed):
+    """
+    The instances of one configuration, with the weights drawn uniformly.
+
+    The processing times are drawn exactly as the driver's generator draws
+    them -- a_j and b_j first, from the same stream of the same seed -- so that
+    these instances differ from those of the study in the weights alone.  A
+    weight is uniform on {1, ..., K} in the narrow regime, and on {1, ..., n}
+    in the free one, where the study draws it from a normal distribution on
+    the same range.
+    """
+    rng = random.Random(seed)
+    out = []
+    for _ in range(instances):
+        a = [rng.randint(NEH.PROC_LO, cfg["proc_hi"]) for _ in range(n)]
+        b = [rng.randint(NEH.PROC_LO, cfg["proc_hi"]) for _ in range(n)]
+        if cfg["weights"] == "free":
+            w = [rng.randint(1, n) for _ in range(n)]
+        elif cfg["weights"] == "narrow":
+            w = [rng.randint(1, cfg["K"]) for _ in range(n)]
+        else:
+            raise ValueError("unknown weight setting: %r" % (cfg["weights"],))
+        out.append((a, b, w))
+    return out
+
+
 def run_group(scale, args, model):
     """Every configuration of one group, one run per instance; the gaps found."""
     driver = GROUP_DRIVER[scale]
@@ -259,7 +293,7 @@ def run_group(scale, args, model):
     gaps, unread = [], 0
     for done, (n, cfg, seed) in enumerate(configs, 1):
         wlabel, rlabel = cfg["weight_label"], cfg["range_label"]
-        data = driver.make_instances(n, cfg, args.instances, seed)
+        data = make_instances(n, cfg, args.instances, seed)
         head = ("  n=%-4d %-6s %-7s | %s (seed %d)"
                 % (n, wlabel, rlabel, LABEL, seed))
         print(head, flush=True)
@@ -267,12 +301,12 @@ def run_group(scale, args, model):
 
         objs, times, group_gaps = [], [], []
         for i, (a, b, w) in enumerate(data):
-            # The reference of the instance: the value of the model where the
-            # records hold one, the lower bound LB everywhere else.
-            base = model.get((n, cfg["proc_hi"], seed, i + 1))
-            if base is None:
-                base = instance_baseline(a, b, w)
-                unread += 1
+            # The model values the records hold are the optima of the instances
+            # of the study, whose weights are normal: with the weights here
+            # drawn uniformly they no longer describe this instance, so the
+            # reference is the lower bound LB alone.
+            base = instance_baseline(a, b, w)
+            unread += 1
             t0 = time.perf_counter()
             order = neh(a, b, w)
             seconds = time.perf_counter() - t0

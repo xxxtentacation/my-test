@@ -1,0 +1,1346 @@
+                                                          European Journal of Operational Research 273 (2019) 401–417
+
+
+
+                                                                 Contents lists available at ScienceDirect
+
+
+                                           European Journal of Operational Research
+                                                           journal homepage: www.elsevier.com/locate/ejor
+
+
+Invited Review
+
+Deterministic assembly scheduling problems: A review and
+classiﬁcation of concurrent-type scheduling models and solution
+procedures
+Jose M. Framinan∗, Paz Perez-Gonzalez, Victor Fernandez-Viagas
+Industrial Management, School of Engineering, University of Seville, Camino de los Descubrimientos s/n., Seville 41092, Spain
+
+
+
+
+a r t i c l e          i n f o                           a b s t r a c t
+
+Article history:                                         Many activities in industry and services require the scheduling of tasks that can be concurrently executed,
+Received 12 October 2017                                 the most clear example being perhaps the assembly of products carried out in manufacturing. Although
+Accepted 17 April 2018
+                                                         numerous scientiﬁc contributions have been produced on this area over the last decades, the wide exten-
+Available online 23 April 2018
+                                                         sion of the problems covered and the lack of a uniﬁed approach have led to a situation where the state
+In memory of Rainer Leisten                              of the art in the ﬁeld is unclear, which in turn hinders new research and makes translating the scientiﬁc
+                                                         knowledge into practice diﬃcult.
+Keywords:                                                    In this paper, we propose a uniﬁed notation for assembly scheduling models that encompass all
+Scheduling                                               concurrent-type scheduling problems. Using this notation, the existing contributions are reviewed and
+Assembly
+                                                         classiﬁed into a single framework, so a comprehensive, uniﬁed picture of the ﬁeld is obtained. In addi-
+Order scheduling
+                                                         tion, a number of conclusions regarding the state of the art in the topic are presented, as well as some
+Distributed ﬂowshop scheduling
+Agile manufacturing systems                              opportunities for future research.
+                                                                                                                            © 2018 Elsevier B.V. All rights reserved.
+
+
+
+
+1. Introduction                                                                              sidered a very relevant problem by academics and practitioners.
+                                                                                             Not surprisingly, a huge number of contributions in the area have
+    In industry and services, it is rather a common situation where                          been produced in the last decades – as our review, with more
+one activity can start only if a set of previous tasks (sometimes car-                       than 200 papers, can attest. However, to the best of our knowl-
+ried out by different resources) have been completed. These tasks                            edge, almost no attempt to review or classify these works has
+may be jointly scheduled in the different resources of the com-                              been carried out: we recall only the work by Khodke and Bhon-
+pany in order to achieve the desired goals, as individual sched-                             gade (2013) where contributions regarding real-time operation of
+ules in these resources would not ensure the necessary synchroni-                            assembly systems are discussed, although it covers a rather lim-
+sation to eﬃciently complete the tasks. Arguably the most visible                            ited part of the references discussed here, and the topic has suf-
+example of this type of problem occurs in the assembly of parts in                           fered from this lack of uniﬁed approach: since a uniﬁed classiﬁca-
+the manufacturing industry, henceforth the problem is known as                               tion or notation for the different problems does not exist, the same
+the Assembly Scheduling Problem or ASP. Recently, in most indus-                             models are given different names in different papers, and the case
+trial sectors, the strategy has changed from the paradigm of mass                            is not uncommon where some works neglect/ignore the existence
+production to the manufacture of complex products using post-                                of related results that could be applicable/compared. As a result,
+ponement strategies that usually entail the assembly of customised                           the-state-of-the-art of some problems and sub-problems remains
+features, mainly due to the increasing competition among compa-                              unclear, which hinders the advance of research results and their
+nies, and the increase of customer power. As a result, most com-                             applications in practice.
+panies nowadays focus on manufacturing only the speciﬁc parts of                                 In this paper, we aim to tackle these issues by proposing a uni-
+their productive processes in which they excel, and on outsourc-                             ﬁed notation for assembly scheduling problems. Using this nota-
+ing/purchasing those components/operations that do not constitute                            tion, we review and classify the existing contributions in the area.
+their core-competences. This leads to an increasing prevalence of                            The goal is to provide a global perspective of the ﬁeld so the main
+assembly operations and, as a consequence, the ASP is being con-                             results can be identiﬁed. Furthermore, we also discuss some open
+                                                                                             problems and possible research avenues.
+                                                                                                 The remainder of the paper is structured as follows: In
+  ∗
+      Corresponding author.                                                                  Section 2, we discuss the background and the research method-
+      E-mail address: framinan@us.es (J.M. Framinan).
+
+https://doi.org/10.1016/j.ejor.2018.04.033
+0377-2217/© 2018 Elsevier B.V. All rights reserved.
+402                                   J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417
+
+
+ology adopted. The formal statement of the problem and the pro-                   and Koulamas (2002). Furthermore, by focusing on the concurrency
+posed notation are presented in Section 3. In Section 4, we discuss               of operations, the literature on the so-called distributed assembly
+the contributions when the operations take place in dedicated ma-                 ﬂowshop scheduling problem can also be integrated, and some in-
+chines. In Section 5, we review the research where ﬂexible ma-                    sights derived from this connection are discussed in the conclu-
+chines are employed. The contributions dealing with assembly in                   sions.
+several (distributed) factories are reviewed in Section 6, while gen-                 This focus on scheduling with concurrent operations makes the
+eral layout models are discussed in Section 7. Finally, in Section 8,             wide range of literature on assembly lines to be out of the scope,
+the main conclusions and future research avenues are presented.                   as the speciﬁc concurrency problem is not dealt with in these
+                                                                                  papers. Analogously, papers devoted to planning assembly oper-
+2. Background and research methodology                                            ations (which do not explicitly consider the detailed capacity of
+                                                                                  the resources) are not included in the review. Finally, we focus
+    Many products are composed of assemblies and sub-assemblies.                  the review on papers assuming a deterministic setting. Although a
+Commonly cited examples in the ASP literature include ﬁre en-                     number of papers address the stochastic counterpart, such distinc-
+gine production (Lee, Cheng, & Lin, 1993), assembly ﬂow shop in                   tion is customary in most scheduling research, and trying to in-
+the computer industry (Potts, Savast’janov, Strusevich, Van Wassen-               tegrate stochastic assembly scheduling would produce an exceed-
+hove, & Zwaneveld, 1995), assembly of the body and chassis in the                 ingly large review.
+car industry (Fattahi, Hosseini, & Jolai, 2013b), circuit board pro-
+duction (Cheng & Wang, 1999), or plastic industry (Allahverdi &
+Aydilek, 2015), among others. Examples can also be found in ser-                  3. Problem statement and proposed notation
+vices/IT, including distributed database systems (Allahverdi & Al-
+Anzi, 2006b; 2012), or multi-page invoice printing systems (Zhang,                     The problem can be formalised as follows: Each job j ( j =
+Zhou, & Liu, 2010).                                                               1, . . . , n) consists of a chain of operations along s stages ({O11, j ,
+    The structure of a product can be depicted using an acyclic di-               . . . , O1r , j }, {O21, j , . . . , O2r , j }, . . . , {Os1, j , . . . , Osr , j }); operation Okr, j is the
+                                                                                           1                         2                                s
+rect graph or digraph (Kusiak, 1989) where the nodes represent op-                rth concurrent operation that should be performed on job j at
+erations and the arcs the precedence relations between the oper-                  stage k (rk indicates the number of operations to be carried out
+ations (He & Kusiak, 1998). In this manner, the digraph describes                 at stage k). If there is only one operation at stage k, then the oper-
+the sequence of operations required to complete a product. In this                ation sub-index can be dropped, i.e. Okj indicates the (only) opera-
+regard, the classiﬁcation by Kusiak (1989) distinguishes between                  tion to be performed at stage k on job j, that is Okj = Ok1, j .
+simple and complex products, the ﬁrst one being a product that has
+                                                                                      Each operation Okr, j may have technological constraints that im-
+at most one assembly operation in each level of assembly. How-
+ever, note that this operation-oriented description of the manu-                  pede the starting of the operation unless a set of operations in the
+facturing of a job is, in general, different to the resource-oriented             previous stages –denoted by A(Okr, j )– have been completed. Each
+description, since the sequence of operations required for a prod-                operation can be classiﬁed either as concurrent or merge type (the
+uct may be either performed each one by dedicated resources                       latter type indicated by an overline) depending on the cardinality
+(i.e. machines), or by ﬂexible resources that may carry out several               of the set A(Okr, j ). If |A(Okr, j )| ≤ 1, then Okr, j is of concurrent type.
+operations.                                                                       If |A(Okr, j )| > 1, then Okr, j is of merge type. The scheduling problem
+    Since scheduling deals with the allocation of operations to re-               is then completely deﬁned by giving, for each machine i, its pro-
+sources across time (see e.g. Framinan, Leisten, & Ruiz, 2014), the               cessing times for each operation pi (Okr, j ). For simplicity, if there is
+description of the set of resources that can carry out the dif-                   only one machine at stage k, the processing times are denoted by
+ferent operations – i.e. the machine environment – is a critical                  p(Okr, j ). Although not strictly required, we will assume that each
+data that usually determines the diﬃculty of the scheduling de-
+                                                                                  machine belongs only to one stage.
+cisions. In this regard, the classical notation for scheduling prob-
+                                                                                      Some attempts have been made by several researchers to in-
+lems (Graham, Lawler, Lenstra, & Rinnooy Kan, 1979) focuses on
+                                                                                  troduce a notation for these types of scheduling problems (most
+the machine environment rather than solely on the sequence of
+                                                                                  times just covering a subset of assembly scheduling problems), all
+operations, and this view will also be adopted in this paper for the
+                                                                                  of them based on the standard 3-ﬁeld notation by Graham et al.
+proposed notation. In the case of assembly operations, such a view
+                                                                                  (1979). Although all these proposals have some merits, they are
+naturally leads to a distinction among scheduling using ﬂexible ma-
+                                                                                  oriented towards speciﬁc problem types and do not cover all the
+chines (i.e. machines that can carry out several operations on the
+                                                                                  extension of ASP. We therefore propose the following notation: If
+jobs) and dedicated machines (i.e. machines that can only carry out
+                                                                                  we consider a single-assembly case – i.e. only one operation of
+one and only one type of operation on the job). This distinction
+                                                                                  merge type, these layouts can be noted as
+will be employed in this review to classify the contributions.
+    Although we retain the term assembly, the review focuses on                   α1 → α2 |β|γ
+scheduling problems where some operations may be performed
+concurrently (i.e. the existence of a set of operations that can                  where α 1 is the machine environment prior to the concurrent op-
+be carried out in parallel to be completed before the starting of                 eration. In this environment, all operations preceding the concur-
+another operation), which does not necessarily mean a physical                    rent operation are performed. α 2 is the machine environment of
+assembly. In this regard, papers related to the so-called order                   the concurrent and subsequent operations. In this environment, as-
+scheduling problem are included as a special case of concurrency                  sembly and subsequent operations take place. Note that, although
+of operations. In the standard order scheduling problem, a set of                 in most models the ﬁrst stage of the α 2 layout is the assembly
+orders composed of jobs have to be scheduled in different (usu-                   stage, it does not always have to be the case, being an example the
+ally dedicated) machines in order to minimise some order-related                  papers where the components of a product are grouped together to
+objective. Clearly, these jobs can be modelled as operations that                 be ﬁrstly transported (ﬁrst stage of α 2 ) and secondly assembled in
+should be completed so the order (a job, in the ASP terminology)                  further stages (successive stages of α 2 ). However, since the collec-
+is ﬁnished. As a consequence, this type of problems can be re-                    tive transportation of the components of the products requires that
+garded as assembly problems where the assembly operation has                      all of them have been completed, the entity to be processed in α 2
+zero processing times, a connection already remarked by Kyparisis                 is the job (with all its operations).
+                                       J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417                                       403
+
+
+     The following values for α 1 can be identiﬁed in the literature:              extended notation in this paper, we believe that this ability to be
+                                                                                   extended to complex layouts is another interesting feature of the
+ • 1: Single machine: in this case, the single machine is a ﬂexible
+                                                                                   proposed notation. Finally, note that some of the simple layouts
+   machine capable of carrying out all operations of the job to be
+                                                                                   described before, such as DPm or DFm, could be denoted also as
+   later assembled. In some papers, such assembly layout with a
+                                                                                   (1, . . . , 1 ) → α2 , or as (F m, . . . , F m ) → α2 , respectively. However,
+   ﬂexible machine is denoted as agile manufacturing system.
+                                                                                   we believe that DPm and DFm provide a more compact notation
+ • Pm/Qm/Rm: m parallel machines can carry out each one of the
+                                                                                   and will be used henceforth.
+   operations of the job. Pm assumes identical machines, whereas
+                                                                                       Equipped with this notation, we will review the existing con-
+   Qm assumes related machines. Finally, the unrelated parallel
+                                                                                   tributions in the following sections. Since most of them focus on
+   machine case is denoted by Rm. Since the machines are ﬂex-
+                                                                                   single-assembly layouts, and given the fact that assembly prob-
+   ible, the number of different operations is not limited to the
+                                                                                   lems are quite different conceptually depending on whether the
+   number of machines.
+                                                                                   operations prior to assembly take place in dedicated machines,
+ • DPm: m dedicated parallel machines carry out a speciﬁc opera-
+                                                                                   or not, Section 4 is devoted to single-assembly scheduling prob-
+   tion of the job. Dedicated in this context means that each ma-
+                                                                                   lems with dedicated machines in the α 1 ﬁeld. Section 5 is de-
+   chine can carry out one and only one speciﬁc type of operation.
+                                                                                   voted to scheduling problems with ﬂexible machines in the α 1
+   Therefore, a job consists of, at maximum, m operations before
+                                                                                   ﬁeld. Section 6 is devoted to distributed assembly problems, and
+   being assembled.
+                                                                                   Section 7 discusses general assembly models.
+ • Fm: A ﬂowshop consisting of m (ﬂexible) machines can carry
+                                                                                       To facilitate the study of the different contributions,
+   out each one of the operations of the job before its assembly.
+                                                                                   Tables 1–6 are provided as summaries of the different lay-
+   More speciﬁcally, all operations prior to the assembly take place
+                                                                                   outs, noting the main focus of the references. The abbreviations
+   in a m-machine ﬂowshop.
+                                                                                   used in these tables are:
+ • DFm: f dedicated m-machine ﬂowshops carry out each one of
+
+   the operations of the job. In other words, each set of opera-                        CA       Analysis of the Complexity of the Problem
+   tions prior to the assembly takes place in one speciﬁc ﬂowshop                       DR       Dominance Rules
+                                                                                        LB       Development of Lower Bounds for the problem
+   layout. Since each ﬂowshop is dedicated to one speciﬁc type of
+                                                                                        PP       Problem Properties (other than dominance rules/lower bounds)
+   operation, the product is composed of, at maximum, f compo-                          DP       Dynamic Programming
+   nents to be assembled.                                                               BB       Development of a Branch and Bound procedure
+ • PFm: f ﬂexible m-machine ﬂowshops in parallel are able to                            PA       Proposal of Polynomial-Time Algorithms
+   carry out each one of the operations prior to the assembly of                        IP       Development of an Integer Programming (Not Linear) model
+                                                                                        MILP     Development of a MILP model
+   the job. More speciﬁcally, the machine environment is com-                           QM       Development of a quadratic model
+   posed of f (possibly different) m-machine ﬂowshops, each one                         CH       Proposal of Constructive Heuristics
+   capable to carry out all operations of the jobs to be assembled.                     MH       Proposal of Meta-Heuristics
+   Therefore, in this case the number of components of the prod-
+   uct is not limited to f.
+ • HFm: the operations prior to the assembly of the jobs take
+                                                                                   4. Assembly scheduling with dedicated machine
+   place in a ﬂexible m-stage hybrid ﬂowshop before the assem-
+                                                                                        Although different dedicated layouts can be employed to carry
+   bly. More speciﬁcally, all components of the products can be
+                                                                                   out the operations prior to the assembly of the jobs, we are only
+   manufactured in the hybrid ﬂowshop.
+                                                                                   aware of contributions dealing with dedicated machines in parallel,
+    Clearly, the previous values of the α 1 parameter can also be                  i.e. the DPm → α 2 layout. In this setting, r1 the number of concur-
+identiﬁed for α 2 . In addition, α2 = 0 means that the processing                  rent operations in the ﬁrst stage is assumed to be m. The following
+times of the assembly operation are zero. This may serve to model                  subsections discuss the related contributions.
+the order scheduling problem (see Section 4.1). In this problem, a
+number of orders –each one composed of up to m different prod-                     4.1. Order scheduling: DPm → 0 layout
+ucts – have to be scheduled in m machines, where each machine
+can manufacture only an speciﬁc product. Clearly, the order is only                    The main contributions regarding this layout – depicted in
+completed when all products forming the order have been com-                       Fig. 1(a) – are summarised in Table 1. Depending on the ob-
+pleted, henceforth it can be seen as an assembly operation with                    jective, the problems have different complexity (see Leung, Li, &
+zero-assembly times. Figs. 1 and 2 show some samples of the typ-                   Pinedo, 2005a for a review of the complexity of some of the prob-
+ical layouts, while instance problems for the main layouts and                     lems). For makespan minimisation without additional constraints,
+Gantt charts of a sample schedule are provided in the additional                   the problem has been shown to be polynomial by Wagneur and
+on-line material.                                                                  Sriskandarajah (1993), being the makespan value independent of
+    Regarding the different constraints that may appear in the                     the schedule. The total completion time objective has received a
+β ﬁeld, we adopt the standard notation trying to make it as                        lot of attention: The problem has been ﬁrst addressed by Wagneur
+clear as possible. Henceforth, the constraints should be interpreted               and Sriskandarajah (1993), who showed it to be NP-hard, although
+as they apply to some jobs/stages/machines of the process, but                     their proof contained a ﬂaw and its complexity was not con-
+not necessarily in all stages/machines. For instance, recrc in the                 ﬁrmed until (Roemer & Ahmadi, 1997). Other contributions re-
+1 → 1|recrc|Cmax problem indicates that some jobs – but not all –                  garding the complexity of the problem for the weighted case are
+visit at least one machine – but not all – more than once. Finally,                Ahmadi, Bagchi, and Roemer (2005) and Roemer (2006). Also for
+regarding the γ ﬁeld, the standard notation is adopted, using the                  the weighted case, the NP-hardness of the speciﬁc case of m = 2
+extension by T’Kindt and Billaut (2006) for the multicriteria case.                was independently established by Sung and Yoon (1998).
+A full description of the three ﬁelds is given as additional on-line                   Regarding exact procedures, Wang, Shi, and Shi (2013) and
+material.                                                                          Shi, Wang, Liu, and Shi (2017) propose a quadratic formulation of
+    Note that the proposed notation can also model multi-assembly                  the weighted case. With respect to approximate procedures, dif-
+layouts by nesting concurrency arrows in parenthesis: In this man-                 ferent constructive heuristics have been proposed by Leung, Li,
+ner, the complex layout in Fig. 3 can be noted as (((DPm → 1,                      and Pinedo (2005b) and Framinan and Perez-Gonzalez (2017b),
+Fm) → Pm), 1) → Fm|β |γ . Although we seldom make use of this                      the latter being the best procedure with regard to approximate
+404          J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417
+
+
+
+
+      Fig. 1. Several layouts for the case with dedicated machines prior to the assembly operations.
+
+
+
+
+                          Fig. 2. Several layouts for the ﬂexible machine case.
+                                               J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417                              405
+
+
+                       Table 1
+                       Summary of contributions in Section 4.1 (∗ Notation is described in the additional on-line material).
+
+                         Problem∗                                         Reference                             Analysis   Exact    Approximate
+
+                         DPm → 0||Cmax                                    Wagneur and Sriskandarajah (1993)     CA
+                                                                          Leung et al. (2006b)                  CA                  CH
+                         DPm → 0|| Cj                                    Wagneur and Sriskandarajah (1993)     CA
+                                                                          Roemer and Ahmadi (1997)              CA
+                                                                          Roemer (2006)                         CA
+                                                                          Leung et al. (2005b)                  PP                  CH
+                                                                          Framinan and Perez-Gonzalez (2017b)                       CH, MH
+                                  
+                         DP2 → 0|| w j C j                                Sung and Yoon (1998)                  CA                  CH
+                                  
+                         DPm → 0|| w j C j                                Wang and Cheng (2003)                                     CH
+                                                                          Ahmadi et al. (2005)                  CA, LB              CH
+                                                                          Garg et al. (2007)                    CA                  CH
+                                                                          Wang and Cheng (2007)                                     CH
+                                                                          Leung et al. (2007a)                                      CH
+                                                                          Leung et al. (2008b)                  PP                  CH
+                                                                          Wang et al. (2013)                               QM
+                                                                          Shi et al. (2017)                                QM
+                                          
+                         DPm → 0|r j | w j C j                            Garg et al. (2007)                    CA                  CH
+                         DPm → 0||Lmax                                    Wagneur and Sriskandarajah (1993)     CA
+                         DPm → 0|| Tj                                    Wagneur and Sriskandarajah (1993)     CA
+                                                                          Lee (2013)                            PP         BB       CH
+                                                                          Framinan and Perez-Gonzalez (2018)                        CH, MH
+                                                            
+                         DPm → 0|learning − e f f.|             Tj        Xu et al. (2016)                      DR         BB       MH
+                         DPm → 0|| Uj                                    Wagneur and Sriskandarajah (1993)     CA
+                                                                          Leung et al. (2006b)                  PP         BB       CH
+                                                                          Lin and Kononov (2007)                CA                  CH
+                                   
+                         DPm → 0|| w j U j                                Lin and Kononov (2007)                CA                  CH
+                                              
+                         DPm → 0|| ( C Aj , C Bj )                       Lin et al. (2017)                     DR         BB       MH
+                         DP2 → 0||Cost function                           Li and Ou (2007)                                          CH
+                         DP2 → 0||Cost function                           Li and Vairaktarakis (2007)                               CH
+                         DPm → 0||F ( f 1 (C1 ), . . . , F ( f n (Cn ))   Cai and Zhou (2004)                   PP         DP
+
+
+
+
+                                                                                              review on scheduling problems with interfering jobs). One B & B
+                                                                                              with several dominance rules is presented, and some metaheuris-
+                                                                                              tics are proposed.
+                                                                                                  Regarding due-date related objectives, Wagneur and Sriskan-
+                                                                                              darajah (1993) and Leung, Li, and Pinedo (2006b) show that the
+                                                                                              EDD rule is optimal for the maximum lateness. The problem with
+                                                                                              total tardiness is shown to be unary NP-hard by Wagneur and
+                                                                                              Sriskandarajah (1993), and Lee (2013) presents a B & B procedure
+                                                                                              and several constructive heuristics for the problem. For this prob-
+                                                                                              lem, Framinan and Perez-Gonzalez (2018) propose both a fast con-
+                                                                                              structive heuristic and a high-performing matheuristic. Xu et al.
+                                                                                              (2016) address the problem with position-based learning effect,
+                                                                                              proposing dominance rules, a B & B procedure, and two meta-
+                 Fig. 3. A complex assembly shop layout.
+                                                                                              heuristics. The objective of minimisation of the number of late jobs
+                                                                                              is shown to be binary NP-hard by Wagneur and Sriskandarajah
+                                                                                              (1993). In fact, Lin and Kononov (2007) show that even the special
+methods. Approximate solutions for the weighted version of the                                case with common due dates is also NP-hard. These authors pro-
+problem are given by Wang and Cheng (2003), Ahmadi et al.                                     pose an LP-based approximate algorithm for the weighted and un-
+(2005), Garg, Kumar, and Pandit (2007), Leung, Li, and Pinedo                                 weighted cases, and a constructive heuristic for the common due
+                                                                                                                            
+(2007a), Wang and Cheng (2007) and Leung, Li, and Pinedo                                      date case for the  Uj and      w j U j problems. An exact algorithm
+(2008b), although only the paper by Ahmadi et al. (2005) ad-                                  for the problem is also proposed by Leung et al. (2006b) together
+dresses a computational experience to test the performance of the                             with a heuristic and a greedy algorithm for the  Uj problem with
+proposed heuristics, which are not compared with other avail-                                 common due dates, although their contributions are not compared
+able heuristics. The rest of the papers are devoted to establish-                             with those by Lin and Kononov (2007).
+ing the worst-case performance of the heuristics. The works by                                    Regarding general cost functions, Li and Ou (2007) and Li and
+Leung et al. (20 07a, 20 08b) present a computational experience of                           Vairaktarakis (2007) address the DP2 → 0 layout with a cost func-
+the heuristics proposed, but in the testbed it is assumed that all                            tion, for which the authors develop some polynomial time heuris-
+weights are the same and the heuristics are not compared with                                 tics. Cai and Zhou (2004) study the problem for max-type and
+existing ones. For the speciﬁc two machines/components case and                               sum-type non-decreasing functions of the completion times of the
+weighted jobs, Sung and Yoon (1998) propose some constructive                                 jobs in the context of teamworks. They present some problem
+heuristics. Finally, Lin et al. (2017) address the version with inter-                        properties and a dynamic programming procedure, although this
+fering jobs, where one set of jobs has to minimise the completion                             reference is disconnected from the main stream of order schedul-
+time, and the completion time of the other set of jobs cannot ex-                             ing and it partially overlaps with existing works.
+ceed a given value (see e.g. Perez-Gonzalez & Framinan, 2014 for a
+406                                         J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417
+
+
+                   Table 2
+                   Summary of contributions in Sections 4.2. (∗ Notation is described in the additional on-line material).
+
+                     Problem∗                                     Reference                                  Analysis       Exact   Approximate
+
+                     DP2 → 1||Cmax                                Lee et al. (1993)                          CA             BB      CH
+                                                                  Haouari and Daouas (1999)                  PP, LB         BB      CH
+                                                                  Karuno and Nagamochi (2002)                LB, PP                 CH
+                                                                  Sun et al. (2003)                                                 CH
+                     DPm → 1||Cmax                                Potts et al. (1995)                        CA                     CH
+                                                                  Hariri and Potts (1997)                    DR, LB         BB
+                     DP2 → 1|rj |Cmax                             Sung and Juhn (2009)                       CA, PP, DR     BB      CH
+                     DPm → 1|rj |Cmax                             Komaki and Kayvanfar (2015)                LB                     CH, MH
+                     DP2 → 1|BS|Cmax                              Lin et al. (2006)                          CA, PP, LB             CH
+                     DPm → 1|STsi |Cmax                           Allahverdi and Al-Anzi (2006a)             DR                     CH, MH
+                     DPm → 1|ai , ptmn − nr|Cmax                  Hadda et al. (2007)                        PP                     CH
+                     DPm → 1|ai , pmtn − semi|Cmax                Hadda et al. (2014)                        PP                     CH
+                     DPm → 1|no − wait |Cmax                      Mozdgir et al. (2013b)                                            MH
+                     DPm → 1| p − batch, STsi |Cmax               Kovalyov et al. (2004)                     CA                     CH
+                     DPm → 1|s − batch, STsi |Cmax                Kovalyov et al. (2004)                     CA                     CH
+                                                   
+                     DP3 → 1|learning − e f f ect | C j           Wu et al. (2018)                           PP             BB      MH
+                     DPm → 1|| Cj                                Al-Anzi and Allahverdi (2006)                                     CH, MH
+                                                                  Blocher and Chhajed (2008)                 PP, LB                 CH
+                                                                  Allahverdi and Al-Anzi (2012)                                     MH
+                                                                  Framinan and Perez-Gonzalez (2017a)                               CH, MH
+                     DPm → 1|STsi | Cj                           Allahverdi and Al-Anzi (2008c)             DR                     MH
+                                                                  Allahverdi and Al-Anzi (2009)                                     MH
+                                 
+                     DPm → 1|| w j C j                            Tozkapan et al. (2003)                     DR, LB         BB
+                     DPm → 1||Lmax                                Allahverdi and Al-Anzi (2006b)                                    MH
+                     DPm → 1|STsi |Lmax                           Al-Anzi and Allahverdi (2007a)             DR                     MH
+                                                                  Al-Anzi and Allahverdi (2007b)             DR                     MH
+                     DP2 → 1|| Tj                                Allahverdi and Aydilek (2015)                                     MH
+                                                                  Lee and Bang (2016)                        DR, MILP       BB      CH
+                     DPm → 1|STsi | Tj                           Allahverdi et al. (2016b)                  DR                     MH
+                     DPm → 1|STsi |Tmax                           Aydilek et al. (2017)                      DR                     MH
+                     DPm → 1|| Uj                                Allahverdi et al. (2016a)                                         CH, MH
+                     DPm → 1||Fl (Cmax ,  Cj )                   Allahverdi and Al-Anzi (2008a)                                    MH
+                                                                  Torabzadeh and Zandieh (2010)                                     MH
+                                                                  Shokrollahpour et al. (2011)                                      MH
+                                                                  Seidgar et al. (2014)                                     MILP    MH
+                     DPm → 1|STsi |Fl (Cmax ,  Cj )              Tian et al. (2013)                                                MH
+                     DPm → 1||Fl (Cmax ,  Uj )                   Navaei et al. (2010)                                              MH
+                     DPm → 1||Fl (Cmax , Lmax )                   Al-Anzi and Allahverdi (2009)                                     MH
+                     DPm → 1|STsd |Fl (Cmax , Tmax )              Maboudian and Shafaei (2009)               LB             IP
+                     DPm → 1||Fl (Cmax , Lmax , Emax )            Yan et al. (2014)                          DR                     MH
+                     DPm → 1||Fl (maintenance, breakdowns )       Seidgar et al. (2016)                                     MILP    MH
+
+
+
+
+4.2. Single machine in the assembly stage: DPm → 1 layout                                   Some extensions of the DP2 → 1||Cmax problem have been also
+                                                                                        addressed: Sung and Juhn (2009) consider that one of the com-
+    This problem – depicted in Fig. 1(b) – has been studied for the                     ponents is purchased, therefore it is only available after a given
+case where there are two dedicated parallel machines in the α 1                         time. The authors prove that this problem is NP-hard and show
+ﬁeld, as well as for the general m dedicated machines case. A sum-                      that only permutation schedules have to be considered. They also
+mary of the contributions is shown in Table 2. Note that, since this                    propose a B & B procedure and three heuristic algorithms for the
+layout can be seen as a generalisation of the classical 2-machine                       problem. Note that this problem can be seen as a particular case
+ﬂowshop, its complexity could be discussed only for the makespan                        of the DP2 → 1|rj |Cmax assuming that the release date of the com-
+objective, as the rest of usual objectives are NP-hard for the 2-                       ponent that is not purchased is zero for all products, and that the
+machine ﬂowshop.                                                                        processing time of the purchased component is zero for all prod-
+    Regarding the case of two machines, the DP2 → 1||Cmax prob-                         ucts, a problem addressed by Komaki and Kayvanfar (2015) for m
+lem has been shown to be strongly NP-hard by Lee et al. (1993),                         machines that is discussed below. The same problem, assuming
+although it is polynomially solvable if, for each job, its processing                   that the assembly machine processes batches of speciﬁc jobs, and
+time Table 3 on one of the dedicated machines is high or equal                          that a (non-sequence dependent) setup is required every time a
+than on the other machine. These authors develop a B & B proce-                         batch is formed, is addressed by Lin, Cheng, and Chou (2006), i.e.
+dure for the problem, together with some heuristics. Another ap-                        the DP2 → 1|BS|Cmax problem. The authors prove that this prob-
+proximate algorithm with a tighter worst case is given by Karuno                        lem is strongly NP-hard also in the special case where the pro-
+and Nagamochi (2002). Some constructive, real-time heuristics are                       cessing times of the assembly machine are the same for all jobs.
+proposed for the problem by Sun, Morizawa, and Nagasawa (2003).                         The authors also detect some few polynomially solvable cases,
+An extremely eﬃcient B & B algorithm is given by Haouari and                            and provide heuristics for the problem. Lee and Bang (2016) pro-
+Daouas (1999). The authors show that instances with n ≤ 200 could                       pose a branch and bound procedure and a constructive heuris-
+be solved in few seconds, so it can be stated that this problem                         tic for the DP2 → 1|| Tj problem. Finally, the three-machine case
+is optimally solvable for a large number of jobs, while there are                       with total ﬂowtime objective and learning effect has been ad-
+extremely good and fast approximate algorithms if very large in-                        dressed by Wu et al. (2018), who present a B & B procedure and a
+stances are considered.                                                                 metaheuristic.
+                                             J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417                              407
+
+
+               Table 3
+               Summary of contributions in Sections 4.3 and 4.4 (dedicated machines with more than a single machine at assembly stage). (∗ Notation
+               is described in the additional on-line material).
+
+                Problem∗                                                        Reference                                   Analysis   Exact   Approx.
+
+                DPm → Rm||Cmax                                                  Navaei et al. (2013)                                   MILP    MH
+                DPm → Pm|STsd |Cmax                                             Zhang et al. (2010)                                    MILP    MH
+                DPm → P2|| Cj                                                  Sung and Kim (2008)                         PP         BB
+                DPm → P2|| Cj                                                  Al-Anzi and Allahverdi (2012)                                  MH
+                                                                                Allahverdi and Al-Anzi (2012)                                  MH
+                                                                                Al-Anzi and Allahverdi (2013)                                  MH
+                                                       
+                DPm → Pm|BSi j , work − shi f t − lot | w j C j                 Nejati et al. (2016)                                   IP      MH
+                DPm → Rm|STsd |Fl (HC, DC)                                      Navaei et al. (2014)                                   MILP    MH
+                DPm → Rm||Fl (Cmax ,  Cj )                                     Mozdgir et al. (2013a)                                 MILP    MH
+                DPm → F2||Cmax                                                  Koulamas and Kyparisis (2001)               PP                 CH
+                DPm → F2||Cmax                                                  Komaki et al. (2017)                        PP                 MH
+                DRm → F2|STsd | Cj                                             Andres and Hatami (2011)                               MILP
+                DPm → F2|STsd |Fl ( Cj , Tmax )                                Hatami et al. (2010)                        LB         MILP    MH
+                                                                 
+                DPm → F 2|ai , pmtn − semi|Fl ( w j C j , w j T j , w j E j )   Shoaardebili and Fattahi (2015)                        MILP    MH
+                DPm → F2|STsd |( Cj ,  Tj )                                  Cunha Campos and Claudio Arroyo (2014)                         MH
+                                                
+                DPm → F 2|(Cmax , Fl ( w j T j , E j ))                        Tajbakhsh et al. (2014)                                MILP    MH
+                                                    
+                DPm → F 2|STsd , blocking|Fl (Cmax , w j C j )                  Maleki-Darounkolaei et al. (2012)                      MILP    MH
+                                                                                Maleki-Daronkolaei and Seyedi (2013)                           MH
+                DPm → F 2| p − batch|Fl (AT, DC )                               Wang et al. (2016)                                             CH, MH
+                DPm → HF2(1, DPm)|| Cj                                         Xiong et al. (2015)                         LB         MILP    CH, MH
+
+
+
+
+    For the general m-machine case, this problem has been ad-                               independently derive properties for some special cases of the
+dressed by many authors, for different objectives and with some                             DPm → 1|| Cj problem and propose constructive heuristics, most
+extensions. Regarding the makespan, Potts et al. (1995) are the ﬁrst                        of them similar/equivalent to those proposed in the previous ref-
+to address the problem. Independently from Lee et al. (1993), they                          erences. Finally, when setup times have to be taken into account,
+show it is strongly NP-hard, and develop a heuristic providing a                            Allahverdi and Al-Anzi (20 08c, 20 09) present several metaheuris-
+worst case of 2 − 1/m (note that this reduces to that by Lee et al.,                        tics for the DPm → 1|STsi | Cj problem.
+1993 if m = 2). Hariri and Potts (1997) propose a B & B algorithm                               Regarding due-date objectives, the DPm → 1||Lmax problem is
+able to provide optimal solutions in few seconds for more than                              addressed by Allahverdi and Al-Anzi (2006b) using metaheuris-
+50 0 0 jobs and 10 machines. Given these results, it can be con-                            tics. This objective with sequence-independent setups is studied
+cluded that, for most realistic-size instances, this problem can be                         in Al-Anzi and Allahverdi (2007a,b), also using metaheuristics.
+solved. In addition, the heuristics by Sun et al. (2003) – originally                       The DPm → 1|| Tj problem has been addressed by Allahverdi and
+proposed for m = 2 – are extended for the general case with ex-                             Aydilek (2015), and Lee and Bang (2016). The ﬁrst reference pro-
+cellent results.                                                                            pose some metaheuristics, while the latter proposes a MILP and a
+    The problem with makespan and setup times is addressed us-                              B & B procedure. The case where there are sequence-independent
+ing constructive heuristics and metaheuristics by Allahverdi and                            setups is studied by Allahverdi, Aydilek, and Aydilek (2016b), who
+Al-Anzi (2006a). Hadda, Dridi, and Hajri-Gabouj (2007) and Hadda,                           propose several metaheuristics. The objective of maximum tardi-
+Dridi, and Hajri-Gabouj (2014) address the DP m → 1|ai , pmtn −                             ness with sequence-independent setups is addressed by Aydilek,
+semi|Cmax and DP m → 1|ai , pmtn − nr|Cmax problems, proposing                              Aydilek, and Allahverdi (2017), who study some problem proper-
+some heuristic algorithms and giving their worst cases. The                                 ties and propose a metaheuristic. Finally, Allahverdi, Aydilek, and
+DPm → 1|rj |Cmax problem is addressed by Komaki and Kayvanfar                               Aydilek (2016a) address the DPm → 1|| Uj problem also by means
+(2015) by means of constructive heuristics based on dispatching                             of metaheuristics.
+rules and metaheuristics. Three metaheuristics are also proposed                                In addition to the single criterion problems, there are sev-
+by Mozdgir, Ghomi, Jolai, and Navaei (2013b) for the DP m → 1|no −                          eral contributions focusing on a combination of criteria for the
+wait |Cmax problem. Finally, the problem with makespan objective                            DPm → 1 layout, including:
+and batches is addressed by Kovalyov, Potts, and Strusevich (2004).
+The authors assume that the manufacturing operations on machine                              • The DPm → 1||Fl (Cmax ,  Cj ) problem has been addressed by sev-
+i are carried out in batches of maximum size β i , and that assembly                           eral researchers: Allahverdi and Al-Anzi (2008a), Torabzadeh
+is performed in batches of maximum size β A . In this setting, they                            and Zandieh (2010), Shokrollahpour, Zandieh, and Dorri
+explore the p-batch and s-batch cases, the latter also with setups.                            (2011),Tian, Liu, Yuan, and Wang (2013) – in this case consider-
+                     
+    The DP m → 1|| w j C j problem is addressed by Tozkapan,                                   ing setup times, and Seidgar, Kiani, Abedi, and Fazlollahtabar
+Kirca, and Chung (2003) for the ﬁrst time. The authors show                                    (2014). All these papers propose different metaheuristics and
+that the optimal solutions are non-delay, permutation sched-                                   only partial comparisons exist among them, so the state-of-the-
+ules (this result is later presented independently by Blocher &                                art remains unclear due to the lack of a comprehensive compu-
+Chhajed, 2008 for the un-weighted case). They propose a B &                                    tational evaluation.
+B algorithm and constructive heuristics. The rest of the existing                            • Navaei, Mozdgir, and Hidaji (2010) propose two metaheuris-
+contributions for this problem have focused on the un-weighted                                 tics for the makespan and the number of tardy jobs, i.e. the
+case: the heuristics by Tozkapan et al. (2003) are outperformed                                DPm → 1||Fl (Cmax ,  Uj ) problem.
+by those in Al-Anzi and Allahverdi (2006), who also propose sev-                             • Allahverdi   and Al-Anzi (2008b) and Al-Anzi and Al-
+eral metaheuristics. These metaheuristics are further improved by                              lahverdi (2009) develop different metaheuristics for the
+a new set of metaheuristics by Allahverdi and Al-Anzi (2012). The                              DPm → 1||Fl (Cmax , Lmax ) problem.
+best-so-far approximate heuristics for the un-weighted case are                              • Maboudian and Shafaei (2009) study the DPm → 1|ST |F (Cmax ,
+                                                                                                                                                       sd l
+given by Framinan and Perez-Gonzalez (2017a). As mentioned be-                                 Tmax ) problem, proposing a non-linear mathematical model and
+fore, an earlier contribution is Blocher and Chhajed (2008), who                               a lower bound.
+408                                    J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417
+
+
+ • Yan, Wan, and Xiong (2014) propose a metaheuristic for a linear                  • The problem DPm → F2|STsd |Fl ( Cj , Tmax ) is addressed by
+   combination of makespan, maximum earliness and maximum                             Hatami, Ebrahimnejad, Tavakkoli-Moghaddam, and Maboudian
+   tardiness, i.e. the DPm → 1||Fl (Cmax , Emax , Tmax ) problem.                     (2010) by means of a mathematical model and metaheuristics.
+                                                                                                                                                       
+ • Seidgar, Zandieh, and Mahdavi (2016) address the problem with                    • The problem DP m → F 2|a , pmtn − semi|F (              C j , T j , E j ) is
+                                                                                                                  i                    l
+   preventive maintenance and objectives related to makespan                          tackled by Shoaardebili and Fattahi (2015), who present multi-
+   and system unavailability. A MILP model and several meta-                          objective metaheuristics.
+                                                                                                                                   
+   heuristics are proposed.                                                         • The problem DP m → F 2|ST |# (           C j , T j ) is addressed by
+                                                                                                                     sd
+                                                                                      Cunha Campos and Claudio Arroyo (2014), who propose a
+    Finally, note that, although the problem in the DPm → 1 setting                   multi-objective metaheuristic (genetic algorithm).
+usually considered in the literature consists of ﬁnding a sequence                                                                           
+                                                                                    • The problem DP m → F 2||# (Cmax , F (          w j E j , w j T j )) is ad-
+                                                                                                                               l
+for the jobs, Hwang and Lin (2012) address the problem of obtain-                     dressed by Tajbakhsh, Fattahi, and Behnamian (2014). The au-
+ing an optimal batching decision given a ﬁxed sequence of jobs for                    thors present a mathematical model and two metaheuristics.
+a number of regular metrics.                                                        • Maleki-Daronkolaei and Seyedi (2013); Maleki-Darounkolaei,
+
+                                                                                      Modiri, Tavakkoli-Moghaddam, and Seyyedi (2012) study
+                                                                                                                                 
+4.3. Parallel machines in the assembly stage: DPm → Pm/Rm/Qm                          the DP m → F 2|blocking, STsd |Fl (Cmax , w j C j ) problem, propos-
+layouts                                                                               ing several metaheuristics.
+                                                                                    • Wang, Ma, Luo, and Qin (2016) propose some metaheuristics
+    This case – depicted in Fig. 1(c) – has been addressed for differ-                for the DP m → F 2| p − batch|Fl (AT , DC ) problem, where AT is a
+ent objectives. The DPm → Rm||Cmax problem has been modelled as                       function of the arrival times to the customers, and DC the delay
+an MILP by Navaei, FatemiGhomi, Jolai, Shiraqai, and Hidaji (2013),                   costs.
+who also propose a metaheuristic. The DPm → Pm|STsd |Cmax prob-
+                                                                                       Regarding the problems with hybrid ﬂowshop in the assembly
+lem is addressed by Zhang et al. (2010). These authors propose an
+                                                                                   stage, this layout – depicted in Fig. 1(e) – can be seen as a general-
+MILP model and a decomposition approach, together with a ge-
+                                                                                   isation of the DPm → Fm layout. It can also be employed to model
+netic algorithm.
+                                                                                   a particular manufacturing stage denoted as product differentiation
+    Regarding total completion time, Sung and Kim (2008) anal-
+                                                                                   which is related to speciﬁc operations carried out after the as-
+yse the properties of the problem and propose a B & B procedure.
+                                                                                   sembly of the product. The literature on the so-called Differen-
+Al-Anzi and Allahverdi (2012), Allahverdi and Al-Anzi (2012) and
+                                                                                   tiation Scheduling Problem (DSP) is relatively abundant, although
+Al-Anzi and Allahverdi (2013) address the 2-machine and the gen-
+                                                                                   this problem is usually treated in isolation of the previous assem-
+eral m-assembly machine problem using metaheuristics. The case
+                                                                                   bly problem and, to the best of our knowledge, the only reference
+of the total weighted completion time has been addressed when
+                                                                                   addressing scheduling problems in this layout is Xiong, Xing, and
+lot streaming and a work shift constraint is allowed by Nejati,
+                                                                                   Wang (2015), who propose an MILP model as well as some con-
+Mahdavi, Hassanzadeh, and Mahdavi-Amiri (2016). A mathemati-
+                                                                                   structive heuristics and metaheuristics.
+cal programming formulation of the problem is given and a meta-
+heuristic is proposed to approximately solve it.                                   5. Assembly scheduling with ﬂexible machines
+    Navaei, FatemiGhomi, Jolai, and Mozdgir (2014) address the
+DPm → Rm|STsd |Fl (DC, HC) problem, where DC and HC are the                           In this section, we review the problems involving machines ca-
+delay and holding costs, respectively. An MILP model is pre-                       pable of performing multiple operations. Depending on the layout,
+sented, and several metaheuristics are proposed. Finally, Mozdgir,                 a solution would be given by solving an integrated assignment and
+FatemiGhomi, Jolai, and Navaei (2013a) propose an MILP model                       scheduling problem. As in Section 4, in the next subsections we
+and some metaheuristics for the DPm → Rm|STsd |Fl (Cmax ,  Cj )                   discuss a number of cases depending on the layout for the opera-
+problem.                                                                           tions prior to the assembly. Furthermore, we present some results
+                                                                                   not provided in the literature in order to contribute to the classiﬁ-
+4.4. Flowshop-type in the assembly stage: DPm → Fm and                             cation of these types of problems.
+DPm → HFm layouts
+                                                                                   5.1. Single machine prior to assembly: 1 → α 2 layout
+    The problems with a ﬂowshop in the assembly stage – de-
+picted in Fig. 1(d) – have been addressed by a number of authors.                     When a single machine is used for operations prior to the as-
+Among these types of problems, the most studied is that where                      sembly, the possibility of performing these operations in a concur-
+the ﬂowshops consist of two stages, with the ﬁrst one correspond-                  rent manner is not available, so they all have to be sequenced on
+ing to a transportation stage and the second one the assembly of                   this machine. Depending on the number of machines used for as-
+the components. Note that, in order to perform the transporta-                     sembly in the second stage, some results can be stated regarding
+tion of all components of the product, the concurrency of oper-                    the properties of different scheduling problems. Therefore, we ﬁrst
+ations is required. This DPm → F2 setting is denoted in some lit-                  present the general results.
+erature as the three-stage assembly ﬂowshop scheduling problem                     Theorem 5.1. In a 1 → 1 layout, for a given sequence of jobs  :=
+(see e.g. Koulamas & Kyparisis, 2001). Clearly, this problem is a                  (π1 , . . . , πn ) in the second (assembly) stage, the best value of any
+generalisation of the 3-machine ﬂowshop, and it is therefore NP-                   regular objective function f(Cj ) is obtained if all operations in the ﬁrst
+hard for all well-known criteria. A limited number of objectives                   stage of each job in  are carried out consecutively.
+have been studied. For makespan, the problem is ﬁrst addressed
+by Koulamas and Kyparisis (2001), who propose several con-                         Proof. Without loss of generality, we assume the following se-
+structive heuristics, giving their worst cases. A metaheuristic for                quence of jobs on the second machine: (1, 2, . . . , j, . . . , n ). Let us
+this problem is proposed by Komaki, Teymourian, Kayvanfar, and                     assume that on the ﬁrst machine, not all rj operations of job j are
+Booyavi (2017). Regarding the total completion time, an MILP                       carried out one after another, but the lth operation of job j + 1 is
+model for the DPm → F2|STsd | Cj problem is proposed by Andres                    carried out after the k − 1th operation of job j and before the kth
+and Hatami (2011).                                                                 operation of job j, i.e. the sequence of operations on the ﬁrst ma-
+    Several multi-objective problems have been addressed in this                   chine is . . . , O1k−1, j , O1l, j+1 , O1k, j , . . .. We prove the theorem by con-
+layout, including:                                                                 tradiction, showing that it is not possible to obtain lower values
+                                                          J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417                                409
+
+
+of the completion times of j and j + 1 than those obtained if all                                     and
+operations of j are carried out one after another (i.e. in a batch).                                                2
+                                                                                                      p j2 = p(O1 j )
+   Let S1 be the starting time of the ﬁrst operation of j in the ﬁrst
+stage. Then Cj, 1 the completion time of all operations of job j on                                   Proof. Trivial from Theorem 5.1.         
+the ﬁrst machine is:
+                                                                                                    Corollary 5.1.2. For any regular objective f(Cj ), the 1 → 0||f(Cj ) prob-
+C j,1 = S1 +            p(O1u j ) + p(O1l, j+1 ) +              p(O1u j )                             lem is equivalent to the 1||f(Cj ) problem, where pj the processing times
+                 u<k                                      u≥k                                         of each job in the latter problem are given by:
+                    rj
+                                                                                                            rj
+                                                                                                             
+         = S1 +                p(O1u j ) + p(O1l, j+1 )                                               pj =         p(O1u j )
+                    u=1
+                                                                                                             u=1
+   And C j+1,1 the completion time of all operations of job j + 1 on
+                                                                                                      Proof. Trivial from Theorem 5.1.         
+the ﬁrst machine:
+                                                     rj
+                                                                           r j+1
+                                                                                                        The corollaries also serve to establish the connection between
+C j+1,1 = C j,1 +               p(O1u, j+1 ) = S1 +         p(O1u j ) +             p(O1u, j+1 )      the ﬂexible and dedicated machines assembly settings, as it can be
+                        u=l                          u=1                   u=1                       seen in Fig. 4. We are not aware of contributions explicitly address-
+                                                                                                      ing the results in the theorem and corollaries. However, some spe-
+    Regarding the second machine:
+                                                                                                      ciﬁc cases have been mentioned regarding Corollary 5.1.1: Cheng
+C j = C j,2 = max{S1 + p(Ō2j−1 ); C j,1 } + p(Ō2j )                                                 and Wang (1999) state that, for the makespan objective and the
+                                                   rj                                                 assembly scheduling problem with two components for each job,
+                                                                                                     the problem can be solved by Johnson’s algorithm if there is no
+                 = S1 + max{ p(Ō2j−1 );                  p(O1u j ) + p(O1l, j+1 )} + p(Ō2j )
+                                                   u=1
+                                                                                                      commonality of the components. Also Property 2 in Liao, Lee, and
+                                                                                                      Lee (2015) states that the 1 → 1|BSj |Cmax problem is equivalent to
+    And, for job j + 1:                                                                               F2||Cmax if setup times are zero.
+C j+1 = C j+1,2 = max{C j ; C j+1,1 } + p(Ō2j+1 )                                                       Due to the high number of works analysing the 1 → α 2 setting,
+                                                                                                      the existing contributions have been divided depending on the lay-
+   In contrast, if all operations of job j are carried out in a batch                                 out of the assembly stages. These are discussed in the next sections
+and are immediately followed by the operations of job j + 1, then                                     and are summarised in Table 4.
+on the ﬁrst machine we have:
+                rj
+                                                                                                     5.1.1. No assembly stage: 1 → 0 layout
+C ∗j,1 = S1 +           p(O1u j )                                                                         As it can be seen from Fig. 4, many standard settings in the
+                u=1                                                                                   1 → 0 layout are polynomially solvable as it is equivalent to the
+and                                                                                                   single machine case if a regular objective is considered and no
+                        r j+1                         rj                                              additional constraints are assumed. Therefore, existing contribu-
+                                                     
+C ∗j+1,1 = C ∗j,1 +             p(O1u, j+1 ) = S1 +             p(O1u j )                             tions focus on problems with speciﬁc constraints, most of them
+                        u=1                           u=1
+                                                                                                      related to the existence of the requirement of batch-processing
+                r j+1                                                                                 certain types of components, which excludes the possibility of
+                
+           +            p(O1u, j+1 ) = C j+1,1                                                        carrying out all operations of a job consecutively and therefore
+                u=1
+                                                                                                      Theorem 5.1 may not be applicable.
+                                                                                                          To the best of our knowledge, the ﬁrst reference on this layout
+    The completion times on the second machine would be:
+                                                                                                      is Liao and Chuang (1996), who consider the problem with setup
+C ∗j = C ∗j,2 = max{S1 + p(Ō2j−1 ); C ∗j,1 } + p(Ō2j ) = S1 + max{ p(Ō2j−1 );                      times and an  -constrained approach where the objectives are the
+                 rj                                                                                   minimisation of the set-up times subject to a maximum number of
+                                                                                                     tardy jobs, or a maximum tardiness. A number of problem proper-
+                         p(O1u j )} + p(Ō2j )
+                                                                                                      ties and B & B algorithms are presented.
+                 u=1
+                                                                                                          A speciﬁc case of this layout is addressed by Gerodimos, Glass,
+and                                                                                                   and Potts (20 0 0): in their problem, each job is composed of two
+C ∗j+1 = C ∗j+1,2 = max{C ∗j ; C ∗j+1,1 } + p(Ō2j+1 )                                                components (standard and customised), with the standard compo-
+                                                                                                      nent being processed in batches. There are setup times for chang-
+          = max{C ∗j ; C j+1,1 } + p(Ō2j+1 )                                                         ing from a standard component to a customised one, and between
+   As it can be seen, C ∗j ≤ C j (indeed C ∗j < C j unless operation l of                             customised components of different products. Furthermore, there
+                                                                                                      is a batch availability constraint. The authors show this setting to
+job j + 1 in the ﬁrst stage takes zero time units to complete, i.e.
+                                                                                                      be NP-hard for the number of late jobs, a problem for which they
+p(O1l, j+1 ) = 0), and, as a consequence, C ∗j+1 ≤ C j+1 . In addition, the
+                                                                                                      develop dynamic programming procedures. A version with more
+completion times of the rest of the jobs do not change, therefore
+                                                                                                      than two components is presented in Gerodimos, Glass, Potts, and
+any regular objective function would yield a lower value for C∗
+                                                                                                      Tautenhahn (1999), where the complexity of the problem for max-
+than for C. This proves that there is no advantage in considering
+                                                                                                      imum lateness and for the weighted sum of tardy jobs are es-
+not to carry out all operations of the same job in a batch at the
+                                                                                                      tablished. Additionally, in the case where the operations of jobs
+ﬁrst stage. 
+                                                                                                      belonging to the same family have to be sequenced together – a
+    From Theorem 5.1, two corollaries follow:                                                         constraint that the authors label as group technology – is studied.
+                                                                                                          Another speciﬁc problem within this layout is presented in Shi,
+Corollary 5.1.1. For any regular objective f(Cj ), the 1 → 1||f(Cj ) prob-                            Huang, and Shi (2018), where orders composed of several prod-
+lem is equivalent to the F2||f(Cj ) problem, where pjk the processing                                 ucts belonging to different product families have to be processed
+times of job j on k machine of the latter problem are given by:                                       in batches and there are incompatible job families, i.e. products
+         rj
+                                                                                                     from different families cannot be in the same batch. The problem
+p j1 =         p(O1u j )                                                                              is shown to be solvable for the makespan case, whereas for the
+         u=1
+410                                        J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417
+
+
+
+
+                                          Fig. 4. Complexity depending on the layout (non-assembly layouts in grey boxes).
+
+                Table 4
+                Summary of contributions in Section 5.1 (single machine processing). (∗ Notation is described in the additional on-line material).
+
+                  Problem∗                                           Reference                      Analysis     Exact                Approximate
+
+                  1 → 0|BSsd | (TS, Tmax )                          Liao and Chuang (1996)         PP           BB
+                  1 → 0|BSsd | (TS,  Uj )                          Liao and Chuang (1996)         PP           BB
+                  1 → 0|BS, ba, nc = 2|Lmax                          Gerodimos et al. (20 0 0)      PP           DP
+                                           
+                  1 → 0|BS, ba, nc = 2| U j                          Gerodimos et al. (20 0 0)      PP,CA        DP
+                  1 → 0|BS|Lmax                                      Gerodimos et al. (1999)        PP, CA
+                             
+                  1 → 0|BS| w j U j                                  Gerodimos et al. (1999)        PP, CA       DP
+                  1 → 0|BS| Cj                                      Ng et al. (2002)               CA
+                                                                     Erel and Ghosh (2007)          CA           DP
+                                                  
+                  1 → 0|BS, group − technology|       Cj             Gerodimos et al. (1999)        PP, CA       DP
+                                                                     Ng et al. (2002)               CA
+                                                                     Hazir et al. (2008)                         MILP                 MH
+                  1 → 0|BS|GP(Cmax , TCC)                            Gupta et al. (1997)            PP, CA       PA
+                  1 → 0|BS|GP(TCC, Cmax )                            Gupta et al. (1997)            PP, CA       PA
+                  1 → 0| p − bat ch, incompt |Cmax                   Shi et al. (2018)              PP           PA
+                                              
+                  1 → 0| p − bat ch, incompt | w j C j               Shi et al. (2018)              PP                                CH
+                  1 → 1|n = 1, recrc − sas|Cmax                      Kusiak (1989)                  PP, CA
+                  1 → 1|n = 1, recrc − sas, product − batch|Cmax     Kusiak (1989)                                                    CH
+                  1 → 1|recrc − sas|Cmax                             Kusiak (1989)                  PP, CA
+                  1 → 1|recrc − sas, product − batch|Cmax            Kusiak (1989)                                                    CH
+                  1 → 1|BS, ba, nc = 2|Cmax                          Cheng and Wang (1999)          PP, CA       DP (special cases)
+                                                                     Lin and Cheng (2002)           CA
+                  1 → 1|BS, nc = 2|Cmax                              Cheng and Wang (1999)          PP, CA       DP (special cases)
+                                                                     Lin and Cheng (2002)           CA
+                  1 → 1|deteriorating, BS|Cmax                       Jung and Kim (2016)                         MILP
+                  1 → 1|pm, deteriorating, BS|Cmax                   Jung and Kim (2016)                         MILP
+                  1 → 1|BS|Cmax                                      Liao et al. (2015)                          MILP                 CH
+                  1 → 1|BS|Cmax                                      Jung et al. (2017)                          MILP                 MH
+                                                      
+                  1 → 1|BScomponent , product − batch| C j           Yokoyama (2004)                PP                                CH
+                  1 → Pm|n = 1, recrc − sas|Cmax                     He and Babayan (2002)          CA           MILP
+                  1 → Pm|complex|Cmax                                He and Babayan (2002)                       MILP                 CH
+                                                                     Gaafar and Masoud (2005)                                         MH
+                                                                     Liao and Liao (2008)                        BB                   MH
+                                                                     Gaafar et al. (2008)                                             MH
+                                                                     Teymourian et al. (2016)                                         MH
+
+
+
+weighted total completion time the authors propose a constructive                          The problems 1 → 0|BSj |GP(Cmax , TCC) and 1 → 0|BSj |GP(TCC,
+heuristic.                                                                             Cmax ) where TCC denotes the total carrying costs are addressed by
+   The NP-hardness of the problem with total completion time as-                       Gupta, Ho, and Van Der Veen (1997), who study their complexity,
+suming setup times among families of products is established by                        derive some properties and propose some constructive heuristics.
+Ng, Cheng, and Yuan (2002) and Erel and Ghosh (2007) indepen-                              A speciﬁc case of this problem that will not be treated here
+dently. The latter authors also propose a dynamic programming al-                      is given by the so-called multiple orders per job scheduling prob-
+gorithm. Finally, Hazir, Günalay, and Erel (2008) propose an MILP                      lem (see e.g. Laub, Fowler, & Keha, 2007). This problem arises in
+and several metaheuristics for this problem.                                           the semiconductor manufacturing and TFT-LCD industries, where
+                                        J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417                             411
+
+
+a number of orders –possibly belonging to different customers –                     additional metaheuristics. It is relevant to mention that only partial
+should be grouped together in special transfer facilities (FOUPs) to                comparisons among these metaheuristics have been carried out, so
+be processed as a batch (either p-batch or s-batch). Therefore, the                 the state-of-the-art regarding approximate methods for the prob-
+problems of simultaneously grouping the orders into FOUPs and                       lem is unclear.
+scheduling them have to be addressed. Although this problem is a
+particular case of the order scheduling problem, in view of its very                5.2. Parallel machines prior to assembly: Pm/Rm/Qm → α 2 layout
+speciﬁc features, it is not addressed here and the reader is referred
+to e.g. Mason and Chen (2010) for a recent paper on the topic.                         In view of the existing contributions (summarised in Table 5),
+                                                                                    we discuss the cases where there is no processing at the assembly
+5.1.2. Single machine for assembly: 1 → 1 layout                                    stage in Section 5.2.1 , whereas the rest of the cases are discussed
+    All except one of the references involve the makespan as ob-                    in Section 5.2.2.
+jective (see Table 4). To the best of our knowledge, the ﬁrst
+reference on this layout is Kusiak (1989), who addresses the                        5.2.1. Flexible Order scheduling: Pm/Rm/Qm → 0 layout
+problems of scheduling a single product, and several products                           The complexity of a number of problems in the Pm → 0 layout
+with or without batches. The jobs may require several steps                         is established by Yang (2005), some of them with speciﬁc con-
+of manufacturing and assembly, which can be modelled with                           straints (see Table 5). His results prove that most of the problems
+recirculation constraints, i.e.: the 1 → 1|recrc − sas|Cmax or 1 →                  are NP-hard even for 2 machines and unit processing times, with
+1|recrc − sas, product − batch|Cmax problems. For the problem with-                 the exception of the maximum lateness and sum of completion
+out batches, Kusiak (1989) develops an optimal algorithm. In the                    times for unit processing times.
+light of Theorem 5.1, this algorithm is an extension for the recircu-                   The ﬁrst reference for the problem with total completion time
+lation case of the well-known Johnson’s algorithm for the F2||Cmax                  objective is by Blocher and Chhajed (1996), who present some
+problem, although we are not aware that this aspect is mentioned                    properties of the problem (such as an optimal procedure for the
+by the author. For the problems with batches, the author proposes                   p j = 1 case), an MILP model, and propose constructive heuris-
+some constructive heuristics.                                                       tics. Yang and Posner (2005) present some heuristics for the
+    Cheng and Wang (1999) address the scheduling of jobs consist-                   Pm → 0|| j Cj problem, together with their worst case bounds.
+ing of two components, a unique component for each product and                      Xu, Ma, Zhou, and Zhao (2015) address the Rm → 0|| Cj prob-
+a common component for all products, the latter being produced                      lem where each component can be split arbitrarily into continu-
+in batches with a setup time. The authors show that the problem                     ous sublots. Several problem properties and heuristics with their
+is NP-hard, and identify properties to reduce the search space, as                  worst case bounds are presented. Leung, Li, Pinedo, and Zhang
+                                                                                                                      
+well as speciﬁc cases of the problem that are polynomially solv-                    (2007b) address the Qm → 0|| w j C j with and without preemp-
+able. Lin and Cheng (2002) develop further results on the complex-                  tion, proposing some heuristics and giving their worst case. Leung,
+ity of these problems and prove that they are strongly NP-hard.                     Li, and Pinedo (20 06a, 20 08b) propose several heuristics for the
+                                                                                               
+    Jung and Kim (2016) propose MILP models and constructive                        P m → 0|| j w j C j . Leung, Lee, Ng, and Young (2008a) study the
+heuristics for the problems with makespan objective with/without                    same problem where preemption is allowed. The complexity of the
+preventive maintenance activities, batch setups and deterioration                   problem is analysed, and some heuristics are presented.
+rates.                                                                                  For the speciﬁc problem of parallel batch machines with in-
+    Liao et al. (2015) propose an MILP model and some properties                    compatible product families, Shi et al. (2018) study the objectives
+for the problem based on Jonhson’s algorithm for the 1 → 1|BS|Cmax                  of makespan and weighted total completion time minimisation. A
+problem, also addressed by Jung, Woo, and Kim (2017) when the                       constructive heuristic based on some problem properties is pro-
+number of components of the jobs is dynamic, constant setup                         posed for the ﬁrst objective, whereas a MILP model and a meta-
+times, and product batches. An MILP model and a genetic algo-                       heuristic are presented for the second.
+rithm are proposed.                                                                     Regarding due-date related objectives, Su, Chen, and Chen
+    Finally, Yokoyama (2004) addresses the problem with comple-                     (2013) address the problem for the maximum lateness, present-
+tion time as objective in the case of setups in the manufacturing                   ing a set of constructive heuristics together with their worst case
+                                                      
+machine, i.e. the 1 → 1|BScomponent , product − batch| C j problem.                 lower bounds. Ng, Cheng, and Yuan (2003) address the P m →
+                                                                                        
+This author analyses some properties of the problem and proposes                    0|| w j U j problem when d j = d and pij ∈ {0, 1}. They show that
+a constructive heuristic.                                                           the problem is NP-hard even when w j = 1. They propose an ap-
+                                                                                    proximate algorithm with its worst case lower bound.
+5.1.3. Parallel machines for assembly: 1 → Pm layout
+    Note that, for this layout, it is not possible to establish that car-           5.2.2. One or more machines for assembly: Pm/Rm/Qm → α 2 layout
+rying out all operations of a job consecutively in the ﬁrst machine                 (α 2 = 0)
+will produce better schedules for a regular objective function. We                      The contributions on this layout are rather scarce as compared
+are only aware of papers studying the makespan objective in this                    with other problem types (see summary in Table 5). Regarding
+layout (see Table 4). This problem is NP-hard (see Fig. 4 and note                  the case with a single machine for assembly, the Pm → 1|recrc|Cmax
+that Pm||Cmax is already NP-hard). He and Babayan (2002) are the                    problem has been ﬁrst addressed by He, Babayan, and Kusiak
+ﬁrst to analyse the problem of single and n-job scheduling with                     (2001), who analyse the cases of single and multiple job product
+and without multiple assembly operations (which involves recircu-                   with simple/complex assembly. They propose MILP models, some
+lation and precedence constraints). They show that the single-job                   equivalence properties, and constructive heuristics. Without re-
+problem with simple assembly is polynomially solvable, and show                     circulation, Kheirandish, Tavakkoli-Moghaddam, and Karimi-Nasab
+some equivalences among the other problems, proposing an MILP                       (2015) address the Rm → 1|BSsd , product − batch|Cmax problem, for
+model, a lower bound, and some constructive heuristics.                             which the authors formulate an MILP model and a metaheuristic.
+    Some metaheuristics for this problem are proposed by Gaafar                     Finally, an asymptotically optimal heuristic for the Qm → 1||Cmax
+and Masoud (2005), which are outperformed by Liao and Liao                          problem is given by Koulamas and Kyparisis (2007).
+(2008). These authors also propose a B & B algorithm for the                            With respect to the case where the assembly takes place in par-
+problem. Independently, Gaafar, Masoud, and Nassef (2008) and                       allel machines, Chen, Huang, Luo, and Wang (2015) propose an
+Teymourian, Kayvanfar, Komaki, and Khodarahmi (2016) propose                        MILP model and a metaheuristic for the case where orders are
+412                                            J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417
+
+
+                     Table 5
+                     Summary of contributions in Section 5.2 (parallel ﬂexible machines). (∗ Notation is described in the additional on-line
+                     material).
+
+                       Problem∗                                                  Reference                        Analysis    Exact    Approximate
+
+                       P2 → 0|| Cj                                              Yang (2005)                      CA
+                                                                                 Yang and Posner (2005)           PP                   CH
+                       Pm → 0| p − bat ch, incompt |Cmax                         Shi et al. (2018)                PP                   CH
+                       Pm → 0|| Cj                                              Blocher and Chhajed (1996)       PP, CA      MILP     CH
+                                                                                 Yang (2005)                      CA
+                                                                                 Yang and Posner (2005)           PP                   CH
+                                          
+                       Pm → 0| p j = 1|       Cj                                 Blocher and Chhajed (1996)       CA
+                                                                                 Yang (2005)                      CA
+                       Pm → 0| p j = 1|Lmax                                      Yang (2005)                      CA
+                                       
+                       Pm → 0| p j = 1| w j C j                                  Yang (2005)                      CA
+                                
+                       Pm → 0|| w j C j                                          Leung et al. (2006a)                                  CH
+                                                                                 Leung et al. (2008b)                                  CH
+                                          
+                       Pm → 0| prmpt | w j C j                                   Leung et al. (2008a)             CA                   CH
+                                                    
+                       Pm → 0| p − bat ch, incompt | w j C j                     Shi et al. (2018)                            MILP     MH
+                       Pm → 0||Lmax                                              Su et al. (2013)                                      CH
+                       Rm → 0|split| Cj                                         Xu et al. (2015)                 PP          MILP     CH
+                                
+                       Qm → 0|| w j C j                                          Leung et al. (2007b)                                  CH
+                                       
+                       Qm → 0| pmtn| w j C j                                     Leung et al. (2007b)                                  CH
+                                       
+                       Rm → 0|d j = d| U j                                       Ng et al. (2003)                 CA
+                                       
+                       Rm → 0|d j = d| w j U j                                   Ng et al. (2003)                 CA                   CH
+                       Pm → 1|recrc|Cmax                                         He et al. (2001)                             MILP
+                       Pm → 1|recrc − complex|Cmax                                                                            MILP     CH
+                       Rm → 1|BSsd |Cmax                                         Kheirandish et al. (2015)                    MILP     MH
+                       Qm → 1||Cmax                                              Koulamas and Kyparisis (2007)    PP                   CH
+                       Pm → Pm||Fl (JIT, mean longest waiting duration)          Chen et al. (2015)                           MILP     MH
+                                                               
+                       Rm → DF 2|STsd |Fl ( w j E 2j , w j T j2 , U j , Cmax )   Dalfard et al. (2011)                        MILP     MH
+
+
+                       Table 6
+                       Summary of contributions in Section 5.3 (ﬂowshop-type layout prior to assembly). (∗ Notation is described in the addi-
+                       tional on-line material).
+
+                        Problem∗                                                 Reference                       Analysis    Exact    Approximate
+                                   
+                        F 2 → 1|| w j C j                                        Yokoyama and Santos (2005)      PP          BB
+                                      
+                        F 2 → 1| prmu| w j C j                                   Yokoyama and Santos (2005)      PP          BB
+                                                           
+                        F m → 1|recrc − complex, prmu, ba| w j C j               Yokoyama (2001)                             BB
+                        Fm → 1|prmu, product-batch, BSij | Cj                   Yokoyama (2008)                 PP, LB      BB       CH
+                        PFm → 1|prmu|Cmax                                        Hatami et al. (2013)                        MILP     MH
+                                                                                 Hatami et al. (2014b)                                CH
+                                                                                 Li et al. (2015)                                     MH
+                        PFm → 1|prmu, STsd |Cmax                                 Hatami et al. (2014a)                                CH
+                                                                                 Hatami et al. (2015b)                                CH, MH
+                        HF2, Pm, Pm → 1||Cmax                                    Fattahi et al. (2013b)          PP          MILP     CH
+                                                                                 Shan et al. (2014)                          MILP
+                                                                                 Komaki et al. (2016)            PP          MILP     CH, MH
+                        HF 2, 1, Pm → Pm|BSi j , product − batch|Cmax            Fattahi et al. (2013a)          PP                   MH
+                        HF2, Pm, Pm → 1|BSij |Cmax                               Fattahi et al. (2014)                       BB       MH
+                        HF 2, Qm, 1 → DP2|STsd , product − batch|Cmax            Nikzad et al. (2015)                        MILP     MH
+                        HF m, Pm1 . . . PmS → PmA |recrc − complex|Cmax          Mahdavi et al. (2011)                       MILP     CH, MH
+
+
+
+                                                                                                                           
+composed of several jobs (which in turn are composed of several                              procedure for the F 2 → 1|| w j C j problem with and without the
+components), with the bi-objective of the weighted mean tardiness                            permutation constraint. Yokoyama (2008) addresses the F m →
+                                                                                                                              
+and earliness, and the mean longest waiting time of the order.                               1| prmu, product − batch, BSi j | C j problem, deriving some approx-
+   Dalfard, Ardakani, and Banihashemi (2011) address the Rm →                                imate procedures and lower bounds. Finally, Yokoyama (2001) ad-
+                                                                                                                                                        
+DF 2|STsd |Fl ( w j T j2 , w j E 2j , Cmax , U j ) problem. An MILP model                    dresses a speciﬁc case of F m → 1|recrc − complex, prmu, ba| w j C j
+and metaheuristics are proposed for the problem.                                             using a B & B procedure.
+                                                                                                 Regarding the case of the parallel ﬂowshop in the α 1 ﬁeld, per-
+5.3. Flowshop-type prior to assembly: Fm/PFm/HFm → α 2 layout                                haps the best-known case is the PFm → 1 layout, which is also
+                                                                                             called distributed assembly scheduling problem. The problem has
+    This layout corresponds to Fig. 2(d) in the case of a ﬂowshop,                           been addressed just for the makespan objective, Hatami, Ruiz, and
+to Fig. 2(e) in the case of a parallel ﬂowshop, and to Fig. 2(f) in                          Andres-Romano (2013) and Hatami, Ruiz, and Romano (2014b) be-
+the case of a hybrid ﬂowshop. These types of problems are NP-                                ing the ﬁrst works describing the problem and proposing an MILP
+complete for any objective even for the F2 → 1 layout, as the latter                         and a metaheuristic, and constructive heuristics, respectively. Li,
+can be seen as a generalisation of the three-machine ﬂowshop (see                            Zhang, Yin, and Wang (2015) address the same problem and pro-
+Fig. 4). In Table 6, we summarise the main contributions.                                    pose a genetic algorithm that compares favourably to the con-
+    Regarding the ﬂowshop layout in the α 1 ﬁeld, to the best of                             structive heuristics by Hatami et al. (2014b). Finally, constructive
+our knowledge, the problem has been addressed only by Yokoyama                               heuristics and metaheuristics for the PFm → 1|prmu, STsd |Cmax are
+(2001), Yokoyama and Santos (2005) and Yokoyama (2008). In                                   proposed in Hatami, Ruiz, and Andres-Romano (2014a) and in
+Yokoyama and Santos (2005), the authors propose a B & B                                      Hatami, Ruiz, and Andres-Romano (2015b), respectively.
+                                       J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417                             413
+
+
+    Finally, regarding the hybrid ﬂowshop, to the best of our knowl-               7. General layout (job-shop) assembly models
+edge, it has been addressed ﬁrst by Fattahi et al. (2013b), who
+tackle the HF 2, P m1, . . . , P mS → 1||Cmax problem. These authors                   In this section, we deal with the contributions that solve a gen-
+propose an MILP model and constructive heuristics. However, the                    eral (job-shop) problem, in many cases with multiple assemblies
+MILP model contains a mistake which is ﬁxed by Shan, Chung, and                    and sub-assemblies. To the best of our knowledge, the ﬁrst of these
+Hu (2014). The heuristics proposed by Fattahi et al. (2013b) are                   contributions is Agrawal, Harhalakis, Minis, and Nagi (1996), who
+outperformed by a metaheuristic proposed by Komaki, Teymourian,                    propose an MILP model and some heuristics. This model is en-
+and Kayvanfar (2016), who also propose some constructive heuris-                   hanced by Roach and Nagi (1996) in order to consider ordering
+tics for the problem. Two extensions of the previous problem                       constraints. The model considered by these authors assumes a sin-
+are presented by Fattahi, Hassan Hosseini, and Jolai (2013a) and                   gle product, although ordered with different quantities and due
+Fattahi, Hosseini, Jolai, and Tavakkoli-Moghaddam (2014). The ﬁrst                 dates. For this problem, a hybrid simulated annealing-genetic al-
+reference proposes metaheuristics for the case with machine de-                    gorithm is proposed by Roach and Nagi (1996).
+pendent setups and product-batch restrictions, whereas in the                          Cummings Mckoy and Egbelu (1998) propose another general
+second reference a branch and bound and a metaheuristic are                        MILP model for a job shop with different products (each one with
+proposed for the problem with machine dependent setups. The                        a different structure of assembly/sub-assemblies operations) and
+HF 2, Qm, 1 → DP 2|STsd , product − batch|Cmax problem is studied by               setups, with the objective of makespan minimisation. The variables
+Nikzad, Rezaeian, Mahdavi, and Rastgar (2015), who propose an                      of the model contain 7 sub indices, which serve as an indicator of
+MILP model and several metaheuristics. Finally, a multi-level as-                  the complexity of the model. A heuristic approach to ﬁnd approxi-
+sembly case is addressed by Mahdavi, Komaki, and Kayvanfar                         mate solutions is also given.
+(2011), where the authors process the components of a product                          A speciﬁc model including availability, resources, and assembly
+in a hybrid ﬂowshop followed by several stages of subassemblies                    area constraints is presented in Kolisch and Hess (20 0 0) with the
+and assemblies with the objective of makespan minimisation. This                   objective of minimisation of the weighted tardiness of the orders.
+problem can be regarded as HFm → 1|recrc|Cmax to model the re-                     A genetic algorithm for the generic assembly problem is presented
+circulation required in the assembly stage. The problem is mod-                    by Pongcharoen, Hicks, Braiden, and Stewardson (2002), taking into
+elled using an MILP, and some heuristics and metaheuristics are                    account penalties for earliness and for tardiness. Also Du, Liu, and
+proposed.                                                                          Zhang (2016) propose a metaheuristic for a general-layout assem-
+                                                                                   bly problem, although only a sample instance is solved.
+                                                                                       Kyparisis and Koulamas (2002) address a general problem con-
+                                                                                   sisting of r-serial stages, with stage k containing mk machines in
+6. Distributed assembly scheduling
+                                                                                   charge of carrying out the operations of the jobs. At stage k, a given
+                                                                                   operation i can take place in a subset of lik machines. The job can-
+    In this section, we review the contributions related to schedul-
+                                                                                   not pass on to the following stage until all operations in the pre-
+ing jobs using different assembly layouts. Note that here dis-
+                                                                                   vious stage have been completed. It can be seen that this model
+tributed has a different meaning than in the so-called distributed
+                                                                                   encompasses several models presented in this paper, although it
+assembly ﬂowshop layout, as in the latter case the assembly oper-
+                                                                                   cannot accommodate for instance the PFm → 1 layout, or the dis-
+ation is not distributed at all.
+                                                                                   tributed layout. The authors address the problem for the makespan
+    Therefore, in this problem there are several identical f factories,
+                                                                                   objective and propose a general constructive heuristic for the
+each one consisting of an assembly layout, so the problem is to
+                                                                                   problem.
+schedule all jobs in these settings, which includes the assignment
+                                                                                       In Bhongade and Khodke (2012), two constructive heuristics for
+of jobs to the factories and the scheduling of these jobs within
+                                                                                   the problem with ﬂexible machines and makespan as objective
+the factories. Using the notation proposed in Section 3, the layout
+                                                                                   are presented. Two versions of genetic algorithms are proposed by
+of this type of problem can be denoted as (α 1 → α 2 ) → 0, where
+                                                                                   Wang, Jia, Liu, and Zhao (2011) for the general assembly problem
+the term within parentheses indicates the layout of each identical
+                                                                                   with makespan objective.
+factory.
+                                                                                       Finally, it is worth mentioning that a number of papers have
+    To the best of our knowledge, the only type of problem ad-
+                                                                                   addressed the problem of lot streaming in the general ﬂowshop
+dressed is to schedule jobs over distributed factories consisting
+                                                                                   setting, including Chan, Wong, and Chan (2008b), Chan, Wong, and
+of dedicated parallel machines and a single assembly stage. More
+                                                                                   Chan (2008a), and Wong, Chan, and Chan (2009). Furthermore, Liu
+speciﬁcally, the (DPm → 1) → 0 layout has been addressed for the
+                                                                                   (2009) shows that lot streaming techniques are also beneﬁcial in
+following objectives:
+                                                                                   the Jm → 0 layout.
+
+ • Makespan: this objective was ﬁrst addressed by Deng, Wang,
+                                                                                   8. Conclusions and future research lines
+   Wang, and Zheng (2016), proposing an MILP model for the
+   problem and a metaheuristic (Memetic algorithm).
+                                                                                      In this paper, we have reviewed a large number of papers in
+ • Total     completion time: This problem is addressed by
+                                                                                   order to provide a comprehensive overview on scheduling with as-
+   Xiong, Xing, Wang, Lei, and Han (2014), who present sev-
+                                                                                   sembly operations. A number of conclusions and directions for fu-
+   eral metaheuristics for the problem with setups, i.e. the
+                                                                                   ture research can be derived:
+   (DPm → 1) → 0|BSj | Cj problem.
+ • Biobjective: Xiong and Xing (2014) address the (DPm → 1) →                       •   Regarding the assembly scheduling problems with dedicated
+   0|BSj |Fl (Cmax ,  Cj ) problem, proposing a genetic algorithm and                  machines:
+   a variable local search. However, these algorithms are not com-                       – The DPm → 1 seems to be a well-studied layout for differ-
+   pared with those of the corresponding single-criteria cases.                            ent objectives and constraints. Nevertheless, since this is a
+                                                                                           key layout, in order to tackle more complex settings, some
+   Regarding the case with unrelated machines in each factory,                             results would need to be reinforced along the following di-
+Hatami, Ruiz, and Andres-Romano (2015a) and Hatami, Ruiz, and                              rections:
+                                                                                            ∗ The DP2 → 1|r |C
+Andres-Romano (2016) propose a MILP model for the problem with                                               j max and the DPm → 1|rj |Cmax problems
+elegibility constraints, i.e. for the (DRm → 1) → 0|Mj |Cmax problem.                         have been independently studied by Sung and Juhn
+414                                   J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417
+
+
+           (2009) and Komaki and Kayvanfar (2015), respectively,                  classiﬁcation and review carried out would serve to foster future
+           and the methods proposed have not been contrasted.                     work in this relevant area for manufacturing operations.
+         ∗ Although there are several metaheuristics available for
+
+           the DPm → 1||Fl (Cmax ,  Cj ) problem (see Section 4.2),
+                                                                                  Acknowledgements
+           most of them have not been compared among each
+           other, therefore the state-of-the-art remains unclear. Fur-
+                                                                                      The authors are grateful to the anonymous referees that helped
+           thermore, it would be of interest if these heuristics are
+                                                                                  to improve the earlier version of the paper. This research has been
+           competitive for the single objective cases (i.e. consider-
+                                                                                  funded by the Spanish Ministry of Science and Innovation, under
+           ing only makespan or completion time as objectives).
+         ∗ When addressing the multicriteria problem, the predom-                 grant “PROMISE” with reference DPI2016-80750-P.
+
+           inant approach adopted has been to weight the objective
+           functions, and we are only aware of one paper discussing               References
+            -constrained or Pareto-set approaches for rather speciﬁc
+                                                                                  Agrawal, A., Harhalakis, G., Minis, I., & Nagi, R. (1996). Just-in-time production
+           constraints (Seidgar et al., 2016).                                        of large assemblies. IIE Transactions (Institute of Industrial Engineers), 28(8),
+    – Although the DPm → 1 layout has been widely studied with                        653–667.
+       respect to a number of different objectives, the numer-                    Ahmadi, R., Bagchi, U., & Roemer, T. A. (2005). Coordinated scheduling of customer
+                                                                                      orders for quick response. Naval Research Logistics, 52(6), 493–512. doi:10.1002/
+       ous algorithms available have not been extended to the                         nav.20092.
+       DPm → Pm counterpart.                                                      Al-Anzi, F., & Allahverdi, A. (2006). A hybrid tabu search heuristic for the two-stage
+    – The DPm → α 2 layout can be regarded as a modelling sim-                        assembly scheduling problem. International Journal of Operations Research, 3(2),
+                                                                                      109–119.
+       pliﬁcation of more complex, dedicated layouts where the                    Al-Anzi, F., & Allahverdi, A. (2007a). Computer assembly scheduling problem. In Pro-
+       operations prior to the assembly are carried out. We have                      ceedings of the 2006 international conference on service systems and service man-
+       witnessed that a frequent layout would consist of dedicated                    agement, ICSSSM’06: 2 (pp. 1188–1191).
+                                                                                  Al-Anzi, F., & Allahverdi, A. (2007b). A self-adaptive differential evolution heuris-
+       ﬂowshops that process the components of the product to
+                                                                                      tic for two-stage assembly scheduling problem to minimize maximum late-
+       be later assembled, i.e. the DPFm → α 2 layout. However, we                    ness with setup times. European Journal of Operational Research, 182(1), 80–94.
+       are not aware of papers dealing with these scheduling prob-                    doi:10.1016/j.ejor.2006.09.011.
+                                                                                  Al-Anzi, F., & Allahverdi, A. (2009). Heuristics for a two-stage assembly ﬂowshop
+       lems.
+                                                                                      with bicriteria of maximum lateness and makespan. Computers and Operations
+    – Several works on the DPm → Rm/Qm/Pm layouts involve the                         Research, 36(9), 2682–2689. doi:10.1016/j.cor.2008.11.018.
+       development of MILP models. However, to the best of our                    Al-Anzi, F., & Allahverdi, A. (2012). Better heuristics for a two-stage multi-machine
+       knowledge, there are no computational results regarding                        assembly scheduling problem to minimize total completion time. International
+                                                                                      Journal of Operations Research, 9(2), 66–75.
+       their (relative) eﬃciency.                                                 Al-Anzi, F., & Allahverdi, A. (2013). An artiﬁcial immune system heuristic for two-
+    – There are a number of contributions for the multi-criteria                      stage multi-machine assembly scheduling problem to minimize total comple-
+       assembly scheduling problem in the DPm → Fm layout, most                       tion time. Journal of Manufacturing Systems, 32(4), 825–830. doi:10.1016/j.jmsy.
+                                                                                      2013.06.001.
+       of them consisting of metaheuristics for the multicriteria                 Allahverdi, A., & Al-Anzi, F. (2006a). Evolutionary heuristics and an algorithm for
+       weighted approach. It would be interesting to 1) establish                     the two-stage assembly scheduling problem to minimize makespan with setup
+       whether some of these metaheuristics perform eﬃciently                         times. International Journal of Production Research, 44(22), 4713–4735. doi:10.
+                                                                                      1080/0 020754060 0621029.
+       for other multi-criteria problems in this layout, and 2) as-               Allahverdi, A., & Al-Anzi, F. (2006b). A PSO and a tabu search heuristics for the
+       sess their performance for the extreme (i.e. single-criteria)                  assembly scheduling problem of the two-stage distributed database application.
+       case.                                                                          Computers and Operations Research, 33(4), 1056–1080. doi:10.1016/j.cor.2004.09.
+ • Regarding the assembly scheduling with ﬂexible machines:
+                                                                                      002.
+                                                                                  Allahverdi, A., & Al-Anzi, F. (2008a). The two-stage assembly ﬂowshop schedul-
+    – Although there are some contributions on the 1 → 1 lay-                         ing problem with bicriteria of makespan and mean completion time. Interna-
+       out, its connection with the 2-machine ﬂowshop scheduling                      tional Journal of Advanced Manufacturing Technology, 37(1–2), 166–177. doi:10.
+                                                                                      10 07/s0 0170-0 07- 0950- y.
+       problem has not been explicitly stated up to Section 5.1.
+                                                                                  Allahverdi, A., & Al-Anzi, F. (2008b). Two-stage assembly ﬂowshop scheduling
+    – The connection among order scheduling problems and ﬂex-                         problem with maximum lateness and makespan. In Proceedings of the thir-
+       ible order scheduling has not been thoroughly explored.                        ty-eighth international conference on computers and industrial engineering 2008:
+       Clearly, the former can be modelled as a special case of                       2 (pp. 2021–2028).
+                                                                                  Allahverdi, A., & Al-Anzi, F. (2008c). The two-stage assembly ﬂowshop scheduling
+       the latter, therefore it would be interesting to compare the                   problem with setup times. In Proceedings of the thirty-eighth international con-
+       structure of the solutions and procedures.                                     ference on computers and industrial engineering 2008: 2 (pp. 2029–2035).
+    – For the 1 → Pm layout, only the makespan objective has                      Allahverdi, A., & Al-Anzi, F. (2009). The two-stage assembly scheduling problem to
+                                                                                      minimize total completion time with setup times. Computers and Operations Re-
+       been considered. Furthermore, for this case, the state of the                  search, 36(10), 2740–2747. doi:10.1016/j.cor.20 08.12.0 01.
+       art of the solution procedures for the problem is unclear.                 Allahverdi, A., & Al-Anzi, F. (2012). A new heuristic for the queries scheduling prob-
+    – In general, contributions for some layouts within the ﬂexible                   lem on distributed database systems to minimize mean completion time. In Pro-
+                                                                                      ceedings of the twenty-ﬁrst international conference on software engineering and
+       machine case are scarce, some examples being the Fm → α 2                      data engineering, SEDE2012 (pp. 93–97).
+       and PFm → α 2 layouts.                                                     Allahverdi, A., Aydilek, A., & Aydilek, H. (2016a). Minimizing the number of tardy
+ • Regarding the distributed assembly scheduling it has to be                         jobs on a two-stage assembly ﬂowshop. Journal of Industrial and Production En-
+                                                                                      gineering, 33(6), 391–403. doi:10.1080/21681015.2016.1151466.
+   mentioned that most of the approximate methods employed in
+                                                                                  Allahverdi, A., & Aydilek, H. (2015). The two stage assembly ﬂowshop scheduling
+   the distributed setting do not make use of the results available                   problem to minimize total tardiness. Journal of Intelligent Manufacturing, 26(2),
+   for the corresponding single factory problem.                                      225–237. doi:10.1007/s10845- 013- 0775- 5.
+ • Finally, with respect to the general assembly problems, it would               Allahverdi, A., Aydilek, H., & Aydilek, A. (2016b). Two-stage assembly scheduling
+                                                                                      problem for minimizing total tardiness with setup times. Applied Mathematical
+   be of interest to compare the relative eﬃciency of the different                   Modelling, 40(17–18), 7796–7815.
+   MILP models proposed.                                                          Andres, C., & Hatami, S. (2011). The three stage assembly permutation ﬂowshop
+                                                                                      scheduling problem. In Proceedings of the ﬁfth international conference on indus-
+                                                                                      trial engineering and industrial management (pp. 867–875).
+                                                                                  Aydilek, A., Aydilek, H., & Allahverdi, A. (2017). Minimising maximum tardiness in
+   As a ﬁnal comment, the picture emerging from the review car-                       assembly ﬂowshops with setup times. International Journal of Production Re-
+ried out in this paper pictures a ﬁeld with many contributions                        search, 55(24), 7541–7565.
+                                                                                  Bhongade, A., & Khodke, P. (2012). Heuristics for production scheduling problem
+in the last decades and some well-studied problems, but also                          with machining and assembly operations. International Journal of Industrial En-
+with numerous topics worth further research. We hope that the                         gineering Computations, 3(2), 185–198. doi:10.5267/j.ijiec.2011.09.003.
+                                                 J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417                                             415
+
+
+Blocher, J., & Chhajed, D. (2008). Minimizing customer order lead-time in a                  Haouari, M., & Daouas, T. (1999). Optimal scheduling of the 3-machine assembly–
+     two-stage assembly supply chain. Annals of Operations Research, 161(1), 25–52.              type ﬂowshop. RAIRO Recherche Operationnelle, 33(4), 439–445.
+Blocher, J. D., & Chhajed, D. (1996). The customer order lead-time problem on par-           Hariri, A., & Potts, C. (1997). A branch and bound algorithm for the two-stage as-
+     allel machines. Naval Research Logistics, 43(5), 629–654.                                   sembly scheduling problem. European Journal of Operational Research, 103(3),
+Cai, X., & Zhou, X. (2004). Deterministic and stochastic scheduling with teamwork                547–556.
+     tasks. Naval Research Logistics, 51(6), 818–840.                                        Hatami, S., Ebrahimnejad, S., Tavakkoli-Moghaddam, R., & Maboudian, Y. (2010). Two
+Chan, F., Wong, T., & Chan, L. (2008a). Lot streaming for product assembly in job                meta-heuristics for three-stage assembly ﬂowshop scheduling with sequence-
+     shop environment. Robotics and Computer-Integrated Manufacturing, 24(3), 321–               dependent setup times. International Journal of Advanced Manufacturing Technol-
+     331. doi:10.1016/j.rcim.2007.01.001.                                                        ogy, 50(9–12), 1153–1164. doi:10.10 07/s0 0170-010- 2579- 5.
+Chan, F., Wong, T., & Chan, P. (2008b). The application of lot streaming to assembly         Hatami, S., Ruiz, R., & Andres-Romano, C. (2013). The distributed assembly permu-
+     job shop under resource constraints. In IFAC Proceedings Volumes (IFAC-Papers               tation ﬂowshop scheduling problem. International Journal of Production Research,
+     Online): 17. doi:10.3182/20080706- 5- KR- 1001.1142.                                        51(17), 5292–5308. doi:10.1080/00207543.2013.807955.
+Chen, J., Huang, G., Luo, H., & Wang, J. (2015). Synchronisation of production               Hatami, S., Ruiz, R., & Andres-Romano, C. (2014a). Simple constructive heuristics for
+     scheduling and shipment in an assembly ﬂowshop. International Journal of Pro-               the distributed assembly permutation ﬂowshop scheduling problem with se-
+     duction Research, 53(9), 2787–2802. doi:10.1080/00207543.2014.994075.                       quence dependent setup times. In Proceedings of the 2014 international confer-
+Cheng, T., & Wang, G. (1999). Scheduling the fabrication and assembly of compo-                  ence on control, decision and information technologies, CODIT2014 (pp. 19–23).
+     nents in a two-machine ﬂowshop. IIE Transactions (Institute of Industrial Engi-         Hatami, S., Ruiz, R., & Andres-Romano, C. (2015a). The distributed assembly parallel
+     neers), 31(2), 135–143. doi:10.1023/A:1007512501565.                                        machine scheduling problem with eligibility constraints. International Journal of
+Cummings Mckoy, D., & Egbelu, P. (1998). Minimizing production ﬂow time in                       Production Management and Engineering, 3(1), 13–23.
+     a process and assembly job shop. International Journal of Production Research,          Hatami, S., Ruiz, R., & Andres-Romano, C. (2015b). Heuristics and metaheuristics
+     36(8), 2315–2332. doi:10.1080/002075498192922.                                              for the distributed assembly permutation ﬂowshop scheduling problem with
+Cunha Campos, S., & Claudio Arroyo, J. (2014). NSGA-II with iterated greedy for a bi-            sequence dependent setup times. International Journal of Production Economics,
+     objective three-stage assembly ﬂowshop scheduling problem. In Proceedings of                169, 76–88. doi:10.1016/j.ijpe.2015.07.027.
+     the 2014 genetic and evolutionary computation conference, GECCO2014 (pp. 429–           Hatami, S., Ruiz, R., & Andres-Romano, C. (2016). Heuristics for a distributed parallel
+     436). doi:10.1145/2576768.2598324.                                                          machine assembly scheduling problem with eligibility constraints. In Proceed-
+Dalfard, V., Ardakani, A., & Banihashemi, T. (2011). Hybrid genetic algorithm for                ings of 2015 international conference on industrial engineering and systems man-
+     assembly ﬂow-shop scheduling problem with sequence-dependent setup and                      agement, IEEE-IESM2015 (pp. 145–153).
+     transportation times. Technical Gazette, 18(4), 497–504.                                Hatami, S., Ruiz, R., & Romano, C. (2014b). Two simple constructive algorithms
+Deng, J., Wang, L., Wang, S.-Y., & Zheng, X.-L. (2016). A competitive memetic al-                for the distributed assembly permutation ﬂowshop scheduling problem. In
+     gorithm for the distributed two-stage assembly ﬂow-shop scheduling problem.                 C. Hernandez, A. Lopez-Paredes, & J. M. Perez-Rios (Eds.), Managing complexity
+     International Journal of Production Research, 54(12), 3561–3577.                            (pp. 139–145). Springer.
+Du, H., Liu, D., & Zhang, M.-H. (2016). A hybrid algorithm based on particle swarm           Hazir, Ö., Günalay, Y., & Erel, E. (2008). Customer order scheduling problem: A com-
+     optimization and artiﬁcial immune for an assembly job shop scheduling prob-                 parative metaheuristics study. International Journal of Advanced Manufacturing
+     lem. Mathematical Problems in Engineering, 2016, 3938679. doi:10.1155/2016/                 Technology, 37(5–6), 589–598.
+     3938679.                                                                                He, D., & Babayan, A. (2002). Scheduling manufacturing systems for delayed prod-
+Erel, E., & Ghosh, J. (2007). Customer order scheduling on a single machine with                 uct differentiation in agile manufacturing. International Journal of Production Re-
+     family setup times: Complexity and algorithms. Applied Mathematics and Com-                 search, 40(11), 2461–2481. doi:10.1080/00207540210136522.
+     putation, 185(1), 11–18.                                                                He, D., Babayan, A., & Kusiak, A. (2001). Scheduling manufacturing systems in an
+Fattahi, P., Hassan Hosseini, S., & Jolai, F. (2013a). Some heuristics for the hybrid            agile environment. Robotics and Computer-Integrated Manufacturing, 17(1–2), 87–
+     ﬂow shop scheduling problem with setup and assembly operations. Interna-                    97. doi:10.1016/S0736-5845(0 0)0 0 041-7.
+     tional Journal of Industrial Engineering Computations, 4(3), 393–416. doi:10.5267/      He, D., & Kusiak, A. (1998). Designing an assembly line for modular products. Com-
+     j.ijiec.2013.03.004.                                                                        puters and Industrial Engineering, 34(1), 37–52.
+Fattahi, P., Hosseini, S., & Jolai, F. (2013b). A mathematical model and extension al-       Hwang, F., & Lin, B. (2012). Two-stage assembly-type ﬂowshop batch scheduling
+     gorithm for assembly ﬂexible ﬂow shop scheduling problem. International Jour-               problem subject to a ﬁxed job sequence. Journal of the Operational Research So-
+     nal of Advanced Manufacturing Technology, 65(5–8), 787–802.                                 ciety, 63(6), 839–845. doi:10.1057/jors.2011.90.
+Fattahi, P., Hosseini, S., Jolai, F., & Tavakkoli-Moghaddam, R. (2014). A branch and         Jung, S., & Kim, B. (2016). Novel mathematical models for two-stage assembly ﬂow
+     bound algorithm for hybrid ﬂow shop scheduling problem with setup time and                  shop scheduling problem with deterioration and preventive maintenance activ-
+     assembly operations. Applied Mathematical Modelling, 38(1), 119–134. doi:10.                ities. ICIC Express Letters, Part B: Applications, 7(11), 2477–2482.
+     1016/j.apm.2013.06.005.                                                                 Jung, S., Woo, Y.-B., & Kim, B. (2017). Two-stage assembly scheduling problem for
+Framinan, J., Leisten, R., & Ruiz, R. (2014). Manufacturing scheduling systems: An in-           processing products with dynamic component-sizes and a set up time. Comput-
+     tegrated view of models, methods, and tools. Springer.                                      ers and Industrial Engineering, 104, 98–113. doi:10.1016/j.cie.2016.12.030.
+Framinan, J., & Perez-Gonzalez, P. (2017a). The 2-stage assembly ﬂowshop schedul-            Karuno, Y., & Nagamochi, H. (2002). A better approximation for the two-stage as-
+     ing problem with total completion time: Eﬃcient constructive heuristic and                  sembly scheduling problem with two machines at the ﬁrst stage, Lecture notes
+     metaheuristic. Computers and Operations Research, 88, 237–246.                              in computer science (2518, pp. 199–210). doi:10.1007/3- 540- 36136- 7_18.
+Framinan, J., & Perez-Gonzalez, P. (2017b). New approximate algorithms for the cus-          Kheirandish, O., Tavakkoli-Moghaddam, R., & Karimi-Nasab, M. (2015). An artiﬁcial
+     tomer order scheduling problem with total completion time objective. Comput-                bee colony algorithm for a two-stage hybrid ﬂowshop scheduling problem with
+     ers and Operations Research, 78(1), 181–192. doi:10.1016/j.cor.2016.09.010.                 multilevel product structures and requirement operations. International Jour-
+Framinan, J., & Perez-Gonzalez, P. (2018). Order scheduling with tardiness objec-                nal of Computer Integrated Manufacturing, 28(5), 437–450. doi:10.1080/0951192X.
+     tive: Improved approximate solutions. European Journal of Operational Research,             2014.880805.
+     266(3), 840–850.                                                                        Khodke, P., & Bhongade, A. (2013). Real-time scheduling in manufacturing system
+Gaafar, L., & Masoud, S. (2005). Genetic algorithms and simulated annealing for                  with machining and assembly operations: A state of art. International Journal of
+     scheduling in agile manufacturing. International Journal of Production Research,            Production Research, 51(16), 4966–4978. doi:10.1080/00207543.2013.784414.
+     43(14), 3069–3085. doi:10.1080/00207540412331333414.                                    Kolisch, R., & Hess, K. (20 0 0). Eﬃcient methods for scheduling make-to-order
+Gaafar, L., Masoud, S., & Nassef, A. (2008). A particle swarm-based genetic algorithm            assemblies under resource, assembly area and part availability constraints.
+     for scheduling in an agile environment. Computers and Industrial Engineering,               International Journal of Production Research, 38(1), 207–228. doi:10.1080/
+     55(3), 707–720. doi:10.1016/j.cie.2008.01.020.                                              0 0207540 0189653.
+Garg, N., Kumar, A., & Pandit, V. (2007). December 12–14, Order scheduling mod-              Komaki, G., & Kayvanfar, V. (2015). Grey wolf optimizer algorithm for the two-stage
+     els: Hardness and algorithms. In V. Arvind, & S. Prasad (Eds.) (pp. 96–107). New            assembly ﬂowshop scheduling problem with release time. Journal of Computa-
+     Delhi, India.                                                                               tional Science, 8, 109–120. doi:10.1016/j.jocs.2015.03.011.
+Gerodimos, A., Glass, C., & Potts, C. (20 0 0). Scheduling the production of two–            Komaki, G., Teymourian, E., & Kayvanfar, V. (2016). Minimising makespan in the
+     component jobs on a single machine. European Journal of Operational Research,               two-stage assembly hybrid ﬂow shop scheduling problem using artiﬁcial im-
+     120(2), 250–259.                                                                            mune systems. International Journal of Production Research, 54(4), 963–983.
+Gerodimos, A., Glass, C., Potts, C., & Tautenhahn, T. (1999). Scheduling multi-opera-            doi:10.1080/00207543.2015.1035815.
+     tion jobs on a single machine. Annals of Operations Research, 92, 87–105.               Komaki, G., Teymourian, E., Kayvanfar, V., & Booyavi, Z. (2017). Improved discrete
+Graham, R. L., Lawler, E. L., Lenstra, J. K., & Rinnooy Kan, A. H. G. (1979). Optimiza-          cuckoo optimization algorithm for the three-stage assembly ﬂowshop schedul-
+     tion and approximation in deterministic sequencing and scheduling: a survey.                ing problem. Computers and Industrial Engineering, 105, 158–173. doi:10.1016/j.
+     Annals of Discrete Mathematics, 5(2), 287–326.                                              cie.2017.01.006.
+Gupta, J., Ho, J., & Van Der Veen, J. (1997). Single machine hierarchical scheduling         Koulamas, C., & Kyparisis, G. (2001). The three-stage assembly ﬂowshop schedul-
+     with customer orders and multiple job classes. Annals of Operations Research, 70,           ing problem. Computers and Operations Research, 28(7), 689–704. doi:10.1016/
+     127–143.                                                                                    S0305-0548(0 0)0 0 0 04-6.
+Hadda, H., Dridi, N., & Hajri-Gabouj, S. (2007). The two-stage assembly ﬂow shop             Koulamas, C., & Kyparisis, G. (2007). A note on the two-stage assembly ﬂow shop
+     scheduling with an availability constraint. In Proceedings of the multidisciplinary         scheduling problem with uniform parallel machines. European Journal of Opera-
+     international scheduling conference theory and applications (MISTA). Paris.                 tional Research, 182(2), 945–951. doi:10.1016/j.ejor.2006.07.027.
+Hadda, H., Dridi, N., & Hajri-Gabouj, S. (2014). The two-stage assembly ﬂow shop             Kovalyov, M., Potts, C., & Strusevich, V. (2004). Batching decisions for assembly
+     scheduling with an availability constraint: Worst case analysis. Journal of Math-           production systems. European Journal of Operational Research, 157(3), 620–642.
+     ematical Modelling and Algorithms in Operations Research, 13(3), 233–245.                   doi:10.1016/S0377- 2217(03)00250- 9.
+416                                              J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417
+
+
+Kusiak, A. (1989). Aggregate scheduling of a ﬂexible machining and assembly sys-                 A three-stage assembly ﬂow shop scheduling problem with blocking and se-
+     tem. IEEE Transactions on Robotics and Automation, 5(4), 451–459. doi:10.1109/              quence-dependent set up times. Journal of Industrial Engineering International,
+     70.88060.                                                                                   8(1), 1–7.
+Kyparisis, G., & Koulamas, C. (2002). Assembly line scheduling with concurrent op-           Mason, S., & Chen, J.-S. (2010). Scheduling multiple orders per job in a single ma-
+     erations and parallel machines. INFORMS Journal on Computing, 14(1), 68–80.                 chine to minimize total completion time. European Journal of Operational Re-
+Laub, J., Fowler, J., & Keha, A. (2007). Minimizing makespan with multiple-order-                search, 207(1), 70–77.
+     s-per-job in a two-machine ﬂowshop. European Journal of Operational Research,           Mozdgir, A., FatemiGhomi, S., Jolai, F., & Navaei, J. (2013a). Two-stage assembly
+     182(1), 63–79.                                                                              ﬂow-shop scheduling problem with non-identical assembly machines consider-
+Lee, C.-Y., Cheng, T., & Lin, B. (1993). Minimizing the makespan in the 3-machine as-            ing setup times. International Journal of Production Research, 51(12), 3625–3642.
+     sembly-type ﬂowshop scheduling problem. Management Science, 39(5), 616–625.                 doi:10.1080/00207543.2012.756151.
+Lee, I. S. (2013). Minimizing total tardiness for the order scheduling problem. Inter-       Mozdgir, A., Ghomi, S., Jolai, F., & Navaei, J. (2013b). Three meta-heuristics to solve
+     national Journal of Production Economics, 144(1), 128–134. doi:10.1016/j.ijpe.2013.         the no-wait two-stage assembly ﬂow-shop scheduling problem. Scientia Iranica,
+     01.025.                                                                                     20(6), 2275–2283.
+Lee, J.-Y., & Bang, J.-Y. (2016). A two-stage assembly-type ﬂowshop scheduling prob-         Navaei, J., FatemiGhomi, S., Jolai, F., & Mozdgir, A. (2014). Heuristics for an assem-
+     lem for minimizing total tardiness. Mathematical Problems in Engineering, 2016,             bly ﬂow-shop with non-identical assembly machines and sequence dependent
+     6409321. doi:10.1155/2016/6409321.                                                          setup times to minimize sum of holding and delay costs. Computers and Opera-
+Leung, J., Li, H., & Pinedo, M. (2005a). Order scheduling models: An overview. In Pro-           tions Research, 44, 52–65. doi:10.1016/j.cor.2013.10.008.
+     ceedings of the Multidisciplinary scheduling: Theory and applications (pp. 37–53).      Navaei, J., FatemiGhomi, S., Jolai, F., Shiraqai, M., & Hidaji, H. (2013). Two-stage
+Leung, J. Y.-T., Lee, C., Ng, C., & Young, G. (2008a). Preemptive multiprocessor order           ﬂow-shop scheduling problem with non-identical second stage assembly ma-
+     scheduling to minimize total weighted ﬂowtime. European Journal of Operational              chines. International Journal of Advanced Manufacturing Technology, 69(9–12),
+     Research, 190(1), 40–51.                                                                    2215–2226. doi:10.10 07/s0 0170-013-5187-3.
+Leung, J. Y. T., Li, H., & Pinedo, M. (2005b). Order scheduling in an environment with       Navaei, J., Mozdgir, A., & Hidaji, H. (2010). Two-stage assembly ﬂow-shop scheduling
+     dedicated resources in parallel. Journal of Scheduling, 8(5), 355–386. doi:10.1007/         problem with bi-objective of number of tardy and makespan minimization. In
+     s10951- 005- 2860- x.                                                                       Proceedings of the 2010 international conference on artiﬁcial intelligence, ICAI2010:
+Leung, J. Y.-T., Li, H., & Pinedo, M. (2006a). Approximation algorithms for minimiz-             2 (pp. 704–709).
+     ing total weighted completion time of orders on identical machines in parallel.         Nejati, M., Mahdavi, I., Hassanzadeh, R., & Mahdavi-Amiri, N. (2016). Lot stream-
+     Naval Research Logistics, 53(4), 243–260. doi:10.1002/nav.20138.                            ing in a two-stage assembly hybrid ﬂowshop scheduling problem with a work
+Leung, J. Y.-T., Li, H., & Pinedo, M. (2006b). Scheduling orders for multiple product            shift constraint. Journal of Industrial and Production Engineering, 33(7), 459–471.
+     types with due date related objectives. European Journal of Operational Research,           doi:10.1080/21681015.2015.1126653.
+     168(2), 370–389. doi:10.1016/j.ejor.2004.03.030.                                        Ng, C., Cheng, T., & Yuan, J. (2002). Strong NP-hardness of the single machine multi–
+Leung, J. Y. T., Li, H., & Pinedo, M. (2007a). Scheduling orders for multiple product            operation jobs total completion time scheduling problem. Information Processing
+     types to minimize total weighted completion time. Discrete Applied Mathematics,             Letters, 82(4), 187–191.
+     155(8), 945–970. doi:10.1016/j.dam.2006.09.012.                                         Ng, C., Cheng, T., & Yuan, J. (2003). Concurrent open shop scheduling to minimize
+Leung, J. Y. T., Li, H., & Pinedo, M. (2008b). Scheduling orders on either dedicated             the weighted number of tardy jobs. Journal of Scheduling, 6(4), 405–412.
+     or ﬂexible machines in parallel to minimize total weighted completion time.             Nikzad, F., Rezaeian, J., Mahdavi, I., & Rastgar, I. (2015). Scheduling of multi-
+     Annals of Operations Research, 159(1), 107–123. doi:10.1007/s10479- 007- 0270- 5.           component products in a two-stage ﬂexible ﬂowshop. Applied Soft Computing
+Leung, J. Y.-T., Li, H., Pinedo, M., & Zhang, J. (2007b). Minimizing total weighted              Journal, 32, 132–143. doi:10.1016/j.asoc.2015.03.006.
+     completion time when scheduling orders in a ﬂexible environment with uni-               Perez-Gonzalez, P., & Framinan, J. (2014). A common framework and taxonomy for
+     form machines. Information Processing Letters, 103(3), 119–129. doi:10.1016/j.ipl.          multicriteria scheduling problems with interfering and competing jobs: Mul-
+     20 07.03.0 02.                                                                              ti-agent scheduling problems. European Journal of Operational Research, 235(1),
+Li, C.-L., & Ou, J. (2007). Coordinated scheduling of customer orders with decentral-            1–16.
+     ized machine locations. IIE Transactions (Institute of Industrial Engineers), 39(9),    Pongcharoen, P., Hicks, C., Braiden, P., & Stewardson, D. (2002). Determining op-
+     899–909.                                                                                    timum genetic algorithm parameters for scheduling the manufacturing and as-
+Li, C.-L., & Vairaktarakis, G. (2007). Coordinating production and distribution of               sembly of complex products. International Journal of Production Economics, 78(3),
+     jobs with bundling operations. IIE Transactions (Institute of Industrial Engineers),        311–322. doi:10.1016/S0925-5273(02)00104-4.
+     39(2), 203–215.                                                                         Potts, C., Savast’janov, S., Strusevich, V., Van Wassenhove, L., & Zwaneveld, C. (1995).
+Li, X., Zhang, X., Yin, M., & Wang, J. (2015). A genetic algorithm for the dis-                  The two-stage assembly scheduling problem: Complexity and approximation.
+     tributed assembly permutation ﬂowshop scheduling problem. In Proceedings of                 Operations Research, 43(2), 346–355. doi:10.1287/opre.43.2.346.
+     the 2015 IEEE congress on evolutionary computation, CEC2015 (pp. 3096–3101).            Roach, A., & Nagi, R. (1996). A hybrid GA–SA algorithm for Just-in-Time schedul-
+     doi:10.1109/CEC.2015.7257275.                                                               ing of multi-level assemblies. Computers and Industrial Engineering, 30(4), 1047–
+Liao, C.-J., & Chuang, C.-H. (1996). Sequencing with setup time and order tardiness              1060. doi:10.1016/0360-8352(96)0 0 052-6.
+     trade-offs. Naval Research Logistics, 43(7), 971–984.                                   Roemer, T., & Ahmadi, R. (1997). The complexity of scheduling customer orders. In
+Liao, C.-J., Lee, C.-H., & Lee, H.-C. (2015). An eﬃcient heuristic for a two-stage               Proceedings of the informs conference. 1997.
+     assembly scheduling problem with batch setup times to minimize makespan.                Roemer, T. A. (2006). A note on the complexity of the concurrent open shop prob-
+     Computers and Industrial Engineering, 88, 317–325. doi:10.1016/j.cie.2015.07.018.           lem. Journal of Scheduling, 9(4), 389–396. doi:10.1007/s10951- 006- 7042- y.
+Liao, C.-J., & Liao, C.-C. (2008). An ant colony optimisation algorithm for scheduling       Seidgar, H., Kiani, M., Abedi, M., & Fazlollahtabar, H. (2014). An eﬃcient impe-
+     in agile manufacturing. International Journal of Production Research, 46(7), 1813–          rialist competitive algorithm for scheduling in the two-stage assembly ﬂow-
+     1824. doi:10.1080/0 020754060 0969782.                                                      shop problem. International Journal of Production Research, 52(4), 1240–1256.
+Lin, B., & Cheng, T. (2002). Fabrication and assembly scheduling in a two-machine                doi:10.1080/00207543.2013.848490.
+     ﬂowshop. IIETransactions (Institute of Industrial Engineers), 34(11), 1015–1020.        Seidgar, H., Zandieh, M., & Mahdavi, I. (2016). Bi-objective optimization for inte-
+     doi:10.1023/A:1016190815843.                                                                grating production and preventive maintenance scheduling in two-stage assem-
+Lin, B., Cheng, T., & Chou, A. (2006). Scheduling in an assembly-type production                 bly ﬂowshop problem. Journal of Industrial and Production Engineering, 33(6),
+     chain with batch transfer. Omega, 35(2), 143–151. doi:10.1016/j.omega.2005.04.              404–425.
+     004.                                                                                    Shan, H., Chung, T.-P., & Hu, L. (2014). A note on “A mathematical model and ex-
+Lin, B., & Kononov, A. (2007). Customer order scheduling to minimize the number                  tension algorithm for assembly ﬂexible ﬂow shop scheduling problem”. Inter-
+     of late jobs. European Journal of Operational Research, 183(2), 944–948. doi:10.            national Journal of Advanced Manufacturing Technology, 74(5–8), 819–822. doi:10.
+     1016/j.ejor.2006.10.021.                                                                    10 07/s0 0170-014-6029-7.
+Lin, W.-C., Yin, Y., Cheng, S.-R., Cheng, T., Wu, C.-H., & Wu, C.-C. (2017). Particle        Shi, Z., Huang, Z., & Shi, L. (2018). Customer order scheduling on batch processing
+     swarm optimization and opposite-based particle swarm optimization for two-                  machines with incompatible job families. International Journal of Production Re-
+     agent multi-facility customer order scheduling with ready times. Applied Soft               search, 56(1–2), 795–808.
+     Computing Journal, 52, 877–884. doi:10.1016/j.asoc.2016.09.038.                         Shi, Z., Wang, L., Liu, P., & Shi, L. (2017). Minimizing completion time for order
+Liu, C.-H. (2009). Lot streaming for customer order scheduling problem in job shop               scheduling: Formulation and heuristic algorithm. IEEE Transactions on Automa-
+     environments. International Journal of Computer Integrated Manufacturing, 22(9),            tion Science and Engineering, 14(4), 1558–1569. doi:10.1109/TASE.2015.2456131.
+     890–907.                                                                                Shoaardebili, N., & Fattahi, P. (2015). Multi-objective meta-heuristics to solve three-
+Maboudian, Y., & Shafaei, R. (2009). Modeling a bi-criteria two stage assembly ﬂow               stage assembly ﬂow shop scheduling problem with machine availability con-
+     shop scheduling problem with sequence dependent setup times. In Proceedings                 straints. International Journal of Production Research, 53(3), 944–968. doi:10.
+     of the IEEE international conference on industrial engineering and engineering man-         1080/00207543.2014.948575.
+     agement, IEEM2009 (pp. 1748–1752).                                                      Shokrollahpour, E., Zandieh, M., & Dorri, B. (2011). A novel imperialist compet-
+Mahdavi, I., Komaki, G., & Kayvanfar, V. (2011). Aggregate hybrid ﬂowshop schedul-               itive algorithm for bi-criteria scheduling of the assembly ﬂowshop problem.
+     ing with assembly operations. In Proceedings of the 2011 IEEE eighteenth inter-             International Journal of Production Research, 49(11), 3087–3103. doi:10.1080/
+     national conference on industrial engineering and engineering management, IEAN-             00207540903536155.
+     DEM2011. In PART 1 (pp. 663–667).                                                       Su, L.-H., Chen, P.-S., & Chen, S.-Y. (2013). Scheduling on parallel machines to min-
+Maleki-Daronkolaei, A., & Seyedi, I. (2013). Taguchi method for three-stage assembly             imise maximum lateness for the customer order problem. International Journal
+     ﬂow shop scheduling problem with blocking and sequence-dependent set up                     of Systems Science, 44(5), 926–936. doi:10.1080/00207721.2011.649366.
+     times. Journal of Engineering Science and Technology, 8(5), 603–622.                    Sun, X., Morizawa, K., & Nagasawa, H. (2003). Powerful heuristics to minimize
+Maleki-Darounkolaei, A., Modiri, M., Tavakkoli-Moghaddam, R., & Seyyedi, I. (2012).              makespan in ﬁxed 3-machine, assembly-type ﬂowshop scheduling. European
+                                                 J.M. Framinan et al. / European Journal of Operational Research 273 (2019) 401–417                                                417
+
+
+    Journal of Operational Research, 146(3), 498–516. doi:10.1016/S0377-2217(02)             Wong, T., Chan, F., & Chan, L. (2009). A resource-constrained assembly job shop
+    00245-X.                                                                                     scheduling problem with lot streaming technique. Computers and Industrial En-
+Sung, C., & Juhn, J. (2009). Makespan minimization for a 2-stage assembly schedul-               gineering, 57(3), 983–995. doi:10.1016/j.cie.20 09.04.0 02.
+    ing problem subject to component available time constraint. International Jour-          Wu, C.-C., Chen, J.-Y., Lin, W.-C., Lai, K., Liu, S.-C., & Yu, P.-W. (2018). A two-stage
+    nal of Production Economics, 119(2), 392–401. doi:10.1016/j.ijpe.2009.03.012.                three-machine assembly ﬂow shop scheduling with learning consideration to
+Sung, C., & Kim, H. (2008). A two-stage multiple-machine assembly scheduling                     minimize the ﬂowtime by six hybrids of particle swarm optimization. Swarm
+    problem for minimizing sum of completion times. International Journal of Pro-                and Evolutionary Computation (in press).
+    duction Economics, 113(2), 1038–1048. doi:10.1016/j.ijpe.20 07.12.0 07.                  Xiong, F., & Xing, K. (2014). Meta-heuristics for the distributed two-stage assem-
+Sung, C. S., & Yoon, S. H. (1998). Minimizing total weighted completion time at a                bly scheduling problem with bi-criteria of makespan and mean completion
+    pre-assembly stage composed of two feeding machines. International Journal of                time. International Journal of Production Research, 52(9), 2743–2766. doi:10.1080/
+    Production Economics, 54(3), 247–255.                                                        00207543.2014.884290.
+Tajbakhsh, Z., Fattahi, P., & Behnamian, J. (2014). Multi-objective assembly per-            Xiong, F., Xing, K., & Wang, F. (2015). Scheduling a hybrid assembly-differentiation
+    mutation ﬂow shop scheduling problem: A mathematical model and a meta-                       ﬂowshop to minimize total ﬂow time. European Journal of Operational Research,
+    heuristic algorithm. Journal of the Operational Research Society, 65(10), 1580–              240(2), 338–354. doi:10.1016/j.ejor.2014.07.004.
+    1592. doi:10.1057/jors.2013.105.                                                         Xiong, F., Xing, K., Wang, F., Lei, H., & Han, L. (2014). Minimizing the total comple-
+Teymourian, E., Kayvanfar, V., Komaki, G., & Khodarahmi, M. (2016). An enhanced                  tion time in a distributed two stage assembly system with setup times. Com-
+    intelligent water drops algorithm for scheduling of an agile manufacturing sys-              puters and Operations Research, 47, 92–105. doi:10.1016/j.cor.2014.02.005.
+    tem. International Journal of Information Technology and Decision Making, 15(2),         Xu, J., Wu, C.-C., Yin, Y., Zhao, C., Chiou, Y.-T., & Lin, W.-C. (2016). An order schedul-
+    239–266. doi:10.1142/S021962201650 0 024.                                                    ing problem with position-based learning effect. Computers and Operations Re-
+Tian, Y., Liu, D., Yuan, D., & Wang, K. (2013). A discrete PSO for two-stage assembly            search, 74, 175–186. doi:10.1016/j.cor.2016.04.021.
+    scheduling problem. International Journal of Advanced Manufacturing Technology,          Xu, X., Ma, Y., Zhou, Z., & Zhao, Y. (2015). Customer order scheduling on unre-
+    66(1–4), 481–499. doi:10.10 07/s0 0170-012-4343-5.                                           lated parallel machines to minimize total completion time. IEEE Transactions
+T’Kindt, V., & Billaut, J.-C. (2006). Multicriteria scheduling – Theory, models and algo-        on Automation Science and Engineering, 12(1), 244–257. doi:10.1109/TASE.2013.
+    rithms (2nd ed.). Springer.                                                                  2291899.
+Torabzadeh, E., & Zandieh, M. (2010). Cloud theory-based simulated annealing ap-             Yan, H.-S., Wan, X.-Q., & Xiong, F.-L. (2014). A hybrid electromagnetism-like al-
+    proach for scheduling in the two-stage assembly ﬂowshop. Advances in Engi-                   gorithm for two-stage assembly ﬂow shop scheduling problem. International
+    neering Software, 41(10–11), 1238–1243. doi:10.1016/j.advengsoft.2010.06.004.                Journal of Production Research, 52(19), 5626–5639. doi:10.1080/00207543.2014.
+Tozkapan, A., Kirca, O., & Chung, C.-S. (2003). A branch and bound algorithm to                  894257.
+    minimize the total weighted ﬂowtime for the two-stage assembly schedul-                  Yang, J. (2005). The complexity of customer order scheduling problems on parallel
+    ing problem. Computers and Operations Research, 30(2), 309–320. doi:10.1016/                 machines. Computers and Operations Research, 32(7), 1921–1939.
+    S0305-0548(01)0 0 098-3.                                                                 Yang, J., & Posner, M. E. (2005). Scheduling Parallel Machines for the Customer Order
+Wagneur, E., & Sriskandarajah, C. (1993). Openshops with jobs overlap. Euro-                     Problem. Journal of Scheduling, 8(1), 49–74. doi:10.1007/s10951- 005- 5315- 5.
+    pean Journal of Operational Research, 71(3), 366–378. doi:10.1016/0377-2217(93)          Yokoyama, M. (2001). Hybrid ﬂow-shop scheduling with assembly operations.
+    90347-P.                                                                                     International Journal of Production Economics, 73(2), 103–116. doi:10.1016/
+Wang, F., Jia, Z., Liu, W., & Zhao, G. (2011). Genetic algorithms with a new repair              S0925-5273(0 0)0 0169-9.
+    operator for assembly job shop scheduling. International Journal of Industrial En-       Yokoyama, M. (2004). Scheduling for two-stage production system with setup and
+    gineering: Theory Applications and Practice, 18(7), 377–385.                                 assembly operations. Computers and Operations Research, 31(12), 2063–2078.
+Wang, G., & Cheng, T. (2003). Customer order scheduling to minimize total weighted               doi:10.1016/S0305-0548(03)00165-5.
+    completion time. Proceedings of the ﬁrst multidisciplinary conference on schedul-        Yokoyama, M. (2008). Flow-shop scheduling with setup and assembly operations.
+    ing: Theory and applications, 409–416.                                                       European Journal of Operational Research, 187(3), 1184–1195. doi:10.1016/j.ejor.
+Wang, G., & Cheng, T. (2007). Customer order scheduling to minimize total weighted               2006.06.067.
+    completion time. Omega, 35(5), 623–626.                                                  Yokoyama, M., & Santos, D. (2005). Three-stage ﬂow-shop scheduling with assembly
+Wang, K., Ma, W., Luo, H., & Qin, H. (2016). Coordinated scheduling of production                operations to minimize the weighted sum of product completion times. Euro-
+    and transportation in a two-stage assembly ﬂowshop. International Journal of                 pean Journal of Operational Research, 161(3), 754–770. doi:10.1016/j.ejor.2003.09.
+    Production Research, 54(22), 6891–6911. doi:10.1080/00207543.2016.1193246.                   016.
+Wang, L., Shi, Z., & Shi, L. (2013). A novel quadratic formulation for customer or-          Zhang, Y., Zhou, Z., & Liu, J. (2010). The production scheduling problem in a multi-
+    der scheduling problem. In Proceedings of the IEEE international conference on               page invoice printing system. Computers and Operations Research, 37(10), 1814–
+    automation science and engineering (pp. 576–580).                                            1821. doi:10.1016/j.cor.2010.01.014.
+

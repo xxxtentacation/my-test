@@ -350,6 +350,12 @@ def run_scale(scale, methods, args, stream=sys.stdout):
     # continued rather than repeated.
     resumed = {}
     for path in (getattr(args, "resume", None) or ()):
+        # A relative resume file is read from the folder of this script, as the
+        # record file of the run is written there: a run started from another
+        # working directory then resumes the same file rather than none.
+        path = Path(path)
+        if not path.is_absolute():
+            path = HERE / path
         resumed.update(parse_record(path))
     redo = set(getattr(args, "redo", None) or ())
     held = {}
@@ -374,16 +380,29 @@ def run_scale(scale, methods, args, stream=sys.stdout):
                 # The instances of this configuration an earlier run holds, as
                 # the prefix of its instance order that run reached.
                 kept = {}
+                over = 0
+                limit = getattr(args, "time_limit", None)
                 if name not in redo:
                     for i in range(1, instances + 1):
                         row = resumed.get((name, n, k, proc_hi, seed, i))
                         if row is not None and row[4] == instances:
+                            # The rule that a final running time past the limit
+                            # cuts an instance short applies to the rows of the
+                            # record as well: such a row is read as cut short,
+                            # its value dropped, so that a resumed run and a
+                            # fresh one count the limit the same way.
+                            if (limit is not None and row[1] is not None
+                                    and row[1] > limit):
+                                over += 1
+                                row = (None, None, False, row[3], row[4], row[5])
                             kept[i] = row
                 first = 0
                 while first + 1 in kept:
                     first += 1
-                head = ("  n=%-4d %-12s %-7s | %s (seed %d)"
-                        % (n, wlabel, rlabel, label, seed))
+                note = (" | %d past the %g s limit, counted as cut short"
+                        % (over, limit) if over else "")
+                head = ("  n=%-4d %-12s %-7s | %s (seed %d)%s"
+                        % (n, wlabel, rlabel, label, seed, note))
                 if first >= instances:
                     print(head + " | resumed %d/%d" % (first, instances),
                           file=stream, flush=True)
@@ -928,7 +947,9 @@ def solve_dp(a: List[float], b: List[float], w: List[float],
         Wall-clock limit in seconds, checked once per job.  When it is exceeded
         the function raises TimeoutError instead of returning; the benchmark
         harness uses this to flag instances the DP cannot finish, so that the
-        reported mean covers only the instances actually solved.
+        reported mean covers only the instances actually solved.  The check
+        runs between jobs, so a job already under way can end past the limit;
+        the harness counts such an instance as cut short as well.
 
     Returns
     -------
@@ -1205,7 +1226,10 @@ def solve_instance(a, b, w, time_limit=None, repeats=1):
     Returns the optimal value (`None` when the time limit cut the instance
     short), the CPU time it took, whether the instance was settled, and `None`
     in place of a reference value: the dynamic program is exact and is read on
-    the number of instances it settles rather than on a gap.
+    the number of instances it settles rather than on a gap.  The deadline of
+    the dynamic program is checked between jobs, so a job already under way can
+    end past the limit; an instance whose final running time is past the limit
+    is counted as cut short as well, exactly as one the check caught.
 
     One instance of the benchmark protocol is exactly this call, so a driver that
     draws the instances itself can run the dynamic program on the very instance
@@ -1222,7 +1246,14 @@ def solve_instance(a, b, w, time_limit=None, repeats=1):
         total += time.perf_counter() - t0
         best = min(best, res["obj"])
     obj = best if best < float("inf") else None
-    return obj, (total / repeats if obj is not None else None), obj is not None, None
+    seconds = total / repeats if obj is not None else None
+    # The deadline is checked once per job, and the merge step of a job can
+    # overshoot it by a wide margin: an instance whose final running time is
+    # past the limit is counted as cut short all the same, and its value is
+    # dropped, so that the record and the tables read the limit consistently.
+    if obj is not None and time_limit is not None and seconds > time_limit:
+        return None, None, False, None
+    return obj, seconds, obj is not None, None
 
 
 def benchmark(n=8, K=2, instances=INSTANCES_PER_CONFIG, seed=42, first=1,

@@ -249,3 +249,91 @@
 2026-11-13 02:48:58  DP    n=140  K=2    [1,80]  | seed=140322  | instance  5/20 | value none         | gap         - | time limit   0.00 ms
 2026-11-13 03:00:50  DP    n=140  K=2    [1,80]  | seed=140322  | instance  6/20 | value none         | gap         - | time limit   0.00 ms
   n=140  W={1,10}     [1,80]  | DP (seed 140322)
+  n=80   W={1,10}     [1,40]  | DP (seed 80282)
+2026-11-18 14:21:48  DP    n=80   K=2    [1,40]  | seed=80282   | instance  1/20 | value 9610.0       | gap         - | optimal    51037.95 ms
+2026-11-18 14:22:29  DP    n=80   K=2    [1,40]  | seed=80282   | instance  2/20 | value 8260.0       | gap         - | optimal    40615.90 ms
+2026-11-18 14:23:27  DP    n=80   K=2    [1,40]  | seed=80282   | instance  3/20 | value 8560.0       | gap         - | optimal    57890.92 ms
+2026-11-18 14:24:41  DP    n=80   K=2    [1,40]  | seed=80282   | instance  4/20 | value 6690.0       | gap         - | optimal    74563.20 ms
+2026-11-18 14:25:40  DP    n=80   K=2    [1,40]  | seed=80282   | instance  5/20 | value 7280.0       | gap         - | optimal    58523.26 ms
+2026-11-18 14:26:41  DP    n=80   K=2    [1,40]  | seed=80282   | instance  6/20 | value 9530.0       | gap         - | optimal    61297.06 ms
+2026-11-18 14:27:09  DP    n=80   K=2    [1,40]  | seed=80282   | instance  7/20 | value 10540.0      | gap         - | optimal    28337.58 ms
+2026-11-18 14:28:17  DP    n=80   K=2    [1,40]  | seed=80282   | instance  8/20 | value 7810.0       | gap         - | optimal    67984.37 ms
+2026-11-18 14:29:06  DP    n=80   K=2    [1,40]  | seed=80282   | instance  9/20 | value 8790.0       | gap         - | optimal    48654.11 ms
+2026-11-18 14:30:14  DP    n=80   K=2    [1,40]  | seed=80282   | instance 10/20 | value 6540.0       | gap         - | optimal    68062.35 ms
+2026-11-18 14:31:11  DP    n=80   K=2    [1,40]  | seed=80282   | instance 11/20 | value 10620.0      | gap         - | optimal    56917.05 ms
+2026-11-18 14:32:02  DP    n=80   K=2    [1,40]  | seed=80282   | instance 12/20 | value 9010.0       | gap         - | optimal    51239.87 ms
+2026-11-18 14:33:57  DP    n=80   K=2    [1,40]  | seed=80282   | instance 13/20 | value 8640.0       | gap         - | optimal    114239.74 ms
+2026-11-18 14:36:08  DP    n=80   K=2    [1,40]  | seed=80282   | instance 14/20 | value 7390.0       | gap         - | optimal    131340.54 ms
+2026-11-18 14:36:55  DP    n=80   K=2    [1,40]  | seed=80282   | instance 15/20 | value 8400.0       | gap         - | optimal    47606.76 ms
+2026-11-18 14:38:59  DP    n=80   K=2    [1,40]  | seed=80282   | instance 16/20 | value 5720.0       | gap         - | optimal    123245.83 ms
+2026-11-18 14:39:47  DP    n=80   K=2    [1,40]  | seed=80282   | instance 17/20 | value 9760.0       | gap         - | optimal    48620.79 ms
+2026-11-18 14:40:31  DP    n=80   K=2    [1,40]  | seed=80282   | instance 18/20 | value 8400.0       | gap         - | optimal    43998.29 ms
+2026-11-18 14:41:58  DP    n=80   K=2    [1,40]  | seed=80282   | instance 19/20 | value 7940.0       | gap         - | optimal    86299.52 ms
+2026-11-18 14:42:58  DP    n=80   K=2    [1,40]  | seed=80282   | instance 20/20 | value 8830.0       | gap         - | optimal    60800.39 ms
+  [ 1/ 4] DP   n=80   W={1,10}     [1,40]  | opt 20/20   | obj    8416.0 (  5720.0,   10620.0) | time  66063.77 ms (28337.58,  131340.54) | no value 0
+  n=80   W={1,10}     [1,80]  | DP (seed 80322)
+2026-11-18 14:48:10  DP    n=80   K=2    [1,80]  | seed=80322   | instance  1/20 | value 17240.0      | gap         - | optimal    311437.78 ms
+2026-11-18 14:57:55  DP    n=80   K=2    [1,80]  | seed=80322   | instance  2/20 | value 13660.0      | gap         - | optimal    585479.97 ms
+2026-11-18 15:03:10  DP    n=80   K=2    [1,80]  | seed=80322   | instance  3/20 | value 17530.0      | gap         - | optimal    314325.11 ms
+2026-11-18 15:06:56  DP    n=80   K=2    [1,80]  | seed=80322   | instance  4/20 | value 15870.0      | gap         - | optimal    226298.61 ms
+2026-11-18 15:11:11  DP    n=80   K=2    [1,80]  | seed=80322   | instance  5/20 | value 21730.0      | gap         - | optimal    255450.70 ms
+2026-11-18 15:13:32  DP    n=80   K=2    [1,80]  | seed=80322   | instance  6/20 | value 19020.0      | gap         - | optimal    140987.85 ms
+2026-11-18 15:16:34  DP    n=80   K=2    [1,80]  | seed=80322   | instance  7/20 | value 18880.0      | gap         - | optimal    181475.73 ms
+2026-11-18 15:23:08  DP    n=80   K=2    [1,80]  | seed=80322   | instance  8/20 | value 15160.0      | gap         - | optimal    393854.08 ms
+2026-11-18 15:34:52  DP    n=80   K=2    [1,80]  | seed=80322   | instance  9/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 15:38:41  DP    n=80   K=2    [1,80]  | seed=80322   | instance 10/20 | value 17960.0      | gap         - | optimal    228964.48 ms
+2026-11-18 15:45:32  DP    n=80   K=2    [1,80]  | seed=80322   | instance 11/20 | value 15210.0      | gap         - | optimal    410785.10 ms
+2026-11-18 15:49:58  DP    n=80   K=2    [1,80]  | seed=80322   | instance 12/20 | value 16010.0      | gap         - | optimal    265600.33 ms
+2026-11-18 15:56:22  DP    n=80   K=2    [1,80]  | seed=80322   | instance 13/20 | value 15550.0      | gap         - | optimal    384615.59 ms
+2026-11-18 15:58:48  DP    n=80   K=2    [1,80]  | seed=80322   | instance 14/20 | value 19110.0      | gap         - | optimal    146042.70 ms
+2026-11-18 16:01:21  DP    n=80   K=2    [1,80]  | seed=80322   | instance 15/20 | value 17310.0      | gap         - | optimal    152837.87 ms
+2026-11-18 16:04:33  DP    n=80   K=2    [1,80]  | seed=80322   | instance 16/20 | value 16700.0      | gap         - | optimal    191658.37 ms
+2026-11-18 16:08:21  DP    n=80   K=2    [1,80]  | seed=80322   | instance 17/20 | value 16290.0      | gap         - | optimal    228501.22 ms
+2026-11-18 16:11:52  DP    n=80   K=2    [1,80]  | seed=80322   | instance 18/20 | value 18160.0      | gap         - | optimal    210683.19 ms
+2026-11-18 16:14:13  DP    n=80   K=2    [1,80]  | seed=80322   | instance 19/20 | value 19860.0      | gap         - | optimal    141306.85 ms
+2026-11-18 16:21:06  DP    n=80   K=2    [1,80]  | seed=80322   | instance 20/20 | value 15230.0      | gap         - | optimal    412106.64 ms
+  [ 2/ 4] DP   n=80   W={1,10}     [1,80]  | opt 19/20   | obj   17183.2 ( 13660.0,   21730.0) | time 272758.53 ms (140987.85,  585479.97) | no value 1
+  n=100  W={1,10}     [1,40]  | DP (seed 100282)
+2026-11-18 16:23:33  DP    n=100  K=2    [1,40]  | seed=100282  | instance  1/20 | value 10670.0      | gap         - | optimal    147754.88 ms
+2026-11-18 16:26:09  DP    n=100  K=2    [1,40]  | seed=100282  | instance  2/20 | value 10900.0      | gap         - | optimal    155933.85 ms
+2026-11-18 16:31:34  DP    n=100  K=2    [1,40]  | seed=100282  | instance  3/20 | value 9630.0       | gap         - | optimal    324322.25 ms
+2026-11-18 16:34:06  DP    n=100  K=2    [1,40]  | seed=100282  | instance  4/20 | value 10290.0      | gap         - | optimal    152182.28 ms
+2026-11-18 16:35:33  DP    n=100  K=2    [1,40]  | seed=100282  | instance  5/20 | value 9450.0       | gap         - | optimal    87323.57 ms
+2026-11-18 16:37:42  DP    n=100  K=2    [1,40]  | seed=100282  | instance  6/20 | value 9800.0       | gap         - | optimal    129214.28 ms
+2026-11-18 16:39:50  DP    n=100  K=2    [1,40]  | seed=100282  | instance  7/20 | value 10950.0      | gap         - | optimal    127310.46 ms
+2026-11-18 16:41:51  DP    n=100  K=2    [1,40]  | seed=100282  | instance  8/20 | value 10020.0      | gap         - | optimal    120991.31 ms
+2026-11-18 16:42:55  DP    n=100  K=2    [1,40]  | seed=100282  | instance  9/20 | value 13330.0      | gap         - | optimal    63889.95 ms
+2026-11-18 16:44:21  DP    n=100  K=2    [1,40]  | seed=100282  | instance 10/20 | value 13210.0      | gap         - | optimal    86235.24 ms
+2026-11-18 16:46:53  DP    n=100  K=2    [1,40]  | seed=100282  | instance 11/20 | value 8950.0       | gap         - | optimal    152163.23 ms
+2026-11-18 16:50:13  DP    n=100  K=2    [1,40]  | seed=100282  | instance 12/20 | value 8150.0       | gap         - | optimal    200161.13 ms
+2026-11-18 16:51:34  DP    n=100  K=2    [1,40]  | seed=100282  | instance 13/20 | value 11320.0      | gap         - | optimal    81092.33 ms
+2026-11-18 16:56:27  DP    n=100  K=2    [1,40]  | seed=100282  | instance 14/20 | value 9940.0       | gap         - | optimal    293152.45 ms
+2026-11-18 16:59:04  DP    n=100  K=2    [1,40]  | seed=100282  | instance 15/20 | value 9470.0       | gap         - | optimal    156839.62 ms
+2026-11-18 17:01:03  DP    n=100  K=2    [1,40]  | seed=100282  | instance 16/20 | value 9030.0       | gap         - | optimal    119294.22 ms
+2026-11-18 17:03:45  DP    n=100  K=2    [1,40]  | seed=100282  | instance 17/20 | value 9490.0       | gap         - | optimal    161435.14 ms
+2026-11-18 17:11:39  DP    n=100  K=2    [1,40]  | seed=100282  | instance 18/20 | value 9180.0       | gap         - | optimal    474251.95 ms
+2026-11-18 17:13:50  DP    n=100  K=2    [1,40]  | seed=100282  | instance 19/20 | value 9510.0       | gap         - | optimal    130947.35 ms
+2026-11-18 17:17:10  DP    n=100  K=2    [1,40]  | seed=100282  | instance 20/20 | value 9670.0       | gap         - | optimal    200305.52 ms
+  [ 3/ 4] DP   n=100  W={1,10}     [1,40]  | opt 20/20   | obj   10148.0 (  8150.0,   13330.0) | time 168240.05 ms (63889.95,  474251.95) | no value 0
+  n=100  W={1,10}     [1,80]  | DP (seed 100322)
+2026-11-18 17:23:23  DP    n=100  K=2    [1,80]  | seed=100322  | instance  1/20 | value 24130.0      | gap         - | optimal    372632.07 ms
+2026-11-18 17:33:50  DP    n=100  K=2    [1,80]  | seed=100322  | instance  2/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 17:40:35  DP    n=100  K=2    [1,80]  | seed=100322  | instance  3/20 | value 23610.0      | gap         - | optimal    405409.07 ms
+2026-11-18 17:51:46  DP    n=100  K=2    [1,80]  | seed=100322  | instance  4/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 18:03:29  DP    n=100  K=2    [1,80]  | seed=100322  | instance  5/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 18:08:32  DP    n=100  K=2    [1,80]  | seed=100322  | instance  6/20 | value 24770.0      | gap         - | optimal    303046.13 ms
+2026-11-18 18:17:44  DP    n=100  K=2    [1,80]  | seed=100322  | instance  7/20 | value 24970.0      | gap         - | optimal    552106.29 ms
+2026-11-18 18:28:29  DP    n=100  K=2    [1,80]  | seed=100322  | instance  8/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 18:35:05  DP    n=100  K=2    [1,80]  | seed=100322  | instance  9/20 | value 25220.0      | gap         - | optimal    395946.80 ms
+2026-11-18 18:47:25  DP    n=100  K=2    [1,80]  | seed=100322  | instance 10/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 18:52:52  DP    n=100  K=2    [1,80]  | seed=100322  | instance 11/20 | value 23300.0      | gap         - | optimal    326661.96 ms
+2026-11-18 19:04:27  DP    n=100  K=2    [1,80]  | seed=100322  | instance 12/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 19:16:20  DP    n=100  K=2    [1,80]  | seed=100322  | instance 13/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 19:25:30  DP    n=100  K=2    [1,80]  | seed=100322  | instance 14/20 | value 21270.0      | gap         - | optimal    549263.10 ms
+2026-11-18 19:36:53  DP    n=100  K=2    [1,80]  | seed=100322  | instance 15/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 19:43:35  DP    n=100  K=2    [1,80]  | seed=100322  | instance 16/20 | value 26840.0      | gap         - | optimal    401899.90 ms
+2026-11-18 19:54:31  DP    n=100  K=2    [1,80]  | seed=100322  | instance 17/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 20:05:32  DP    n=100  K=2    [1,80]  | seed=100322  | instance 18/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 20:21:45  DP    n=100  K=2    [1,80]  | seed=100322  | instance 19/20 | value none         | gap         - | time limit   0.00 ms
+2026-11-18 20:34:12  DP    n=100  K=2    [1,80]  | seed=100322  | instance 20/20 | value none         | gap         - | time limit   0.00 ms
+  [ 4/ 4] DP   n=100  W={1,10}     [1,80]  | opt 8/20    | obj   24263.8 ( 21270.0,   26840.0) | time 413370.67 ms (303046.13,  552106.29) | no value 12
