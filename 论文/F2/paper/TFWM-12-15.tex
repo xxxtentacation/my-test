@@ -12,7 +12,7 @@
 \usepackage{amscd}
 \usepackage{mathrsfs}
 \usepackage{latexsym}
-\usepackage[round, sort]{natbib}
+\usepackage[numbers, sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue,anchorcolor=black,citecolor=blue,urlcolor=black]{hyperref}
 \usepackage{color}
 \usepackage{xcolor}
@@ -124,7 +124,7 @@
         respectively.
         The objective is to minimize the weighted makespan $C_{\max}^w$. Using the standard 3-field scheduling notation, this problem is denoted by $F2 \mid \mid C_{\max}^w$.
         
-        In a two-machine flow shop, a schedule is called a \emph{permutation} schedule if the jobs are processed in the same order on both machines. \citet{Johnson1954NRL} showed that an optimal permutation schedule exists for $F2 \mid \mid C_{\max}$. By a similar argument, an optimal permutation schedule also exists for $F2 \mid \mid C_{\max}^w$.
+        In a two-machine flow shop, a schedule is called a \emph{permutation} schedule if the jobs are processed in the same order on both machines. Johnson \cite{Johnson1954NRL} showed that an optimal permutation schedule exists for $F2 \mid \mid C_{\max}$. By a similar argument, an optimal permutation schedule also exists for $F2 \mid \mid C_{\max}^w$.
         Hence, we restrict  attention to permutation schedules.
         Let $\pi = (\pi(1), \pi(2), \ldots, \pi(n))$ denote a feasible permutation schedule for $F2 \mid \mid C_{\max}^w$, where $J_{\pi(j)}$ is the $j$-th job in $\pi$.
         By simple calculation, it follows that
@@ -139,13 +139,13 @@
         
         \subsection{Literature review}
         
-        Most research on the weighted makespan criterion has focused on single-machine and parallel-machine environments. Early work by \citet{FengYuan2007ORT} addressed a two-agent single-machine problem, establishing the strong $\mathcal{NP}$-hardness of $1 \mid \mid C_{\max}^w(\mathcal{J}_A)+\sum_{J_j \in \mathcal{J}_B} w_j C_j$. For this problem, \citet{NongChengNg2011EJOR} subsequently proposed a linear-programming-based 2-approximation algorithm. Beyond this, they proved that the problem is $\mathcal{NP}$-hard even when restricted to exactly two $A$-jobs, and further provided a polynomial-time approximation scheme (PTAS) for a fixed number of $A$-jobs. For the parallel-machine problem $Pm \mid \mid C_{\max}^w$, a $(2 - 1/m)$-approximation algorithm was devised by \citet{Sun2024JOCO}. Their work further yielded a randomized efficient PTAS for arbitrary $m$, as well as a randomized fully polynomial time approximation scheme (FPTAS) when $m$ is fixed. 
+        Most research on the weighted makespan criterion has focused on single-machine and parallel-machine environments. Early work by Feng and Yuan \cite{FengYuan2007ORT} addressed a two-agent single-machine problem, establishing the strong $\mathcal{NP}$-hardness of $1 \mid \mid C_{\max}^w(\mathcal{J}_A)+\sum_{J_j \in \mathcal{J}_B} w_j C_j$. For this problem, Nong et al. \cite{NongChengNg2011EJOR} subsequently proposed a linear-programming-based 2-approximation algorithm. Beyond this, they proved that the problem is $\mathcal{NP}$-hard even when restricted to exactly two $A$-jobs, and further provided a polynomial-time approximation scheme (PTAS) for a fixed number of $A$-jobs. For the parallel-machine problem $Pm \mid \mid C_{\max}^w$, a $(2 - 1/m)$-approximation algorithm was devised by Sun \cite{Sun2024JOCO}. Their work further yielded a randomized efficient PTAS for arbitrary $m$, as well as a randomized fully polynomial time approximation scheme (FPTAS) when $m$ is fixed. 
         
-        For the online weighted makespan minimization with over-time arrivals, \citet{Li2015APJOR} examined the $m$ identical machines scenario. They established a lower bound of 2 for this setting and designed a 3-competitive algorithm for the single-machine variant. Furthermore, a best-possible $(1+\sqrt{5})/2$-competitive algorithm was developed for cases with identical processing times. More recent literature extended the single-machine online models to address practical complexities, such as non-delayed processing \citep{LiLiu2023OptimLett}, unexpected machine breakdowns \citep{GuoChenMao2024APJOR}, and job restart mechanisms \citep{LiangLuSun2024AIMSMath}. 
+        For the online weighted makespan minimization with over-time arrivals, Li \cite{Li2015APJOR} examined the $m$ identical machines scenario. They established a lower bound of 2 for this setting and designed a 3-competitive algorithm for the single-machine variant. Furthermore, a best-possible $(1+\sqrt{5})/2$-competitive algorithm was developed for cases with identical processing times. More recent literature extended the single-machine online models to address practical complexities, such as non-delayed processing \citep{LiLiu2023OptimLett}, unexpected machine breakdowns \citep{GuoChenMao2024APJOR}, and job restart mechanisms \citep{LiangLuSun2024AIMSMath}. 
         
-        Beyond traditional models, recent literature introduced specific operational constraints into the weighted makespan problem. For instance, \citet{LuZuoZhangOu20254OR} introduced an order acceptance framework into single-machine scheduling to balance job processing and rejection penalties. After classifying the computational complexity of various model variants, they developed exact polynomial-time algorithms for the tractable cases and approximation algorithms for the $\mathcal{NP}$-hard cases. Similarly, \citet{ZhengLiLiu2025JOCO} examined lot scheduling with splitting orders, formulating mixed-integer linear programming (MILP) models and designing an online algorithm to address scenarios with unpredictable over-time order arrivals. In addition, \citet{ZuoLuZhang2026IJFCS} and \citet{ZuoZhangShiFan2026DAM} studied settings involving a restricted modifying activity. This activity alters either processing rates or job weights and must occur within a specified time window. To solve the $\mathcal{NP}$-hard variants, they proposed exact pseudo-polynomial-time dynamic programming (DP) algorithms and FPTASs.
+        Beyond traditional models, recent literature introduced specific operational constraints into the weighted makespan problem. For instance, Lu et al. \cite{LuZuoZhangOu20254OR} introduced an order acceptance framework into single-machine scheduling to balance job processing and rejection penalties. After classifying the computational complexity of various model variants, they developed exact polynomial-time algorithms for the tractable cases and approximation algorithms for the $\mathcal{NP}$-hard cases. Similarly, Zheng et al. \cite{ZhengLiLiu2025JOCO} examined lot scheduling with splitting orders, formulating mixed-integer linear programming (MILP) models and designing an online algorithm to address scenarios with unpredictable over-time order arrivals. In addition, Zuo et al. \cite{ZuoLuZhang2026IJFCS} and Zuo et al. \cite{ZuoZhangShiFan2026DAM} studied settings involving a restricted modifying activity. This activity alters either processing rates or job weights and must occur within a specified time window. To solve the $\mathcal{NP}$-hard variants, they proposed exact pseudo-polynomial-time dynamic programming (DP) algorithms and FPTASs.
         
-        Compared with the single-machine and parallel-machine models discussed above, the two-machine flow shop is more constrained: each job must be processed on both machines in a fixed machine order. Johnson’s rule solves the classical makespan problem $F2 \mid \mid C_{\max}$ in $O(n \log n)$ time \citep{Johnson1954NRL}, but this tractability does not extend to other objectives. In particular, $F2 \mid \mid \sum C_j$ and $F2 \mid \mid L_{\max}$ are already strongly $\mathcal{NP}$-hard \citep{GareyJohnsonSethi1976MOR, LenstraRinnooyBrucker1977ADM}. For comprehensive reviews and surveys of flow-shop scheduling, see \citet{KomakiSheikhMalakooti2019IJPR}, \citet{MraihiDriss2024ESA}, \citet{Perez-GonzalezFraminan2024EJOR}, \citet{deAthaydeAbreu2025COR}, and \citet{Fernandez-Viagas2025EJOR}. Recent flow-shop studies with makespan minimization have considered various constraints and problem features, including stochastic processing times \citep{LiuUrgo2024IJPR}, job rejection \citep{ShabtayGerstl2024EJOR}, resource flexibility \citep{ZhaoChenSangHuang2026IJPR}, and rework under overlapping queue-time limits \citep{KimLee2026EJOR}.
+        Compared with the single-machine and parallel-machine models discussed above, the two-machine flow shop is more constrained: each job must be processed on both machines in a fixed machine order. Johnson’s rule solves the classical makespan problem $F2 \mid \mid C_{\max}$ in $O(n \log n)$ time \citep{Johnson1954NRL}, but this tractability does not extend to other objectives. In particular, $F2 \mid \mid \sum C_j$ and $F2 \mid \mid L_{\max}$ are already strongly $\mathcal{NP}$-hard \citep{GareyJohnsonSethi1976MOR, LenstraRinnooyBrucker1977ADM}. For comprehensive reviews and surveys of flow-shop scheduling, see Komaki et al. \cite{KomakiSheikhMalakooti2019IJPR}, Mraihi et al. \cite{MraihiDriss2024ESA}, Perez-Gonzalez and Framinan \cite{Perez-GonzalezFraminan2024EJOR}, de Athayde Prata et al. \cite{deAthaydeAbreu2025COR}, and Fernandez-Viagas \cite{Fernandez-Viagas2025EJOR}. Recent flow-shop studies with makespan minimization have considered various constraints and problem features, including stochastic processing times \citep{LiuUrgo2024IJPR}, job rejection \citep{ShabtayGerstl2024EJOR}, resource flexibility \citep{ZhaoChenSangHuang2026IJPR}, and rework under overlapping queue-time limits \citep{KimLee2026EJOR}.
         
         
         \subsection{Main contributions and paper organization}
@@ -1103,7 +1103,7 @@
         
         \subsection{The LW heuristic} \label{sec:LW}
         
-        \cite{Sun2024JOCO} showed that the LW heuristic is a $(2-1/m)$-approximation algorithm for $Pm \mid \mid C_{\max}^w$. For $F2 \mid \mid C_{\max}^w$, we describe an analogous LW-based algorithm and show that its worst-case approximation ratio is $2$. Its running time is $O(n\log n)$.
+        Sun \cite{Sun2024JOCO} showed that the LW heuristic is a $(2-1/m)$-approximation algorithm for $Pm \mid \mid C_{\max}^w$. For $F2 \mid \mid C_{\max}^w$, we describe an analogous LW-based algorithm and show that its worst-case approximation ratio is $2$. Its running time is $O(n\log n)$.
         
         \begin{algorithm}[htbp]
             \small
@@ -1150,7 +1150,7 @@
         
         \subsection{The NEH heuristic} \label{sec:NEH}
         
-        The NEH heuristic is a classical insertion-based constructive method for the permutation flow shop scheduling problem. Following the insertion procedure of \cite{NawazEnscoreHam1983Omega}, we schedule jobs sequentially. At each iteration, the remaining job with the largest total processing time is inserted at every possible position of the current partial schedule, and the position yielding the minimum makespan is chosen. NEH has proven competitive in flow-shop scheduling and remains widely used \citep{PukaSkalnaIwona2024COR, ParedesYenny2024IJPR, WangPanGao2024CIE}. For the $C_{\max}^w$ objective, two observations motivate our adaptation. First, jobs with large $a_j+b_j$ tend to lengthen the schedule and should therefore be placed early to avoid delaying other jobs. Second, earlier positions reduce completion times, and this reduction has a greater impact on the objective for jobs with larger $w_j$. We therefore prioritize jobs by decreasing $a_j+b_j$, breaking ties by decreasing $w_j$, and insert each job into the position that minimizes the objective value. The procedure is detailed in \Cref{Alg-NEH}. At iteration $k$, evaluating all $k$ insertion positions takes $O(k^2)$ time, so the overall running time is $O(n^3)$.
+        The NEH heuristic is a classical insertion-based constructive method for the permutation flow shop scheduling problem. Following the insertion procedure of Nawaz et al. \cite{NawazEnscoreHam1983Omega}, we schedule jobs sequentially. At each iteration, the remaining job with the largest total processing time is inserted at every possible position of the current partial schedule, and the position yielding the minimum makespan is chosen. NEH has proven competitive in flow-shop scheduling and remains widely used \citep{PukaSkalnaIwona2024COR, ParedesYenny2024IJPR, WangPanGao2024CIE}. For the $C_{\max}^w$ objective, two observations motivate our adaptation. First, jobs with large $a_j+b_j$ tend to lengthen the schedule and should therefore be placed early to avoid delaying other jobs. Second, earlier positions reduce completion times, and this reduction has a greater impact on the objective for jobs with larger $w_j$. We therefore prioritize jobs by decreasing $a_j+b_j$, breaking ties by decreasing $w_j$, and insert each job into the position that minimizes the objective value. The procedure is detailed in \Cref{Alg-NEH}. At iteration $k$, evaluating all $k$ insertion positions takes $O(k^2)$ time, so the overall running time is $O(n^3)$.
         
         \begin{algorithm}[htbp]
             \small
@@ -1216,7 +1216,7 @@
         
         \subsection{The WSPT heuristic} \label{sec:JS}
         
-        \citet{KawaguchiKyan1986SIAMJC} showed that the WSPT-based heuristic achieves an approximation ratio of $(1+\sqrt{2})/2$ for $Pm \mid \mid \sum w_jC_j$. For $F2 \mid \mid C_{\max}^w$, we use this priority rule by ordering jobs in nonincreasing order of $w_j/(a_j+b_j)$. Its running time is $O(n\log n)$.
+        Kawaguchi and Kyan \cite{KawaguchiKyan1986SIAMJC} showed that the WSPT-based heuristic achieves an approximation ratio of $(1+\sqrt{2})/2$ for $Pm \mid \mid \sum w_jC_j$. For $F2 \mid \mid C_{\max}^w$, we use this priority rule by ordering jobs in nonincreasing order of $w_j/(a_j+b_j)$. Its running time is $O(n\log n)$.
         
         
         \begin{algorithm}[htbp]
@@ -1657,7 +1657,7 @@
         \section*{Data availability}
         No data was used for the research described in the article.
         
-        \bibliographystyle{apalike}
+        \bibliographystyle{elsarticle-num}
         \bibliography{ref-shop}
         
     \end{sloppypar}
