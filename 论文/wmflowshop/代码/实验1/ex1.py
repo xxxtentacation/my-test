@@ -7,7 +7,6 @@ import fptas1
 from dp1 import gen_instance, solve_dp1
 
 
-# 按照 2026(JOCO)Chen-Li-Jiao.pdf 第 5.5 节 Group 2（DP1 与 DP^eps_1 对比）设置：
 #   n ∈ {40, 60, 80, 100, 120}
 #   p_j ~ U{1, p_max}, p_max ∈ {100, 200}
 #   w_j ~ U{1, 50}
@@ -15,14 +14,18 @@ from dp1 import gen_instance, solve_dp1
 #   eps ∈ {0.2, 0.5, 1.0}
 N_LIST = [40, 60, 80, 100, 120]
 P_MAX_LIST = [100, 200]
-W_MAX = 50
+W_MAX = 150
 EPS_LIST = [0.2, 0.5, 1.0]
 
 # 每组（eps, n, p_max）重复运行次数；每组使用由该组设置决定的 20 个不同随机种子。
 RUNS = 20
 DP1_TIME_LIMIT = 120.0
 
-LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ex1_log.txt")
+def make_log_path():
+    log_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "试验记录")
+    os.makedirs(log_dir, exist_ok=True)
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    return os.path.join(log_dir, f"ex1_log_{stamp}.txt")
 
 
 def group_seed(n, p_max, w_max, eps, run):
@@ -63,7 +66,8 @@ def main():
     base = dict(fptas1.CONFIG)
     base["m"] = 2
 
-    logf = open(LOG_PATH, "w", encoding="utf-8")
+    log_path = make_log_path()
+    logf = open(log_path, "w", encoding="utf-8")
 
     def log(msg=""):
         print(msg, flush=True)
@@ -71,10 +75,10 @@ def main():
         logf.flush()
 
     try:
+        log(f"日志文件: {log_path}")
         log(f"DP1 vs FPTAS1, JOCO Group2: w_max={W_MAX}, "
             f"n={N_LIST}, p_max={P_MAX_LIST}, eps={EPS_LIST}, "
             f"runs={RUNS}, DP1 limit={DP1_TIME_LIMIT}s")
-        log("按 eps 分开运行：先跑完 eps=0.2 的全部组，再跑 0.5，最后 1.0")
 
         for eps in EPS_LIST:
             log(f"\n==================== eps = {eps} ====================")
